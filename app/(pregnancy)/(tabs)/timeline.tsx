@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   ConfirmSheet,
+  SHEET_CLOSE_MS,
   EmptyState,
   Header,
   HeaderAction,
@@ -119,6 +120,8 @@ export default function TimelineScreen() {
   const [milestoneOpen, setMilestoneOpen] = useState(false);
   const [weekPickerOpen, setWeekPickerOpen] = useState(false);
   const [selected, setSelected] = useState<TimelineEvent | null>(null);
+  // The entry to delete stays set while the confirm sheet animates closed.
+  const [toDelete, setToDelete] = useState<TimelineEvent | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
   const listRef = useRef<SectionList<TimelineEvent>>(null);
@@ -306,7 +309,8 @@ export default function TimelineScreen() {
             subtitle="Nausea, fatigue, back pain…"
             onPress={() => {
               setAddOpen(false);
-              router.push({ pathname: '/(pregnancy)/symptoms', params: { add: '1' } });
+              // Navigate once this sheet has closed (its form opens as a new sheet there).
+              setTimeout(() => router.push({ pathname: '/(pregnancy)/symptoms', params: { add: '1' } }), SHEET_CLOSE_MS);
             }}
           />
           <ListRow
@@ -316,7 +320,7 @@ export default function TimelineScreen() {
             subtitle="Checkups, scans and tests"
             onPress={() => {
               setAddOpen(false);
-              router.push({ pathname: '/(pregnancy)/visits', params: { add: '1' } });
+              setTimeout(() => router.push({ pathname: '/(pregnancy)/visits', params: { add: '1' } }), SHEET_CLOSE_MS);
             }}
           />
           <ListRow
@@ -328,7 +332,7 @@ export default function TimelineScreen() {
             onPress={() => {
               setAddOpen(false);
               // Let the first sheet finish closing before the next one opens.
-              setTimeout(() => setMilestoneOpen(true), 300);
+              setTimeout(() => setMilestoneOpen(true), SHEET_CLOSE_MS);
             }}
           />
         </Card>
@@ -357,7 +361,7 @@ export default function TimelineScreen() {
       />
 
       {/* Entry options */}
-      <Sheet visible={!!selected && !confirmDelete} onClose={() => setSelected(null)} title={selected?.title} subtitle={selected?.meta}>
+      <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title} subtitle={selected?.meta}>
         <Card padded={false}>
           <ListRow
             icon="create-outline"
@@ -375,25 +379,30 @@ export default function TimelineScreen() {
             destructive
             last
             chevron={false}
-            onPress={() => setConfirmDelete(true)}
+            onPress={() => {
+              const e = selected;
+              setSelected(null);
+              if (!e) return;
+              // Open the confirm only once this sheet has fully closed.
+              setToDelete(e);
+              setTimeout(() => setConfirmDelete(true), SHEET_CLOSE_MS);
+            }}
           />
         </Card>
       </Sheet>
 
       <ConfirmSheet
         visible={confirmDelete}
-        onClose={() => {
-          setConfirmDelete(false);
-          setSelected(null);
-        }}
+        onClose={() => setConfirmDelete(false)}
         title="Delete this entry?"
-        body={selected ? `"${selected.title}" will be removed from your timeline.` : undefined}
+        body={toDelete ? `"${toDelete.title}" will be removed from your timeline.` : undefined}
         onConfirm={async () => {
-          if (!selected) return;
+          const e = toDelete;
+          if (!e) return;
           try {
-            if (selected.kind === 'visit') await deleteHospitalVisit(selected.id);
-            else if (selected.kind === 'symptom') await deleteSymptom(selected.id);
-            else await deleteMilestone(selected.id);
+            if (e.kind === 'visit') await deleteHospitalVisit(e.id);
+            else if (e.kind === 'symptom') await deleteSymptom(e.id);
+            else await deleteMilestone(e.id);
             toast.show('Entry deleted');
           } catch (e: any) {
             toast.show(e?.message || 'Could not delete entry', 'error');

@@ -163,8 +163,8 @@ app/                         Expo Router (file-based routes)
                              checklist, birthplan, export, sharetimeline, notifications,
                              community, moderation, blocked, paywall, editpregnancy
   (pregnancy)/arrived.tsx    "Baby has arrived" celebration + baby form (pregnancy → baby transition)
-  (baby)/(tabs)/             baby mode tabs: Home · Timeline · Tools · Ask (shared ChatScreen) · You
-  (baby)/*.tsx               growth, health, editbaby, pregnancy-history ("Before you were born")
+  baby/(tabs)/               baby mode tabs (real URL segment: /baby/home, so a refresh never lands in the other journal): Home · Timeline · Tools · Ask (shared ChatScreen) · You
+  baby/*.tsx                 growth, health, editbaby, pregnancy-history ("Before you were born")
 components/ui/               design-system kit (Screen, Sheet, Button, Fields, Toast…) — see components/ui/README.md
 components/{baby,chat,community,insights,prep,profile,timers}/   feature components
 context/                     AuthContext, PregnancyContext, BabyContext, ChatbotContext, SubscriptionContext, ThemeContext

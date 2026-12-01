@@ -31,7 +31,6 @@ const GROUPS: Group[] = [
     items: [
       { name: 'export', tone: 'blue', premium: true },
       { name: 'sharetimeline', tone: 'plum', premium: true },
-      { name: 'community', tone: 'green', premium: true },
     ],
   },
 ];

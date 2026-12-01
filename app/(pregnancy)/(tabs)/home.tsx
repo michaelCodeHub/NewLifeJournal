@@ -7,7 +7,6 @@ import { useAuth } from '../../../context/AuthContext';
 import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation } from '../../../context/ThemeContext';
 import { getWeekInfo, peekWeekInfo, WeekInfo } from '../../../services/firebase/weekInfoService';
 import WeekDetailModal from '../../../components/WeekDetailModal';
-import GrowthGalleryModal from '../../../components/GrowthGalleryModal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { ComingUp, ForYouThisWeek, RecentlyLogged } from '../../../components/home/PregnancyHomeSections';
 import { getPregnancyGrowthImage } from '../../../constants/pregnancyGrowthImages';
@@ -53,7 +52,6 @@ export default function PregnancyHomeScreen() {
   const [weekInfo, setWeekInfo] = useState<WeekInfo | null>(() => (week ? peekWeekInfo(week) : null));
   const [weekInfoLoading, setWeekInfoLoading] = useState(!weekInfo);
   const [showWeekDetail, setShowWeekDetail] = useState(false);
-  const [showGallery, setShowGallery] = useState(false);
   const [milestoneOpen, setMilestoneOpen] = useState(false);
 
   useEffect(() => {
@@ -113,7 +111,8 @@ export default function PregnancyHomeScreen() {
         {/* Week card */}
         <PressableScale
           scaleTo={0.985}
-          onPress={() => setShowGallery(true)}
+          // Same page as "Your baby this week" → More: one place for the week.
+          onPress={() => setShowWeekDetail(true)}
           accessibilityLabel={`Week ${week}. See how your baby is growing`}
           style={styles.heroShadow}
         >
@@ -205,7 +204,7 @@ export default function PregnancyHomeScreen() {
               onPress={async () => {
                 if (!pregnancy.transitionedToBabyId) return router.push('/(pregnancy)/arrived');
                 await setCurrentMode('baby');
-                router.replace('/(baby)/(tabs)/home');
+                router.replace('/baby/(tabs)/home');
               }}
             />
           </Card>
@@ -286,7 +285,6 @@ export default function PregnancyHomeScreen() {
       </ScrollView>
 
       <WeekDetailModal visible={showWeekDetail} initialWeek={week} onClose={() => setShowWeekDetail(false)} />
-      <GrowthGalleryModal visible={showGallery} currentWeek={week} onClose={() => setShowGallery(false)} />
       <MilestoneSheet visible={milestoneOpen} onClose={() => setMilestoneOpen(false)} />
     </View>
   );

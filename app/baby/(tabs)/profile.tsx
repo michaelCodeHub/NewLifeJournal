@@ -31,7 +31,7 @@ export default function BabyProfileScreen() {
 
       {baby ? (
         <View>
-          <SectionHeader title={baby.name} action="Edit" onAction={() => router.push('/(baby)/editbaby')} />
+          <SectionHeader title={baby.name} action="Edit" onAction={() => router.push('/baby/editbaby')} />
           <Card padded={false}>
             {(
               [

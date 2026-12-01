@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, SPACE, kit } from '../context/ThemeContext';
@@ -7,10 +7,11 @@ import { haptics } from '../lib/haptics';
 import { Icon, IconName } from './ui/Icon';
 import { Text } from './ui';
 
-/** Five labelled tabs, always in this order. Linear-style: always line icons; the selected tab only changes colour. */
+/** Six labelled tabs, always in this order. Linear-style: always line icons; the selected tab only changes colour. */
 const TABS: Record<string, { label: string; icon: IconName }> = {
   home: { label: 'Home', icon: 'home-outline' },
   timeline: { label: 'Timeline', icon: 'calendar-clear-outline' },
+  community: { label: 'Community', icon: 'people-outline' },
   tools: { label: 'Tools', icon: 'grid-outline' },
   chat: { label: 'Ask', icon: 'chatbubble-ellipses-outline' },
   profile: { label: 'You', icon: 'person-circle-outline' },
@@ -31,7 +32,11 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
   const barHeight = k.tabBar.height;
   const indicator = k.tabBar.indicator;
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  // Six tabs on a 360dp phone leave 60dp each: narrow the Material pill so neighbours never touch.
+  const slots = state.routes.filter((r) => TABS[r.name]).length || 1;
+  const pillWidth = Math.min(INDICATOR.width, Math.floor(width / slots) - 8);
 
   // Android: hide the bar while typing so it doesn't sit on top of the keyboard.
   useEffect(() => {
@@ -76,11 +81,11 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={meta.label}
-            android_ripple={k.touch === 'ripple' ? { color: colors.ripple, borderless: true, radius: INDICATOR.width / 2 } : undefined}
+            android_ripple={k.touch === 'ripple' ? { color: colors.ripple, borderless: true, radius: pillWidth / 2 } : undefined}
             style={styles.item}
           >
             {indicator ? (
-              <View style={[styles.indicator, focused ? { backgroundColor: colors.primaryLight } : null]}>
+              <View style={[styles.indicator, { width: pillWidth }, focused ? { backgroundColor: colors.primaryLight } : null]}>
                 <Icon name={meta.icon} size={22} color={color} />
               </View>
             ) : (

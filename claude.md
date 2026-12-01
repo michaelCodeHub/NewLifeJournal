@@ -39,12 +39,12 @@ Expo SDK 58 · React Native 0.88 · React 19 · TypeScript 6 · Expo Router (fil
 ```
 app/(auth)/            login (Google + email/password)
 app/(onboarding)/      choose-mode, create-pregnancy, create-baby
-app/(pregnancy)/(tabs)/home, timeline, tools, chat ("Ask"), profile ("You")
+app/(pregnancy)/(tabs)/home, timeline, community, tools, chat ("Ask"), profile ("You")
 app/(pregnancy)/*.tsx  visits, symptoms, kickcounter, contractiontimer, charts, checklist, birthplan,
-                       export, sharetimeline, notifications, community, moderation, blocked, paywall,
-                       editpregnancy, arrived ("Baby has arrived")
-app/(baby)/(tabs)/     home, timeline, tools, chat (shared ChatScreen), profile
-app/(baby)/*.tsx       growth, health, editbaby, pregnancy-history
+                       export, sharetimeline, notifications, moderation, blocked, paywall,
+                       editpregnancy, arrived ("Baby has arrived"), comments/[postId] (a post's comments, paged)
+app/baby/(tabs)/       home, timeline, community (shared CommunityScreen), tools, chat (shared ChatScreen), profile
+app/baby/*.tsx         growth, health, editbaby, pregnancy-history
 components/ui/         design-system kit
 components/<feature>/  baby, chat, community, insights, prep, profile, timers
 context/  services/  lib/  constants/  types/  utils/

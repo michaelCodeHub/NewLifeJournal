@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react-native';
 import PregnancyHomeScreen from '../../app/(pregnancy)/(tabs)/home';
 import { ThemeProvider } from '../../context/ThemeContext';
 
@@ -22,11 +22,7 @@ jest.mock('../../services/firebase/weekInfoService', () => ({
 // The modals are covered separately; keep the home render light.
 jest.mock('../../components/WeekDetailModal', () => {
   const { View } = require('react-native');
-  return () => <View testID="week-detail-modal" />;
-});
-jest.mock('../../components/GrowthGalleryModal', () => {
-  const { View } = require('react-native');
-  return () => <View testID="growth-gallery-modal" />;
+  return ({ visible }: { visible: boolean }) => (visible ? <View testID="week-detail-open" /> : null);
 });
 
 import { usePregnancy } from '../../context/PregnancyContext';
@@ -85,6 +81,24 @@ beforeEach(() => {
 });
 
 describe('PregnancyHomeScreen', () => {
+  it('opens the same week page from the top card and from "Your baby this week" → More', async () => {
+    withPregnancy(20, 140);
+    await renderHome();
+    expect(screen.queryByTestId('week-detail-open')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Week 20. See how your baby is growing'));
+    expect(screen.getByTestId('week-detail-open')).toBeOnTheScreen();
+  });
+
+  it('opens the week page from every More link on Home', async () => {
+    withPregnancy(20, 140);
+    const mores = (await renderHome(), screen.getAllByText('More'));
+    expect(mores.length).toBeGreaterThan(0);
+    for (const more of mores) {
+      await fireEvent.press(more);
+      expect(screen.getByTestId('week-detail-open')).toBeOnTheScreen();
+    }
+  });
+
   it('shows a loading indicator while data is being fetched', async () => {
     mockUsePregnancy.mockReturnValue({
     hospitalVisits: [],

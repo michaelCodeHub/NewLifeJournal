@@ -50,7 +50,10 @@ jest.mock('./config/firebase', () => ({
 // jest.mock('react-native', ...)) avoids re-triggering react-native's own
 // module init, which pulls in other TurboModules (e.g. DevMenu) that
 // aren't relevant here and aren't otherwise mocked.
-require('react-native').NativeModules.RNFBAppModule = {};
+// With a default app, as a build that includes google-services.json has.
+require('react-native').NativeModules.RNFBAppModule = {
+  NATIVE_FIREBASE_APPS: [{ appConfig: { name: '[DEFAULT]' }, options: {} }],
+};
 
 // Mock @react-native-firebase native modules — these throw at import/require
 // time in a plain jest/node environment since there's no native bridge to
@@ -98,7 +101,8 @@ jest.mock('expo-secure-store', () => ({
 
 // Mock expo-router
 jest.mock('expo-router', () => ({
-  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
+  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn() })),
+  useSegments: jest.fn(() => []),
   useLocalSearchParams: jest.fn(() => ({})),
   usePathname: jest.fn(() => '/'),
   Link: ({ children }) => children,

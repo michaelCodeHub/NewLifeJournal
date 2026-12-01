@@ -6,7 +6,17 @@ import { useAuth } from '../../context/AuthContext';
 import { useFormDraft } from '../../hooks/useFormDraft';
 import { SPACE } from '../../context/ThemeContext';
 import { Button, DateTimeField, SegmentedControl, Sheet, Text, TextField, useToast } from '../ui';
-import { BREAST_SIDES, FEED_TYPES, formatMinutes, minutesBetween, mlToOz, ozToMl, parseAmount } from '../../lib/baby';
+import {
+  BREAST_SIDES,
+  FEED_TYPES,
+  MAX_FEED_ML,
+  formatMinutes,
+  isInvalidAmount,
+  minutesBetween,
+  mlToOz,
+  ozToMl,
+  parseAmount,
+} from '../../lib/baby';
 import { haptics } from '../../lib/haptics';
 import type { BabyActivity, BreastSide, FeedType } from '../../types';
 
@@ -94,9 +104,18 @@ export function FeedSheet({
   const amountN = parseAmount(amount);
   const amountMl = amountN === undefined ? undefined : unit === 'oz' ? ozToMl(amountN) : Math.round(amountN);
   const endBeforeStart = !timer && !running && end < start;
+  // Only bottle/solids have an amount; blank is fine, anything else must be a real amount.
+  const amountError =
+    feedType === 'breast'
+      ? undefined
+      : isInvalidAmount(amount)
+        ? 'Enter an amount above 0, or leave it empty'
+        : amountMl !== undefined && amountMl > MAX_FEED_ML
+          ? `That's more than one feed usually is (max ${unit === 'oz' ? `${mlToOz(MAX_FEED_ML)} oz` : `${MAX_FEED_ML} ml`})`
+          : undefined;
 
   const save = async () => {
-    if (endBeforeStart) return;
+    if (endBeforeStart || amountError) return;
     if (timer && runningFeed) {
       toast.show('A feed timer is already running', 'error');
       return;
@@ -138,7 +157,7 @@ export function FeedSheet({
           size="lg"
           fullWidth
           loading={saving}
-          disabled={endBeforeStart}
+          disabled={endBeforeStart || !!amountError}
           onPress={save}
         />
       }
@@ -163,6 +182,7 @@ export function FeedSheet({
                 placeholder={unit === 'ml' ? '120' : '4'}
                 value={amount}
                 onChangeText={setAmount}
+                error={amountError}
               />
             </View>
             <View style={styles.unit}>

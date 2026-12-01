@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, ListRenderItem, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useSubscription } from '../../context/SubscriptionContext';
@@ -20,7 +21,6 @@ import {
   useToast,
 } from '../../components/ui';
 import { PostCard } from '../../components/community/PostCard';
-import { CommentsSheet } from '../../components/community/CommentsSheet';
 import { ComposeSheet } from '../../components/community/ComposeSheet';
 import { ModerationSheets, type ModerationRequest } from '../../components/community/ModerationSheets';
 import type { ModerationAction } from '../../components/community/MoreMenuButton';
@@ -36,6 +36,10 @@ import {
 
 const keyExtractor = (p: CommunityPost) => p.id;
 
+/**
+ * The Community tab (pregnancy and baby journals both show it in the bottom
+ * bar). A post's comments open on their own page: /(pregnancy)/comments/[postId].
+ */
 export default function CommunityScreen() {
   const { user, userProfile } = useAuth();
   const { isPremium } = useSubscription();
@@ -49,18 +53,12 @@ export default function CommunityScreen() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [composeOpen, setComposeOpen] = useState(false);
-  const [commentsOpen, setCommentsOpen] = useState(false);
-  const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [postToDelete, setPostToDelete] = useState<CommunityPost | null>(null);
   const [moderation, setModeration] = useState<ModerationRequest | null>(null);
 
   const currentUserId = user?.uid ?? '';
   const currentUserName = userProfile?.name ?? user?.displayName ?? 'Anonymous';
   const currentUserPhoto = userProfile?.picture ?? user?.photoURL ?? null;
-  const me = useMemo(
-    () => ({ id: currentUserId, name: currentUserName, photo: currentUserPhoto }),
-    [currentUserId, currentUserName, currentUserPhoto]
-  );
   const week = pregnancy ? getCurrentWeek() : 0;
   const { blocked, hidden, hide } = useCommunitySafety(currentUserId, isPremium);
 
@@ -102,16 +100,6 @@ export default function CommunityScreen() {
     );
   }, [visiblePosts, search]);
 
-  const commentPost = useMemo(
-    () => (commentPostId ? visiblePosts.find((p) => p.id === commentPostId) : undefined),
-    [visiblePosts, commentPostId]
-  );
-
-  // Close comments if the post disappears (deleted elsewhere).
-  useEffect(() => {
-    if (commentsOpen && commentPostId && !loading && !commentPost) setCommentsOpen(false);
-  }, [commentsOpen, commentPostId, commentPost, loading]);
-
   const handleLike = useCallback(
     async (postId: string) => {
       if (!currentUserId) return;
@@ -139,12 +127,12 @@ export default function CommunityScreen() {
     [currentUserId, toast]
   );
 
-  const openComments = useCallback((postId: string) => {
-    setCommentPostId(postId);
-    setCommentsOpen(true);
-  }, []);
-
-  const closeComments = useCallback(() => setCommentsOpen(false), []);
+  // Comments open on their own page (paged, with the reply box pinned at the bottom).
+  const router = useRouter();
+  const openComments = useCallback(
+    (postId: string) => router.push({ pathname: '/(pregnancy)/comments/[postId]', params: { postId } }),
+    [router]
+  );
 
   const openPostMenu = useCallback(
     (post: CommunityPost, action?: ModerationAction) =>
@@ -187,15 +175,19 @@ export default function CommunityScreen() {
   );
 
   if (!isPremium) {
+    // A tab: the tab's own title, no back arrow.
     return (
-      <PremiumGate
-        title="Community"
-        description="Post updates and comment with other expecting parents with Plus."
-        icon="people"
-        preview="community"
-      >
-        {null}
-      </PremiumGate>
+      <Screen header={{ title: 'Community' }}>
+        <PremiumGate
+          title="Community"
+          description="Post updates and comment with other expecting parents with Plus."
+          icon="people"
+          preview="community"
+          header={false}
+        >
+          {null}
+        </PremiumGate>
+      </Screen>
     );
   }
 
@@ -256,7 +248,6 @@ export default function CommunityScreen() {
     <Screen
       scroll={false}
       header={{
-        variant: 'bar',
         title: 'Community',
         right: <HeaderAction name="create-outline" onPress={() => setComposeOpen(true)} accessibilityLabel="New post" />,
       }}
@@ -281,16 +272,6 @@ export default function CommunityScreen() {
         pregnancyWeek={week > 0 ? week : undefined}
         onClose={() => setComposeOpen(false)}
         onSubmit={handleCreatePost}
-      />
-
-      <CommentsSheet
-        visible={commentsOpen}
-        post={commentPost}
-        me={me}
-        blocked={blocked}
-        hidden={hidden}
-        onHide={hide}
-        onClose={closeComments}
       />
 
       <ModerationSheets

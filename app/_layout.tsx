@@ -19,6 +19,7 @@ import { ChatbotProvider } from '../context/ChatbotContext';
 import { SubscriptionProvider } from '../context/SubscriptionContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { NotificationRouter } from '../components/NotificationRouter';
 import { ToastProvider } from '../components/ui/Toast';
 import { applyCrashConsent, initMonitoring } from '../services/monitoring/firebaseInit';
 import { applyAnalyticsConsent, trackEvent, trackScreen } from '../services/monitoring/analytics';
@@ -78,15 +79,22 @@ function AuthGate() {
       hideSplash();
       return;
     }
+    // Baby mode can be switched off (constants/features.ts); its users then land
+    // on the pregnancy journal instead.
+    const mode = userProfile?.currentMode;
+    const inBabyMode = mode === 'baby' && BABY_MODE_ENABLED;
+
     if (!atEntry) {
+      // A link or refresh into the other journal's tabs (e.g. /baby/home after
+      // switching to the pregnancy journal) opens the current journal instead.
+      const inPregnancyTabs = group === '(pregnancy)' && (segments as string[])[1] === '(tabs)';
+      if (group === 'baby' && mode && !inBabyMode) router.replace('/(pregnancy)/(tabs)/home');
+      else if (inPregnancyTabs && inBabyMode) router.replace('/baby/(tabs)/home');
       hideSplash();
       return;
     }
 
-    // Baby mode can be switched off (constants/features.ts); its users then land
-    // on the pregnancy journal instead.
-    const mode = userProfile?.currentMode;
-    if (mode === 'baby' && BABY_MODE_ENABLED) router.replace('/(baby)/(tabs)/home');
+    if (mode === 'baby' && BABY_MODE_ENABLED) router.replace('/baby/(tabs)/home');
     else if (mode === 'pregnancy' || mode === 'baby') router.replace('/(pregnancy)/(tabs)/home');
     else router.replace(BABY_MODE_ENABLED ? '/(onboarding)/choose-mode' : '/(onboarding)/create-pregnancy');
     hideSplash();
@@ -153,6 +161,7 @@ function ThemedShell() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScreenViewTracker />
       <AuthGate />
+      <NotificationRouter />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -164,7 +173,7 @@ function ThemedShell() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(pregnancy)" />
-        <Stack.Screen name="(baby)" />
+        <Stack.Screen name="baby" />
       </Stack>
     </View>
     </View>

@@ -38,6 +38,14 @@ export interface SheetProps {
 const OPEN_SPRING = { damping: 26, stiffness: 260, mass: 0.9 };
 
 /**
+ * Wait this long after closing a sheet before opening another one (or a
+ * native picker). Each sheet is a native modal; opening the next while the
+ * previous one is still closing nests it inside the closing one, and on iOS
+ * that can leave an invisible layer that blocks every tap afterwards.
+ */
+export const SHEET_CLOSE_MS = 300;
+
+/**
  * The one bottom sheet for the whole app.
  *  - Slides up on a spring, fades the backdrop, runs on the UI thread.
  *  - Drag down (or tap the backdrop / Android back) to dismiss.

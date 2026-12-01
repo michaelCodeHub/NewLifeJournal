@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useAuth } from '../../context/AuthContext';
 import { useFormDraft } from '../../hooks/useFormDraft';
@@ -21,6 +21,7 @@ import {
   SectionHeader,
   SelectMenu,
   Sheet,
+  SHEET_CLOSE_MS,
   Text,
   TextField,
   useToast,
@@ -34,6 +35,7 @@ const VISIT_TYPE_OPTIONS = VISIT_TYPES.map((t) => ({ value: t.label, label: t.la
 
 export default function VisitsScreen() {
   const params = useLocalSearchParams<{ add?: string; edit?: string }>();
+  const router = useRouter();
   const toast = useToast();
   const styles = useThemedStyles(makeStyles);
   const { pregnancy, hospitalVisits, loading, addHospitalVisit, updateHospitalVisit, deleteHospitalVisit } = usePregnancy();
@@ -73,8 +75,14 @@ export default function VisitsScreen() {
   );
 
   useEffect(() => {
-    if (params.add === '1') setFormOpen(true);
-  }, [params.add]);
+    if (params.add !== '1') return;
+    // Handled: drop it from the URL so a refresh doesn't reopen a blank form.
+    router.setParams({ add: undefined });
+    // Open the form once this screen has slid in: a sheet presented mid-transition
+    // (or while the previous screen's sheet is still closing) may never appear on iOS.
+    // (No cleanup: clearing the param re-runs this effect, which must not cancel the open.)
+    setTimeout(() => setFormOpen(true), SHEET_CLOSE_MS);
+  }, [params.add, router]);
 
   const upcoming = useMemo(() => {
     const now = Date.now();
@@ -110,6 +118,7 @@ export default function VisitsScreen() {
     const v = hospitalVisits.find((x) => x.id === params.edit);
     if (v) {
       openedFromParams.current = true;
+      router.setParams({ edit: undefined });
       openEdit(v);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

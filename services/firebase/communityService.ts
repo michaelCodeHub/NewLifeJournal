@@ -15,6 +15,8 @@ import {
   setDoc,
   runTransaction,
   serverTimestamp,
+  startAfter,
+  startAt,
   type DocumentSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
@@ -161,17 +163,84 @@ export const addComment = async (
   return docRef.id;
 };
 
-export const subscribeToComments = (
+/** Comments load a page at a time (newest first), never the whole thread at once. */
+export const COMMENTS_PAGE_SIZE = 20;
+
+const commentsRef = (postId: string) => collection(db, 'communityPosts', postId, 'comments');
+const toComment = (d: DocumentSnapshot) => ({ ...withEstimates(d), id: d.id }) as PostComment;
+
+export interface RecentComments {
+  /** Oldest first. The newest page plus anything posted since it loaded. */
+  comments: PostComment[];
+  /** Where older pages start (pass to fetchOlderComments); null when there are none. */
+  cursor: DocumentSnapshot | null;
+  hasOlder: boolean;
+}
+
+/**
+ * The latest page of a thread, kept live. The page is found once (newest
+ * `pageSize`), then everything from its oldest comment onward is watched, so
+ * new comments appear as they're posted and the window never slides away from
+ * the older pages loaded with fetchOlderComments (no gaps, no duplicates).
+ */
+export const subscribeToRecentComments = (
   postId: string,
-  callback: (comments: PostComment[]) => void
+  callback: (page: RecentComments) => void,
+  onError?: (error: unknown) => void,
+  pageSize = COMMENTS_PAGE_SIZE
 ): (() => void) => {
-  const commentsRef = collection(db, 'communityPosts', postId, 'comments');
-  const q = query(commentsRef, orderBy('createdAt', 'asc'));
-  return onSnapshot(q, (snapshot) => {
-    const comments = snapshot.docs.map((d) => ({ ...withEstimates(d), id: d.id }) as PostComment);
-    callback(comments);
-  });
+  let stop: () => void = () => {};
+  let cancelled = false;
+  getDocs(query(commentsRef(postId), orderBy('createdAt', 'desc'), limit(pageSize + 1)))
+    .then((first) => {
+      if (cancelled) return;
+      const page = first.docs.slice(0, pageSize);
+      const cursor = page.length ? page[page.length - 1] : null;
+      const hasOlder = first.docs.length > pageSize;
+      const live = cursor
+        ? query(commentsRef(postId), orderBy('createdAt', 'asc'), startAt(cursor))
+        : query(commentsRef(postId), orderBy('createdAt', 'asc'));
+      stop = onSnapshot(
+        live,
+        (snap) => callback({ comments: snap.docs.map(toComment), cursor, hasOlder }),
+        (e) => onError?.(e)
+      );
+    })
+    .catch((e) => onError?.(e));
+  return () => {
+    cancelled = true;
+    stop();
+  };
 };
+
+/** The page of comments just before `before` (oldest first), and where the next older page starts. */
+export const fetchOlderComments = async (
+  postId: string,
+  before: DocumentSnapshot,
+  pageSize = COMMENTS_PAGE_SIZE
+): Promise<{ comments: PostComment[]; cursor: DocumentSnapshot | null; hasOlder: boolean }> => {
+  const snap = await getDocs(
+    query(commentsRef(postId), orderBy('createdAt', 'desc'), startAfter(before), limit(pageSize + 1))
+  );
+  const page = snap.docs.slice(0, pageSize);
+  return {
+    comments: page.map(toComment).reverse(),
+    cursor: page.length ? page[page.length - 1] : null,
+    hasOlder: snap.docs.length > pageSize,
+  };
+};
+
+/** One post, live (the comments page shows it above the thread). null once it's deleted. */
+export const subscribeToPost = (
+  postId: string,
+  callback: (post: CommunityPost | null) => void,
+  onError?: (error: unknown) => void
+): (() => void) =>
+  onSnapshot(
+    doc(db, 'communityPosts', postId),
+    (d) => callback(d.exists() ? ({ ...withEstimates(d), id: d.id } as CommunityPost) : null),
+    (e) => onError?.(e)
+  );
 
 export const deleteComment = async (postId: string, commentId: string): Promise<void> => {
   await deleteDoc(doc(db, 'communityPosts', postId, 'comments', commentId));

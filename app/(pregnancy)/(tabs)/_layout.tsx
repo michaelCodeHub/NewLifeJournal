@@ -3,7 +3,7 @@ import TabBar from '../../../components/TabBar';
 import { tabTransition } from '../../../constants/navigation';
 import { useTheme } from '../../../context/ThemeContext';
 
-/** Five labelled tabs in a fixed order: Home · Timeline · Tools · Ask · You. */
+/** Six labelled tabs in a fixed order: Home · Timeline · Community · Tools · Ask · You. */
 export default function PregnancyTabsLayout() {
   const { colors } = useTheme();
   return (
@@ -17,6 +17,7 @@ export default function PregnancyTabsLayout() {
     >
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="timeline" options={{ title: 'Timeline' }} />
+      <Tabs.Screen name="community" options={{ title: 'Community' }} />
       <Tabs.Screen name="tools" options={{ title: 'Tools' }} />
       <Tabs.Screen name="chat" options={{ title: 'Ask' }} />
       <Tabs.Screen name="profile" options={{ title: 'You' }} />

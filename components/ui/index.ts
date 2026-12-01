@@ -20,7 +20,7 @@ export {
   TONES,
 } from './Surfaces';
 export type { Tone } from './Surfaces';
-export { Sheet } from './Sheet';
+export { Sheet, SHEET_CLOSE_MS } from './Sheet';
 export { Screen, Header, HeaderAction, ScreenState } from './Screen';
 export { TextField, SelectField, FieldLabel, formatDate } from './Fields';
 export { DateField } from './DateField';

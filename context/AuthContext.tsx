@@ -213,6 +213,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         .catch(() => undefined);
       await signOutFromGoogle();
       trackEvent('logout');
+      // The next person on this device starts with nothing shared (analytics, crash reports, AI).
+      await import('../services/monitoring/privacy')
+        .then((p) => p.resetPrivacyChoices())
+        .catch(() => undefined);
       setUser(null);
       setUserProfile(null);
       setError(null);

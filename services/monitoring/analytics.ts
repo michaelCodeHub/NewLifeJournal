@@ -33,21 +33,36 @@ const cleanParams = (params?: AnalyticsParams) => {
   return cleaned;
 };
 
+/**
+ * Runs an analytics call so that it can never throw into the app: `analytics()`
+ * itself throws synchronously when the native SDK isn't set up (e.g. "No
+ * Firebase App '[DEFAULT]' has been created"), and that used to surface as an
+ * error when tapping "Share anonymous usage".
+ */
+const safely = (what: string, run: (analytics: NonNullable<ReturnType<typeof loadAnalytics>>) => Promise<unknown> | void) => {
+  const analytics = loadAnalytics();
+  if (!analytics) return;
+  try {
+    const pending = run(analytics);
+    if (pending && typeof (pending as Promise<unknown>).catch === 'function') {
+      (pending as Promise<unknown>).catch((err: unknown) => console.warn(`[analytics] ${what} failed`, err));
+    }
+  } catch (err) {
+    console.warn(`[analytics] ${what} failed`, err);
+  }
+};
+
 /** Only send anything when the user opted in (Profile → Share anonymous usage). */
 const canTrack = () => getConsent().analytics && isNativeMonitoringAvailable();
 
 /** Apply the user's analytics choice to the native SDK (auto-collection is off by default in firebase.json). */
 export const applyAnalyticsConsent = (enabled: boolean): void => {
   if (!isNativeMonitoringAvailable()) return;
-  const analytics = loadAnalytics();
-  if (!analytics) return;
-  analytics()
-    .setAnalyticsCollectionEnabled(enabled)
-    .catch((err: unknown) => console.warn('[analytics] failed to update collection setting', err));
+  safely('update collection setting', (analytics) => analytics().setAnalyticsCollectionEnabled(enabled));
   // Never used for ads (PRD 10.2): ad storage / personalisation stay denied either way.
-  analytics()
-    .setConsent?.({ ad_storage: false, ad_user_data: false, ad_personalization: false, analytics_storage: enabled })
-    ?.catch((err: unknown) => console.warn('[analytics] failed to set consent mode', err));
+  safely('set consent mode', (analytics) =>
+    analytics().setConsent?.({ ad_storage: false, ad_user_data: false, ad_personalization: false, analytics_storage: enabled })
+  );
 };
 
 // Fire a custom engagement event (e.g. "visit_added", "chat_message_sent").
@@ -55,22 +70,16 @@ export const applyAnalyticsConsent = (enabled: boolean): void => {
 // the calling code path.
 export const trackEvent = (name: string, params?: AnalyticsParams): void => {
   if (!canTrack()) return;
-  const analytics = loadAnalytics();
-  if (!analytics) return;
-  analytics()
-    .logEvent(name, cleanParams(params))
-    .catch((err: unknown) => console.warn(`[analytics] failed to log event "${name}"`, err));
+  safely(`log event "${name}"`, (analytics) => analytics().logEvent(name, cleanParams(params)));
 };
 
 // Track a screen view. Call this from the root layout's navigation listener
 // rather than sprinkling it through individual screens.
 export const trackScreen = (screenName: string): void => {
   if (!canTrack()) return;
-  const analytics = loadAnalytics();
-  if (!analytics) return;
-  analytics()
-    .logScreenView({ screen_name: screenName, screen_class: screenName })
-    .catch((err: unknown) => console.warn(`[analytics] failed to log screen "${screenName}"`, err));
+  safely(`log screen "${screenName}"`, (analytics) =>
+    analytics().logScreenView({ screen_name: screenName, screen_class: screenName })
+  );
 };
 
 // Usage analytics are anonymous (the Profile switch says "Share anonymous
@@ -80,18 +89,10 @@ export const trackScreen = (screenName: string): void => {
 // Firebase's per-install app instance id.
 export const setAnalyticsUserId = (_uid: string | null): void => {
   if (!canTrack()) return;
-  const analytics = loadAnalytics();
-  if (!analytics) return;
-  analytics()
-    .setUserId(null)
-    .catch((err: unknown) => console.warn('[analytics] failed to clear user id', err));
+  safely('clear user id', (analytics) => analytics().setUserId(null));
 };
 
 export const setAnalyticsUserProperties = (props: Record<string, string | null>): void => {
   if (!canTrack()) return;
-  const analytics = loadAnalytics();
-  if (!analytics) return;
-  analytics()
-    .setUserProperties(props)
-    .catch((err: unknown) => console.warn('[analytics] failed to set user properties', err));
+  safely('set user properties', (analytics) => analytics().setUserProperties(props));
 };

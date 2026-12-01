@@ -2,10 +2,11 @@ import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ThemeProvider, LIGHT_COLORS } from '../../context/ThemeContext';
-import CommunityScreen from '../../app/(pregnancy)/community';
-import { CommentsSheet } from '../../components/community/CommentsSheet';
+import CommunityScreen from '../../components/community/CommunityScreen';
+import CommentsScreen from '../../app/(pregnancy)/comments/[postId]';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { MoreMenuButtonProps } from '../../components/community/MoreMenuButton.types';
-import { blockUser, reportContent } from '../../services/firebase/communityService';
+import { blockUser, fetchOlderComments, reportContent, subscribeToRecentComments } from '../../services/firebase/communityService';
 import { trackEvent } from '../../services/monitoring/analytics';
 
 /**
@@ -35,8 +36,13 @@ jest.mock('../../services/firebase/communityService', () => ({
     cb(mockPosts);
     return () => {};
   }),
-  subscribeToComments: jest.fn((_id: string, cb: (c: unknown[]) => void) => {
-    cb(mockComments);
+  subscribeToRecentComments: jest.fn((_id: string, cb: (p: unknown) => void) => {
+    cb({ comments: mockComments, cursor: null, hasOlder: false });
+    return () => {};
+  }),
+  fetchOlderComments: jest.fn(),
+  subscribeToPost: jest.fn((id: string, cb: (p: unknown) => void) => {
+    cb(mockPosts.find((p) => p.id === id) ?? null);
     return () => {};
   }),
   subscribeToBlockedUsers: jest.fn(() => () => {}),
@@ -138,24 +144,57 @@ describe('Community screen (iOS native menu)', () => {
   });
 });
 
-describe('Comments sheet (iOS native menu)', () => {
-  async function renderComments(onHide = jest.fn()) {
+describe('Comments page (iOS native menu)', () => {
+  beforeEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({ postId: 'p-ann' }));
+  afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+
+  async function renderComments() {
     await render(
       <ThemeProvider>
-        <CommentsSheet
-          visible
-          post={mockPosts[0] as never}
-          me={{ id: 'me', name: 'Me', photo: null }}
-          blocked={new Set()}
-          hidden={new Set()}
-          onHide={onHide}
-          onClose={() => {}}
-        />
+        <CommentsScreen />
       </ThemeProvider>
     );
     await waitFor(() => expect(menus()).toHaveLength(1));
-    return onHide;
   }
+
+  it('opens from a post as its own page, not a pop-up', async () => {
+    const push = jest.fn();
+    const router = { push, replace: jest.fn(), back: jest.fn(), setParams: jest.fn() };
+    (useRouter as jest.Mock).mockReturnValue(router);
+    await render(
+      <ThemeProvider>
+        <CommunityScreen />
+      </ThemeProvider>
+    );
+    await waitFor(() => expect(menus()).toHaveLength(2));
+    await fireEvent.press(screen.getByLabelText('Comments, 1'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/(pregnancy)/comments/[postId]', params: { postId: 'p-ann' } });
+    (useRouter as jest.Mock).mockImplementation(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn() }));
+  });
+
+  it('shows the post above its comments', async () => {
+    await renderComments();
+    expect(screen.getByText('Hello from Ann')).toBeOnTheScreen();
+    expect(screen.getByText('A comment')).toBeOnTheScreen();
+    expect(screen.queryByText('Show earlier comments')).toBeNull();
+  });
+
+  it('loads earlier comments a page at a time', async () => {
+    (subscribeToRecentComments as jest.Mock).mockImplementationOnce((_id: string, cb: (p: unknown) => void) => {
+      cb({ comments: mockComments, cursor: { id: 'c1' }, hasOlder: true });
+      return () => {};
+    });
+    (fetchOlderComments as jest.Mock).mockResolvedValueOnce({
+      comments: [{ id: 'c0', userId: 'ann', authorName: 'Ann', authorPhoto: null, content: 'An earlier comment', createdAt: mockTs() }],
+      cursor: null,
+      hasOlder: false,
+    });
+    await renderComments();
+    await fireEvent.press(screen.getByText('Show earlier comments'));
+    expect(await screen.findByText('An earlier comment')).toBeOnTheScreen();
+    expect(fetchOlderComments).toHaveBeenCalledWith('p-ann', { id: 'c1' });
+    expect(screen.queryByText('Show earlier comments')).toBeNull();
+  });
 
   it('comment menu: Report comment / Block Ann (destructive)', async () => {
     await renderComments();
@@ -166,14 +205,14 @@ describe('Comments sheet (iOS native menu)', () => {
   });
 
   it('reporting a comment works as before and hides it', async () => {
-    const onHide = await renderComments();
+    await renderComments();
     await pick("More options for Ann's comment", 'Report comment');
     expect(screen.getByText('Why are you reporting this comment?')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Harassment'));
     await waitFor(() =>
       expect(mockReport).toHaveBeenCalledWith('me', { type: 'comment', postId: 'p-ann', commentId: 'c1' }, 'harassment')
     );
-    await waitFor(() => expect(onHide).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText('A comment')).toBeNull());
   });
 
   it('blocking from a comment also asks first', async () => {
@@ -183,6 +222,16 @@ describe('Comments sheet (iOS native menu)', () => {
     expect(mockBlock).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Block'));
     await waitFor(() => expect(mockBlock).toHaveBeenCalledWith('me', 'ann', 'Ann'));
+  });
+
+  it('says so when the post is gone', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ postId: 'deleted' });
+    await render(
+      <ThemeProvider>
+        <CommentsScreen />
+      </ThemeProvider>
+    );
+    expect(await screen.findByText("This post isn't available")).toBeOnTheScreen();
   });
 });
 

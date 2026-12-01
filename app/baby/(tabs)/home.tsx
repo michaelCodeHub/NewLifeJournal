@@ -132,7 +132,7 @@ export default function BabyHomeScreen() {
 
         {/* Recent */}
         <View>
-          <SectionHeader title="Recent" action={recent.length ? 'See all' : undefined} onAction={() => router.push('/(baby)/(tabs)/timeline')} />
+          <SectionHeader title="Recent" action={recent.length ? 'See all' : undefined} onAction={() => router.push('/baby/(tabs)/timeline')} />
           <Card padded={false}>
             {recent.length ? (
               recent.map((e, i) => (

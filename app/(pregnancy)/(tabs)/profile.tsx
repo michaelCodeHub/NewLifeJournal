@@ -25,7 +25,7 @@ export default function ProfileScreen() {
   const openBaby = async (id: string) => {
     selectBaby(id);
     await setCurrentMode('baby');
-    router.replace('/(baby)/(tabs)/home');
+    router.replace('/baby/(tabs)/home');
   };
 
   return (
@@ -53,19 +53,16 @@ export default function ProfileScreen() {
                 <ListRow key={title} icon={icon} title={title} value={value} last={i === rows.length - 1} />
               ))}
           </Card>
-          <Card padded={false} style={{ marginTop: SPACE.md }}>
-            {isCompleted ? (
-              <>
-                {pregnancy.transitionedToBabyId ? null : (
-                  <ListRow icon="happy-outline" tone="plum" title="Set up your baby's profile" onPress={() => router.push('/(pregnancy)/arrived')} />
-                )}
-                <ListRow icon="add-circle-outline" title="Start a new pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />
-                <ListRow icon="arrow-undo-outline" title="Undo “Baby has arrived”" chevron={false} last onPress={() => setConfirmUndo(true)} />
-              </>
-            ) : (
-              <ListRow icon="heart-outline" tone="plum" title="Baby has arrived" last onPress={() => router.push('/(pregnancy)/arrived')} />
-            )}
-          </Card>
+          {/* Recording the birth lives on Home ("Has your baby arrived?" from week 37), not in settings. */}
+          {isCompleted ? (
+            <Card padded={false} style={{ marginTop: SPACE.md }}>
+              {pregnancy.transitionedToBabyId ? null : (
+                <ListRow icon="happy-outline" tone="plum" title="Set up your baby's profile" onPress={() => router.push('/(pregnancy)/arrived')} />
+              )}
+              <ListRow icon="add-circle-outline" title="Start a new pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />
+              <ListRow icon="arrow-undo-outline" title="Undo “Baby has arrived”" chevron={false} last onPress={() => setConfirmUndo(true)} />
+            </Card>
+          ) : null}
         </View>
       ) : null}
 

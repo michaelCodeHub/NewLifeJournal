@@ -39,7 +39,7 @@ export default function ArrivedScreen() {
     try {
       await welcomeBaby(pregnancy.id, data);
       haptics.success();
-      router.replace('/(baby)/(tabs)/home');
+      router.replace('/baby/(tabs)/home');
     } catch {
       toast.show("Couldn't save that. Check your connection and try again.", 'error');
       setSaving(false);

@@ -36,13 +36,32 @@ export const isNativeMonitoringAvailable = (): boolean => {
   }
 
   try {
-    availabilityCache = !!(NativeModules as Record<string, unknown>).RNFBAppModule;
+    const appModule = (NativeModules as Record<string, any>).RNFBAppModule;
+    availabilityCache = !!appModule && hasDefaultNativeApp(appModule);
+    if (appModule && !availabilityCache && __DEV__) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        '[monitoring] Firebase native config missing (google-services.json / GoogleService-Info.plist was not in this build): ' +
+          'Analytics, Crashlytics and Performance are off. See docs/ENVIRONMENT.md.'
+      );
+    }
   } catch {
     availabilityCache = false;
   }
 
   return availabilityCache;
 };
+
+/**
+ * The module being linked isn't enough: the default app only exists when the
+ * build included google-services.json / GoogleService-Info.plist. Without it
+ * every analytics()/crashlytics() call throws "No Firebase App '[DEFAULT]' has
+ * been created", which showed as an error on launch.
+ */
+function hasDefaultNativeApp(appModule: any): boolean {
+  const apps = appModule.NATIVE_FIREBASE_APPS ?? appModule.getConstants?.()?.NATIVE_FIREBASE_APPS;
+  return Array.isArray(apps) && apps.some((a: any) => a?.appConfig?.name === '[DEFAULT]');
+}
 
 // Manual `require()` skips Babel's import-interop helper, so a CJS module
 // (or a simple jest mock factory) that doesn't set `__esModule`/`default`

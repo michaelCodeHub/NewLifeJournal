@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useAuth } from '../../context/AuthContext';
 import { useFormDraft } from '../../hooks/useFormDraft';
@@ -22,6 +22,7 @@ import {
   ScreenState,
   SectionHeader,
   Sheet,
+  SHEET_CLOSE_MS,
   Text,
   TextField,
   TONES,
@@ -34,6 +35,7 @@ type Severity = 1 | 2 | 3 | 4 | 5;
 
 export default function SymptomsScreen() {
   const params = useLocalSearchParams<{ add?: string; edit?: string }>();
+  const router = useRouter();
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -70,8 +72,14 @@ export default function SymptomsScreen() {
   );
 
   useEffect(() => {
-    if (params.add === '1') setFormOpen(true);
-  }, [params.add]);
+    if (params.add !== '1') return;
+    // Handled: drop it from the URL so a refresh doesn't reopen a blank form.
+    router.setParams({ add: undefined });
+    // Open the form once this screen has slid in: a sheet presented mid-transition
+    // (or while the previous screen's sheet is still closing) may never appear on iOS.
+    // (No cleanup: clearing the param re-runs this effect, which must not cancel the open.)
+    setTimeout(() => setFormOpen(true), SHEET_CLOSE_MS);
+  }, [params.add, router]);
 
   // Most-logged symptoms this pregnancy, for a quick overview.
   const top = useMemo(() => {
@@ -111,6 +119,7 @@ export default function SymptomsScreen() {
     const s = symptoms.find((x) => x.id === params.edit);
     if (s) {
       openedFromParams.current = true;
+      router.setParams({ edit: undefined });
       openEdit(s);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

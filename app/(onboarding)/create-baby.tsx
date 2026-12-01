@@ -31,7 +31,7 @@ export default function CreateBabyScreen() {
       const first = !userProfile?.currentMode;
       await createBaby(data);
       if (first) trackEvent('onboarding_completed', { source: 'baby' });
-      router.replace('/(baby)/(tabs)/home');
+      router.replace('/baby/(tabs)/home');
     } catch (err: any) {
       toast.show(err?.message || "Couldn't save your baby's profile", 'error');
     } finally {

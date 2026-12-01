@@ -3,7 +3,7 @@ import TabBar from '../../../components/TabBar';
 import { tabTransition } from '../../../constants/navigation';
 import { useTheme } from '../../../context/ThemeContext';
 
-/** Same five tabs as pregnancy mode, so switching modes feels like the same app. */
+/** Same six tabs as pregnancy mode, so switching modes feels like the same app. */
 export default function BabyTabsLayout() {
   const { colors } = useTheme();
   return (
@@ -17,6 +17,7 @@ export default function BabyTabsLayout() {
     >
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
       <Tabs.Screen name="timeline" options={{ title: 'Timeline' }} />
+      <Tabs.Screen name="community" options={{ title: 'Community' }} />
       <Tabs.Screen name="tools" options={{ title: 'Tools' }} />
       <Tabs.Screen name="chat" options={{ title: 'Ask' }} />
       <Tabs.Screen name="profile" options={{ title: 'You' }} />

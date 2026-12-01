@@ -76,6 +76,16 @@ export const parseAmount = (s: string): number | undefined => {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 };
 
+/**
+ * Something was typed in an optional amount field but it isn't a usable
+ * positive number ("-30", "0", "abc"). An empty field is fine (left blank on
+ * purpose); this is what must be flagged instead of silently saving nothing.
+ */
+export const isInvalidAmount = (s: string): boolean => s.trim() !== '' && parseAmount(s) === undefined;
+
+/** Largest bottle/solids amount accepted for one feed (catches 1200 for 120). */
+export const MAX_FEED_ML = 600;
+
 /* ----------------------------------------------------------------- labels */
 
 export const FEED_TYPES: { value: FeedType; label: string }[] = [

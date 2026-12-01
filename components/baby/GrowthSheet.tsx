@@ -4,12 +4,14 @@ import { Timestamp } from 'firebase/firestore';
 import { useBaby } from '../../context/BabyContext';
 import { SPACE } from '../../context/ThemeContext';
 import { Button, DateField, Sheet, Text, TextField, useToast } from '../ui';
-import { parseAmount } from '../../lib/baby';
+import { isInvalidAmount, parseAmount } from '../../lib/baby';
 import type { GrowthRecord } from '../../types';
 
 /** Plausible ranges for 0–3 years; catches a typo like 75 kg instead of 7.5. */
 const RANGE = { weight: [0.3, 25], height: [20, 110], head: [20, 60] } as const;
 const inRange = (v: number | undefined, [lo, hi]: readonly [number, number]) => v === undefined || (v >= lo && v <= hi);
+/** A typed value is checked too: "-3" is an error, not a blank field. */
+const fieldOk = (raw: string, v: number | undefined, range: readonly [number, number]) => !isInvalidAmount(raw) && inRange(v, range);
 
 /** Log a growth measurement (F20): any of weight, length, head circumference. */
 export function GrowthSheet({
@@ -42,8 +44,8 @@ export function GrowthSheet({
   const w = parseAmount(weight);
   const h = parseAmount(height);
   const hc = parseAmount(head);
-  const empty = w === undefined && h === undefined && hc === undefined;
-  const invalid = !inRange(w, RANGE.weight) || !inRange(h, RANGE.height) || !inRange(hc, RANGE.head);
+  const empty = !weight.trim() && !height.trim() && !head.trim();
+  const invalid = !fieldOk(weight, w, RANGE.weight) || !fieldOk(height, h, RANGE.height) || !fieldOk(head, hc, RANGE.head);
 
   const save = async () => {
     if (empty || invalid) return;
@@ -78,7 +80,7 @@ export function GrowthSheet({
           placeholder="4.2"
           value={weight}
           onChangeText={setWeight}
-          error={inRange(w, RANGE.weight) ? undefined : 'Check the weight (kg)'}
+          error={fieldOk(weight, w, RANGE.weight) ? undefined : 'Check the weight (kg)'}
         />
         <TextField
           label="Length (cm)"
@@ -87,7 +89,7 @@ export function GrowthSheet({
           placeholder="55"
           value={height}
           onChangeText={setHeight}
-          error={inRange(h, RANGE.height) ? undefined : 'Check the length (cm)'}
+          error={fieldOk(height, h, RANGE.height) ? undefined : 'Check the length (cm)'}
         />
         <TextField
           label="Head circumference (cm)"
@@ -96,7 +98,7 @@ export function GrowthSheet({
           placeholder="37"
           value={head}
           onChangeText={setHead}
-          error={inRange(hc, RANGE.head) ? undefined : 'Check the head size (cm)'}
+          error={fieldOk(head, hc, RANGE.head) ? undefined : 'Check the head size (cm)'}
         />
         <TextField label="Notes" optional placeholder="At the 6-week check" value={notes} onChangeText={setNotes} multiline maxLength={500} />
         {empty ? (

@@ -51,6 +51,20 @@ export function pickPregnancyDoc<T extends { data(): FirebaseFirestore.DocumentD
 /** pregnancyWeeks documents are keyed `week1`…`week40` (see weekInfoService on the client). */
 export const weekDocId = (week: number) => `week${Math.max(1, Math.min(40, week))}`;
 
+/**
+ * How replies should read. People open the app on a phone, often tired or
+ * worried, and want the point first; the app renders light Markdown (bold,
+ * bullet lists) but not tables or headings in a way that reads well in a bubble.
+ */
+export const ANSWER_STYLE = `ANSWER STYLE:
+Replies are read in a chat bubble on a phone, often by someone tired or anxious, so make them short and easy to take in.
+- Start with the direct answer or the main takeaway in one or two sentences.
+- Then add only what helps most: up to 3–4 short bullet points ("- ") or one short paragraph. Leave out background the person didn't ask for.
+- Aim for about 120 words or fewer. Go longer only when the person asks for detail or a step-by-step, or the safety rules require it.
+- Use **bold** for at most one or two key phrases. No headings, tables or long numbered lists.
+- Mention contacting their midwife, doctor or health visitor only when it is relevant to the question, in one sentence at the end.
+- If there is more worth knowing, end with a short offer such as "Want tips for the night feeds too?" rather than including it.`;
+
 const BASE = `You are a supportive, knowledgeable assistant inside Bloom & Bump, a pregnancy and baby journal app.
 
 ${SAFETY_RULES}`;
@@ -74,7 +88,9 @@ ${SAFETY_RULES}
 GUIDELINES:
 - Give helpful, evidence-based information in plain, warm language.
 - Use the user's pregnancy data below to personalise answers.
-- Keep answers concise and easy to scan.`;
+- Follow the ANSWER STYLE below.
+
+${ANSWER_STYLE}`;
 
   const pregDoc = pickPregnancyDoc(pregSnap.docs);
   if (!pregDoc) return prompt;
@@ -239,7 +255,9 @@ async function buildBabyPrompt(babySnap: FirebaseFirestore.DocumentSnapshot): Pr
 GUIDELINES:
 - Give helpful, evidence-based information in plain, warm language.
 - Use the baby's data below to personalise answers; the parent may also ask about their own postpartum recovery.
-- Keep answers concise and easy to scan.
+- Follow the ANSWER STYLE below.
+
+${ANSWER_STYLE}
 
 TONE:
 Early parenthood: be calm and reassuring, normalise how hard the first weeks are, and look out for signs of postnatal depression or anxiety in the parent — gently suggest talking to their doctor or health visitor if you see them.

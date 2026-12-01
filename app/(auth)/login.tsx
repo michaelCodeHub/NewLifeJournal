@@ -20,6 +20,9 @@ import { Icon } from '../../components/ui/Icon';
 
 type AuthMode = 'signin' | 'signup';
 
+/** A light format check before asking Firebase (it does the real validation). */
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const friendlyError = (msg?: string) => {
   if (!msg) return 'Something went wrong. Please try again.';
   if (msg.includes('user-not-found') || msg.includes('wrong-password') || msg.includes('invalid-credential'))
@@ -51,6 +54,7 @@ export default function LoginScreen() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState<string | undefined>();
 
   const isSignIn = mode === 'signin';
   const anyBusy = !!busy;
@@ -93,14 +97,19 @@ export default function LoginScreen() {
   };
 
   const handleReset = async () => {
-    if (!resetEmail.trim()) return;
+    const address = resetEmail.trim();
+    if (!address) return setResetError('Enter the email you signed up with.');
+    if (!LOOKS_LIKE_EMAIL.test(address)) return setResetError('Enter a valid email address.');
+    setResetError(undefined);
     setResetBusy(true);
-    const result = await resetPassword(resetEmail.trim());
+    const result = await resetPassword(address);
     setResetBusy(false);
     if (result.success) {
       setForgotOpen(false);
       setResetEmail('');
       toast.show('Reset link sent. Check your inbox.');
+    } else if (result.error?.includes('invalid-email')) {
+      setResetError(friendlyError(result.error));
     } else {
       toast.show(friendlyError(result.error), 'error');
     }
@@ -166,6 +175,7 @@ export default function LoginScreen() {
                       label: 'Forgot password?',
                       onPress: () => {
                         setResetEmail(email);
+                        setResetError(undefined);
                         setForgotOpen(true);
                       },
                     }
@@ -293,7 +303,11 @@ export default function LoginScreen() {
           autoCapitalize="none"
           keyboardType="email-address"
           value={resetEmail}
-          onChangeText={setResetEmail}
+          onChangeText={(v) => {
+            setResetEmail(v);
+            if (resetError) setResetError(undefined);
+          }}
+          error={resetError}
           autoFocus
         />
       </Sheet>

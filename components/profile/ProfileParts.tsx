@@ -198,6 +198,21 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
               />
             }
           />
+          <ListRow
+            icon="sparkles-outline"
+            tone="neutral"
+            title="AI assistant uses my journal"
+            subtitle="Ask personalises answers with your week, symptoms and visits. Turn off to stop sharing them."
+            chevron={false}
+            right={
+              <Switch
+                value={consent.ai}
+                // Off withdraws consent: Ask shows the explanation again before anything is sent.
+                onValueChange={(v) => setConsent({ ai: v })}
+                accessibilityLabel="AI assistant uses my journal"
+              />
+            }
+          />
           <ListRow icon="ban-outline" tone="neutral" title="Blocked accounts" onPress={() => router.push('/(pregnancy)/blocked')} />
           {LEGAL.privacyUrl ? (
             <ListRow

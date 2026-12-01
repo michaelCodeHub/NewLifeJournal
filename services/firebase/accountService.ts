@@ -1,6 +1,6 @@
 import { httpsCallable, FunctionsError } from 'firebase/functions';
 import { functions } from '../../config/firebase';
-import { resetConsent } from '../monitoring/consent';
+import { resetPrivacyChoices } from '../monitoring/privacy';
 
 const deleteAccountCallable = httpsCallable<void, { ok: boolean }>(functions, 'deleteAccount');
 
@@ -25,5 +25,5 @@ export async function deleteMyAccount(): Promise<void> {
     }
     throw err;
   }
-  await resetConsent();
+  await resetPrivacyChoices();
 }

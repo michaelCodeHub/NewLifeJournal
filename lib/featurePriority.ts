@@ -30,7 +30,7 @@ export const ALL_TABS: FeatureTab[] = [
   { name: 'export', label: 'Export', title: 'Export report', description: 'Share your history with your provider', icon: 'download-outline', route: '/(pregnancy)/export' },
   { name: 'notifications', label: 'Alerts', title: 'Reminders', description: 'Set appointment reminders', icon: 'notifications-outline', route: '/(pregnancy)/notifications' },
   { name: 'sharetimeline', label: 'Share', title: 'Share timeline', description: 'Invite your partner to follow along', icon: 'share-social-outline', route: '/(pregnancy)/sharetimeline' },
-  { name: 'community', label: 'Community', title: 'Community', description: 'Connect with others at your stage', icon: 'people-outline', route: '/(pregnancy)/community' },
+  { name: 'community', label: 'Community', title: 'Community', description: 'Connect with others at your stage', icon: 'people-outline', route: '/(pregnancy)/(tabs)/community' },
 ];
 
 export const FEATURE_BY_NAME: Record<string, FeatureTab> = Object.fromEntries(
