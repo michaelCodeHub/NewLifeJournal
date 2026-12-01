@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Icon, IconName } from './Icon';
-import { useTheme, SPACE, kit } from '../../context/ThemeContext';
+import { useTheme, SPACE, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -70,6 +70,7 @@ export function Button({
           height,
           paddingHorizontal: k.button.paddingX[size],
           borderRadius: k.button.radius[size],
+          ...cornerCurveStyle(),
           backgroundColor: p.bg,
           borderWidth: p.border ? StyleSheet.hairlineWidth * 2 : 0,
           borderColor: p.border,

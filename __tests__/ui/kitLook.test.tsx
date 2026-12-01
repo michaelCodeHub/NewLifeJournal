@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text as RNText } from 'react-native';
+import { Platform, StyleSheet, Text as RNText } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render } from '@testing-library/react-native';
 import { ThemeProvider } from '../../context/ThemeContext';
@@ -23,10 +23,10 @@ import {
 import TabBar from '../../components/TabBar';
 
 /**
- * The iOS / web look of the kit, locked as rendered output (styles included).
- * Part C restyles Android only: this snapshot must keep passing WITHOUT being
- * updated. If it fails, an Android change leaked into iOS or web.
- * Jest renders the shared (non-.android) code path, which is what iOS and web use.
+ * The web look of the kit (KIT_DEFAULT), locked as rendered output (styles included),
+ * rendered with Platform.OS = "web". Android (Material 3) and iOS (Human Interface
+ * Guidelines) have their own tokens; this snapshot must keep passing WITHOUT being
+ * updated. If it fails, an Android or iOS change leaked into web.
  */
 
 /**
@@ -124,9 +124,15 @@ async function renderIn(app: Scheme, ui: React.ReactElement) {
   return render(<ThemeProvider>{ui}</ThemeProvider>);
 }
 
-beforeEach(() => AsyncStorage.clear());
+// Web keeps the kit's original look (KIT_DEFAULT); iOS has its own tokens (kitIos.test.tsx).
+let restoreOS: { restore: () => void } | null = null;
+beforeEach(() => {
+  restoreOS = jest.replaceProperty(Platform, 'OS', 'web');
+  return AsyncStorage.clear();
+});
+afterEach(() => restoreOS?.restore());
 
-describe.each(['light', 'dark'] as const)('kit look (iOS / web) — %s', (scheme) => {
+describe.each(['light', 'dark'] as const)('kit look (web) — %s', (scheme) => {
   it('components', async () => {
     const r = await renderIn(scheme, <Gallery />);
     expect(look(r)).toMatchSnapshot();

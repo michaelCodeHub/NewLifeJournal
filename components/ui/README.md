@@ -47,24 +47,32 @@ Reference screens (copy their structure):
 | Loading content | `<Skeleton width height />` |
 | Progress | `<ProgressBar value={0..1} tone />` |
 
-## Platform look: Material 3 on Android
+## Platform look: Human Interface Guidelines on iOS, Material 3 on Android
 
-The custom kit looks the same on iOS and web, and like Material 3 on Android, in our colours and Inter.
-The difference lives in **kit tokens**, not in per-component styles:
+Each platform gets its own look, in our colours and Inter; web keeps the kit's original look.
 
-- `kit()` (context/ThemeContext.tsx) returns `KIT_DEFAULT` on iOS / web and `KIT_ANDROID` on Android. It reads
-  `Platform.OS` at render time (so tests can switch it). Components take shape, size and behaviour from it:
-  button height / radius / padding / text, field height / radius / focus outline / supporting text, card radius and
-  how `raised` lifts, chip and pill shape, sheet corners, row heights, toast shape, header and tab bar, empty state.
-- Android: 40dp pill buttons (`labelLarge`), 56dp outlined fields with 4dp corners and a 2dp focus outline, hint and
-  error under the field, 12dp tonal cards (`raised` = 1dp outline), 32dp / 8dp chips, 28dp sheet corners, 56 / 72dp
-  rows, 4dp snackbar toast, 64dp top app bar with an arrow back, 80dp navigation bar with an active indicator,
-  and tonal surfaces instead of shadows. Presses scale + dim like iOS (no ripple — the ripple path still exists
-  behind `kit().touch === 'ripple'` but is switched off on both platforms).
-- Never add `Platform.OS === 'android'` styling inside a component: add or use a kit token.
-- `KIT_DEFAULT` must not change by accident: `__tests__/ui/kitLook.test.tsx` locks the iOS / web look (flattened
-  styles, light and dark). `__tests__/ui/kitAndroid.test.tsx` checks the Material 3 values.
-- Brand and contrast rules don't change: filled states are `primaryDark` with `onPrimary` text.
+- `kit()` (context/ThemeContext.tsx) returns `KIT_IOS` on iOS, `KIT_ANDROID` on Android and `KIT_DEFAULT` on web. It reads
+  `Platform.OS` at render time. Components take shapes, sizes and press behaviour from it — never
+  `Platform.OS === 'ios' | 'android'` styling in screens.
+- **iOS** (Apple Human Interface Guidelines): 44pt minimum touch targets; 50 / 44 / 34pt buttons with a 17pt semibold
+  large label; continuous (squircle) corners on buttons, cards, fields, sheets and banners (`cornerCurveStyle()`);
+  44pt filled text fields (grey fill, outline only when focused or in error); 44pt table rows (60pt with a subtitle)
+  that grey out while pressed; bordered / plain buttons in the tint colour; presses dim instead of shrinking; a 44pt
+  bar with the title centred on pushed screens; a 49pt tab bar; toasts as banners from the top. Tab roots built with
+  `<Screen>` (scrolling) collapse their large title into a small centred title with a hairline as you scroll.
+  Stacks allow swipe-back from anywhere on the screen (`backGesture()` in constants/navigation.ts), and
+  pull-to-refresh gives a light haptic.
+- **Android** (Material 3): 40dp pill buttons (`labelLarge`), 56dp outlined fields with 4dp corners and a 2dp focus
+  outline, hint and errors as supporting text under the field, 56 / 72dp list rows, 12dp outlined cards, 28dp sheet
+  corners, a 4dp snackbar-shaped toast, a 64dp top app bar with a left-aligned `titleLarge` title and arrow back,
+  and an 80dp navigation bar with an active indicator. Tonal surfaces instead of shadows. Presses scale + dim (no
+  ripple — the ripple path still exists for later).
+- `KIT_DEFAULT` (web) must not change by accident: `__tests__/ui/kitLook.test.tsx` locks the web look (flattened
+  styles, light and dark, rendered as web). `__tests__/ui/kitIos.test.tsx` checks the iOS values and
+  `__tests__/ui/kitAndroid.test.tsx` the Material 3 ones.
+- Not yet on iOS: translucent (blurred) tab and navigation bars. Content would have to scroll under the bars on every
+  screen first; do that once the iOS look has been checked on a device.
+
 - Keyboard in sheets (Android): the app is edge-to-edge, so `Sheet` pads for the keyboard itself and lets the
   sheet and its body shrink; the body scrolls to the focused field. Keep `scroll` on (the default) for any sheet
   with text fields.

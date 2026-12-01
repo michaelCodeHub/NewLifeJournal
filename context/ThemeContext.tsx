@@ -171,6 +171,8 @@ export const TYPE = {
   // Material 3 roles, set in Inter (used by the Android kit tokens below).
   labelLarge: t(FONT.medium, 14, 20, 0.1),
   titleLarge: t(FONT.regular, 22, 28),
+  // iOS (Human Interface Guidelines): the 17pt semibold label of large buttons, in Inter.
+  buttonLarge: t(FONT.semibold, 17, 22, -0.3),
 } as const;
 
 export type TypeVariant = keyof typeof TYPE;
@@ -192,13 +194,19 @@ type Size3 = { lg: number; md: number; sm: number };
 
 /**
  * Shape, size and behaviour tokens for the kit components, per platform.
- * KIT_DEFAULT is the iOS / web look (the values the kit always had — locked by
- * __tests__/ui/kitLook.test.tsx). KIT_ANDROID follows Material 3, in our colours
- * and Inter. Components read them with `kit()`, never hard-code per-platform styles.
+ * KIT_DEFAULT is the web look (the values the kit always had — locked by
+ * __tests__/ui/kitLook.test.tsx). KIT_ANDROID follows Material 3 and KIT_IOS
+ * Apple's Human Interface Guidelines, both in our colours and Inter. Components
+ * read them with `kit()`, never hard-code per-platform styles.
  */
 export interface KitTokens {
-  /** Press feedback: scale + dim, or a Material ripple (colors.ripple). Both platforms use scale. */
-  touch: 'scale' | 'ripple';
+  /**
+   * Press feedback: `scale` = shrink + slight dim (web, Android); `ripple` = Material
+   * ripple (colors.ripple, unused); `highlight` = iOS: the control dims, rows grey out.
+   */
+  touch: 'scale' | 'ripple' | 'highlight';
+  /** iOS draws rounded corners as continuous curves (squircles); elsewhere plain arcs. */
+  cornerCurve: 'circular' | 'continuous';
   button: {
     height: Size3;
     radius: Size3;
@@ -219,19 +227,25 @@ export interface KitTokens {
     multilineMinHeight: number;
     /** Material: hint as supporting text under the field (error replaces it). */
     supportingTextBelow: boolean;
+    /** iOS: a soft grey fill with no outline (the outline appears only when focused / in error). */
+    filled: boolean;
   };
   card: { radius: number; /** How `tone="raised"` lifts: a soft shadow, or a 1dp outline. */ raised: 'shadow' | 'outline' };
   chip: { height: number; radius: number; /** Outline on the selected chip. */ selectedBorder: boolean };
   pill: { radius: number };
   sheet: { radius: number };
   row: { minHeight: number; twoLineMinHeight: number; paddingVertical: number };
-  toast: { radius: number; minHeight: number };
+  toast: { radius: number; minHeight: number; /** iOS shows banners from the top. */ position: 'bottom' | 'top' };
   header: {
     barHeight: number;
     barTitle: TypeVariant;
     backIcon: 'chevron-back' | 'arrow-back';
     actionSize: number;
     actionRadius: number;
+    /** iOS centres the title of a pushed screen's bar. */
+    barTitleAlign: 'left' | 'center';
+    /** iOS: a tab's large title gives way to a small centred title (and a hairline) as you scroll. */
+    collapse: boolean;
   };
   tabBar: { height: number; /** Material active indicator (pill behind the icon). */ indicator: boolean };
   empty: { iconSize: number; iconRound: boolean };
@@ -239,6 +253,7 @@ export interface KitTokens {
 
 export const KIT_DEFAULT: KitTokens = {
   touch: 'scale',
+  cornerCurve: 'circular',
   button: {
     height: { lg: CONTROL.buttonLg, md: CONTROL.buttonMd, sm: CONTROL.buttonSm },
     radius: { lg: RADIUS.sm, md: RADIUS.sm, sm: RADIUS.xs },
@@ -249,21 +264,74 @@ export const KIT_DEFAULT: KitTokens = {
     textButtonText: 'textSecondary',
     touchTarget: 0,
   },
-  field: { height: CONTROL.input, radius: RADIUS.sm, focusedBorderWidth: 1, multilineMinHeight: 76, supportingTextBelow: false },
+  field: { height: CONTROL.input, radius: RADIUS.sm, focusedBorderWidth: 1, multilineMinHeight: 76, supportingTextBelow: false, filled: false },
   card: { radius: RADIUS.lg, raised: 'shadow' },
   chip: { height: CONTROL.chip, radius: RADIUS.pill, selectedBorder: true },
   pill: { radius: RADIUS.pill },
   sheet: { radius: RADIUS.xl },
   row: { minHeight: CONTROL.row, twoLineMinHeight: CONTROL.row, paddingVertical: 10 },
-  toast: { radius: RADIUS.pill, minHeight: 0 },
-  header: { barHeight: 52, barTitle: 'title2', backIcon: 'chevron-back', actionSize: 32, actionRadius: RADIUS.sm },
+  toast: { radius: RADIUS.pill, minHeight: 0, position: 'bottom' },
+  header: {
+    barHeight: 52,
+    barTitle: 'title2',
+    backIcon: 'chevron-back',
+    actionSize: 32,
+    actionRadius: RADIUS.sm,
+    barTitleAlign: 'left',
+    collapse: false,
+  },
   tabBar: { height: 52, indicator: false },
   empty: { iconSize: 52, iconRound: false },
 };
 
+/**
+ * iPhone, after Apple's Human Interface Guidelines: 44pt minimum touch targets,
+ * 50pt large buttons with a 17pt semibold label, continuous (squircle) corners,
+ * filled 44pt text fields, 44pt rows (inset-grouped lists), a 44pt bar with a
+ * centred title, 49pt tab bar, presses that dim instead of shrink, banners from
+ * the top, and large tab titles that collapse as you scroll.
+ */
+export const KIT_IOS: KitTokens = {
+  touch: 'highlight',
+  cornerCurve: 'continuous',
+  button: {
+    height: { lg: 50, md: 44, sm: 34 },
+    radius: { lg: 14, md: 12, sm: 10 },
+    paddingX: { lg: 20, md: 18, sm: 14 },
+    text: { lg: 'buttonLarge', md: 'headline', sm: 'calloutMedium' },
+    iconSize: { lg: 18, md: 16, sm: 14 },
+    // iOS bordered / plain buttons use the tint colour for their label.
+    outlinedText: 'primaryDark',
+    textButtonText: 'primaryDark',
+    touchTarget: 44,
+  },
+  field: { height: 44, radius: 10, focusedBorderWidth: 1, multilineMinHeight: 88, supportingTextBelow: false, filled: true },
+  card: { radius: 14, raised: 'shadow' },
+  chip: { height: 32, radius: RADIUS.pill, selectedBorder: true },
+  pill: { radius: RADIUS.pill },
+  sheet: { radius: 22 },
+  // Table rows: 44pt, 60pt with a subtitle.
+  row: { minHeight: 44, twoLineMinHeight: 60, paddingVertical: 11 },
+  toast: { radius: 18, minHeight: 50, position: 'top' },
+  // UINavigationBar: 44pt, 17pt semibold centred title, chevron back, 44pt bar buttons.
+  header: {
+    barHeight: 44,
+    barTitle: 'title2',
+    backIcon: 'chevron-back',
+    actionSize: 36,
+    actionRadius: 18,
+    barTitleAlign: 'center',
+    collapse: true,
+  },
+  // UITabBar: 49pt.
+  tabBar: { height: 49, indicator: false },
+  empty: { iconSize: 56, iconRound: false },
+};
+
 export const KIT_ANDROID: KitTokens = {
-  // No ripple: the grey Material ripple was not wanted, so Android presses scale + dim like iOS.
+  // No ripple: the grey Material ripple was not wanted, so Android presses scale + dim.
   touch: 'scale',
+  cornerCurve: 'circular',
   button: {
     // M3 common buttons: 40dp, fully rounded, labelLarge; the small size is M3's 32dp (XS).
     height: { lg: 40, md: 40, sm: 32 },
@@ -277,7 +345,7 @@ export const KIT_ANDROID: KitTokens = {
     touchTarget: 48,
   },
   // M3 outlined text field: 56dp, 4dp corners, 2dp outline when focused.
-  field: { height: 56, radius: 4, focusedBorderWidth: 2, multilineMinHeight: 96, supportingTextBelow: true },
+  field: { height: 56, radius: 4, focusedBorderWidth: 2, multilineMinHeight: 96, supportingTextBelow: true, filled: false },
   card: { radius: 12, raised: 'outline' },
   chip: { height: 32, radius: 8, selectedBorder: false },
   pill: { radius: 8 },
@@ -285,16 +353,29 @@ export const KIT_ANDROID: KitTokens = {
   // M3 list items: 56dp one-line, 72dp two-line.
   row: { minHeight: 56, twoLineMinHeight: 72, paddingVertical: 8 },
   // M3 snackbar: 4dp corners, 48dp min height.
-  toast: { radius: 4, minHeight: 48 },
+  toast: { radius: 4, minHeight: 48, position: 'bottom' },
   // M3 small top app bar: 64dp, titleLarge, arrow back, 40dp round icon buttons.
-  header: { barHeight: 64, barTitle: 'titleLarge', backIcon: 'arrow-back', actionSize: 40, actionRadius: 20 },
+  header: {
+    barHeight: 64,
+    barTitle: 'titleLarge',
+    backIcon: 'arrow-back',
+    actionSize: 40,
+    actionRadius: 20,
+    barTitleAlign: 'left',
+    collapse: false,
+  },
   // M3 navigation bar: 80dp with an active indicator.
   tabBar: { height: 80, indicator: true },
   empty: { iconSize: 64, iconRound: true },
 };
 
 /** The kit tokens for this platform (read at render time). */
-export const kit = (): KitTokens => (Platform.OS === 'android' ? KIT_ANDROID : KIT_DEFAULT);
+export const kit = (): KitTokens =>
+  Platform.OS === 'android' ? KIT_ANDROID : Platform.OS === 'ios' ? KIT_IOS : KIT_DEFAULT;
+
+/** iOS continuous (squircle) corners; nothing elsewhere, so web and Android styles are untouched. */
+export const cornerCurveStyle = (): ViewStyle =>
+  kit().cornerCurve === 'continuous' ? { borderCurve: 'continuous' } : {};
 
 /** Very soft elevation, Linear-style: mostly the border does the work. */
 export const elevation = (isDark: boolean, level: 0 | 1 | 2 = 1): ViewStyle => {

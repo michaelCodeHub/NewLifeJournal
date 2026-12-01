@@ -1,5 +1,16 @@
-import React, { useEffect } from 'react';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import React, { createContext, useContext, useEffect } from 'react';
+import Animated, {
+  Easing,
+  Extrapolation,
+  interpolate,
+  SharedValue,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { haptics } from '../../lib/haptics';
 import {
   ActivityIndicator,
   Platform,
@@ -68,6 +79,16 @@ export function HeaderAction({
 
 /* ---------------------------------------------------------------- Header */
 
+/**
+ * The scroll position of the Screen a Header sits in (iOS collapsing titles).
+ * Provided by <Screen> for its own scroll view; null elsewhere (the header then
+ * simply stays large).
+ */
+const HeaderScrollContext = createContext<SharedValue<number> | null>(null);
+
+/** How far you scroll before the large title has gone and the small one is in (iOS). */
+const COLLAPSE = { fadeLargeBy: 24, compactFrom: 16, compactBy: 32 } as const;
+
 export interface HeaderProps {
   title: string;
   subtitle?: string;
@@ -86,6 +107,24 @@ export interface HeaderProps {
 export function Header({ title, variant = 'large', right, eyebrow, brand, onBack, hideBack }: HeaderProps) {
   const { colors } = useTheme();
   const k = kit().header;
+  // iOS: large tab titles collapse into a small centred title as the screen scrolls.
+  const ctxScroll = useContext(HeaderScrollContext);
+  const zero = useSharedValue(0);
+  const scrollY = ctxScroll ?? zero;
+  const collapses = k.collapse && !!ctxScroll && variant !== 'bar';
+  const largeStyle = useAnimatedStyle(() =>
+    collapses
+      ? {
+          opacity: interpolate(scrollY.value, [0, COLLAPSE.fadeLargeBy], [1, 0], Extrapolation.CLAMP),
+          transform: [{ translateY: interpolate(scrollY.value, [0, COLLAPSE.fadeLargeBy], [0, -6], Extrapolation.CLAMP) }],
+        }
+      : {}
+  );
+  const compactStyle = useAnimatedStyle(() => ({
+    opacity: collapses
+      ? interpolate(scrollY.value, [COLLAPSE.compactFrom, COLLAPSE.compactBy], [0, 1], Extrapolation.CLAMP)
+      : 0,
+  }));
   // Larger action buttons (Android 40dp) pull further out so the glyphs stay on the gutter.
   const pull = (k.actionSize - 32) / 2;
   const insets = useSafeAreaInsets();
@@ -104,9 +143,21 @@ export function Header({ title, variant = 'large', right, eyebrow, brand, onBack
               <HeaderAction name={k.backIcon} onPress={back} accessibilityLabel="Back" muted={false} />
             </View>
           )}
-          <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>
-            {title}
-          </Text>
+          {k.barTitleAlign === 'center' ? (
+            <>
+              {/* iOS: the title is centred on the bar, whatever is on either side. */}
+              <View style={[StyleSheet.absoluteFill, styles.centerTitle]} pointerEvents="none">
+                <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header">
+                  {title}
+                </Text>
+              </View>
+              <View style={{ flex: 1 }} />
+            </>
+          ) : (
+            <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>
+              {title}
+            </Text>
+          )}
           {right ? <View style={[styles.largeRight, pull ? { marginRight: -6 - pull } : null]}>{right}</View> : null}
         </View>
         <OfflineBanner />
@@ -114,27 +165,47 @@ export function Header({ title, variant = 'large', right, eyebrow, brand, onBack
     );
   }
 
+  const largeTitle = brand ? (
+    <View style={styles.brand} accessibilityRole="header" accessibilityLabel={title}>
+      <BrandMark height={30} />
+      <BrandWordmark height={21} />
+    </View>
+  ) : (
+    <View style={{ flex: 1 }}>
+      {eyebrow ? (
+        <Text variant="footnote" color="textMuted" numberOfLines={1}>
+          {eyebrow}
+        </Text>
+      ) : null}
+      <Text variant="largeTitle" numberOfLines={1} accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
+  );
+
   // Tab root: one fixed block, same height on every tab, titles on a shared baseline.
   // Bold title left, optional small eyebrow above it, round actions right.
   return (
     <View style={{ paddingTop: Math.max(insets.top, Platform.OS === 'web' ? SPACE.md : 0), backgroundColor: colors.background }}>
       <View style={styles.large}>
-        {brand ? (
-          <View style={styles.brand} accessibilityRole="header" accessibilityLabel={title}>
-            <BrandMark height={30} />
-            <BrandWordmark height={21} />
-          </View>
+        {collapses ? (
+          <>
+            <Animated.View
+              style={[styles.compact, { borderBottomColor: colors.border }, compactStyle]}
+              pointerEvents="none"
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+            >
+              <Text variant="title2" numberOfLines={1}>
+                {title}
+              </Text>
+            </Animated.View>
+          </>
+        ) : null}
+        {collapses ? (
+          <Animated.View style={[styles.largeTitleWrap, largeStyle]}>{largeTitle}</Animated.View>
         ) : (
-        <View style={{ flex: 1 }}>
-          {eyebrow ? (
-            <Text variant="footnote" color="textMuted" numberOfLines={1}>
-              {eyebrow}
-            </Text>
-          ) : null}
-          <Text variant="largeTitle" numberOfLines={1} accessibilityRole="header">
-            {title}
-          </Text>
-        </View>
+          largeTitle
         )}
         {right ? <View style={[styles.largeRight, pull ? { marginRight: -6 - pull } : null]}>{right}</View> : null}
       </View>
@@ -186,13 +257,24 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
   const isBar = header?.variant === 'bar';
   // Pushed screens already slide in; only tab roots and other un-barred screens fade.
   const reveal = useFirstReveal(!isBar);
+  // Drives the iOS collapsing title (kit().header.collapse); harmless elsewhere.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {header ? <Header {...header} /> : null}
+      {header ? (
+        <HeaderScrollContext.Provider value={scroll ? scrollY : null}>
+          <Header {...header} />
+        </HeaderScrollContext.Provider>
+      ) : null}
       {scroll ? (
         <Animated.ScrollView
           {...scrollProps}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           style={[{ flex: 1 }, reveal]}
           contentContainerStyle={[
             styles.body,
@@ -203,7 +285,14 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
           showsVerticalScrollIndicator={false}
           refreshControl={
             onRefresh ? (
-              <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.textMuted} />
+              <RefreshControl
+                refreshing={!!refreshing}
+                onRefresh={() => {
+                  haptics.light(); // the tick iOS gives when a pull-to-refresh triggers
+                  onRefresh();
+                }}
+                tintColor={colors.textMuted}
+              />
             ) : undefined
           }
         >
@@ -268,4 +357,20 @@ const styles = StyleSheet.create({
   // Pull the back icon's padding back so the chevron sits on the gutter line.
   back: { marginLeft: -8 },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingBottom: 2 },
+  // iOS: the large title in an animated box (it fades and lifts as the screen scrolls).
+  largeTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-end' },
+  // iOS bar: title centred across the whole bar, clear of the back button and actions.
+  centerTitle: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 64 },
+  // iOS collapsed tab title: a 44pt strip at the bottom of the header, with a hairline under it.
+  compact: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 72,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

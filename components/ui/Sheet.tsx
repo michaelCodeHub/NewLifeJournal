@@ -19,7 +19,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, SPACE, GUTTER, kit } from '../../context/ThemeContext';
+import { useTheme, SPACE, GUTTER, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
 import { IconButton } from './IconButton';
 
@@ -130,6 +130,7 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
                 // Material 3 (Android): 28dp top corners. Visual only.
                 borderTopLeftRadius: kit().sheet.radius,
                 borderTopRightRadius: kit().sheet.radius,
+                ...cornerCurveStyle(),
                 maxHeight: screenH * 0.9,
                 paddingBottom: Math.max(insets.bottom, SPACE.lg),
               },

@@ -1,9 +1,9 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconName } from './Icon';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, SPACE, elevation, kit } from '../../context/ThemeContext';
+import { useTheme, SPACE, elevation, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
 import { haptics } from '../../lib/haptics';
 
@@ -39,22 +39,33 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => ({ show }), [show]);
   const tint = toast?.kind === 'error' ? colors.red : toast?.kind === 'success' ? colors.green : colors.primaryDark;
+  // iOS shows banners from the top (below the status bar / Dynamic Island); elsewhere above the tab bar.
+  const top = kit().toast.position === 'top';
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.host, { paddingBottom: insets.bottom + 84 }]}>
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          styles.host,
+          top ? { justifyContent: 'flex-start', paddingTop: insets.top + 8 } : { paddingBottom: insets.bottom + 84 },
+        ]}
+      >
         {toast ? (
           <Animated.View
             key={toast.id}
+            // FadeInDown drops in from above, which suits both a top banner and the toast.
             entering={FadeInDown.springify().damping(18)}
-            exiting={FadeOutDown.duration(160)}
+            exiting={top ? FadeOutUp.duration(160) : FadeOutDown.duration(160)}
             style={[
               styles.toast,
               {
                 backgroundColor: isDark ? colors.surfaceTertiary : colors.textPrimary,
                 // Material 3 snackbar shape on Android (4dp, 48dp tall); a pill elsewhere.
                 borderRadius: kit().toast.radius,
+                ...cornerCurveStyle(),
               },
               kit().toast.minHeight ? { minHeight: kit().toast.minHeight } : null,
               elevation(isDark, 2),

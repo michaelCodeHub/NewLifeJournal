@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { pushAnimation } from '../../constants/navigation';
+import { backGesture, pushAnimation } from '../../constants/navigation';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function OnboardingLayout() {
@@ -9,6 +9,7 @@ export default function OnboardingLayout() {
       screenOptions={{
         headerShown: false,
         animation: pushAnimation(),
+        ...backGesture(),
         contentStyle: { backgroundColor: colors.background },
       }}
     />

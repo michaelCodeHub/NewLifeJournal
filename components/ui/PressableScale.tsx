@@ -19,7 +19,10 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
  * Pressable with a quick, springy scale + slight dim, running on the UI thread.
  * This replaces TouchableOpacity everywhere so every tap feels the same.
  *
- * Android (kit().touch === 'ripple'): a Material ripple in `colors.ripple` instead of
+ * iOS (kit().touch === 'highlight'): the control dims while pressed and doesn't shrink,
+ * like UIKit buttons and cells.
+ *
+ * Ripple (kit().touch === 'ripple', currently unused): a Material ripple in `colors.ripple` instead of
  * the scale + dim, clipped to the pressable's corners. Pass `android_ripple` to
  * override it (e.g. Button uses `colors.rippleOnPrimary` on filled teal).
  */
@@ -36,13 +39,19 @@ export function PressableScale({
   ...rest
 }: PressableScaleProps) {
   const { colors } = useTheme();
-  const ripple = kit().touch === 'ripple';
+  const touch = kit().touch;
+  const ripple = touch === 'ripple';
+  const highlight = touch === 'highlight';
   const pressed = useSharedValue(0);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - scaleTo) * pressed.value }],
-    opacity: 1 - 0.08 * pressed.value,
-  }));
+  const animatedStyle = useAnimatedStyle(() =>
+    highlight
+      ? { opacity: 1 - 0.45 * pressed.value }
+      : {
+          transform: [{ scale: 1 - (1 - scaleTo) * pressed.value }],
+          opacity: 1 - 0.08 * pressed.value,
+        }
+  );
 
   return (
     <AnimatedPressable
@@ -52,11 +61,15 @@ export function PressableScale({
       accessibilityState={{ disabled: !!disabled, ...(rest.accessibilityState ?? {}) }}
       android_ripple={ripple ? (android_ripple ?? { color: colors.ripple }) : android_ripple}
       onPressIn={(e) => {
-        if (!ripple) pressed.value = withTiming(1, { duration: 90 });
+        // iOS highlights at once; scale eases in.
+        if (!ripple) pressed.value = withTiming(1, { duration: highlight ? 0 : 90 });
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        if (!ripple) pressed.value = withSpring(0, { damping: 18, stiffness: 320, mass: 0.6 });
+        if (!ripple)
+          pressed.value = highlight
+            ? withTiming(0, { duration: 220 }) // iOS fades the highlight out
+            : withSpring(0, { damping: 18, stiffness: 320, mass: 0.6 });
         onPressOut?.(e);
       }}
       onPress={(e) => {

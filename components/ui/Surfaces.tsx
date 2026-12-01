@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewProps, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewProps, ViewStyle } from 'react-native';
+import { haptics } from '../../lib/haptics';
 import { Icon, IconName, containerIconSize } from './Icon';
-import { useTheme, RADIUS, SPACE, elevation, ThemeColors, kit } from '../../context/ThemeContext';
+import { useTheme, RADIUS, SPACE, elevation, ThemeColors, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -25,6 +26,7 @@ export function Card({ onPress, padded = true, tone = 'plain', tint, style, chil
   const base: ViewStyle = {
     backgroundColor: tone === 'tinted' && tint ? colors[tint] : colors.card,
     borderRadius: k.radius,
+    ...cornerCurveStyle(),
     // Soft-filled cards on the white canvas: no border, no shadow, so content
     // blends into the page instead of sitting in boxes. Only `raised` lifts.
     borderWidth: outlined ? 1 : 0,
@@ -182,6 +184,22 @@ export function ListRow({
     </View>
   );
   if (!onPress) return content;
+  if (kit().touch === 'highlight') {
+    // iOS table cells: the row greys out while pressed (no shrink, no dim).
+    return (
+      <Pressable
+        onPress={() => {
+          haptics.light();
+          onPress();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        style={({ pressed }) => (pressed ? { backgroundColor: colors.surfaceSecondary } : null)}
+      >
+        {content}
+      </Pressable>
+    );
+  }
   return (
     <PressableScale onPress={onPress} scaleTo={0.985} accessibilityLabel={accessibilityLabel ?? title}>
       {content}

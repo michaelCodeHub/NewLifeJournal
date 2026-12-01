@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { pushAnimation } from '../../constants/navigation';
+import { backGesture, pushAnimation } from '../../constants/navigation';
 import { useTheme } from '../../context/ThemeContext';
 
 /**
@@ -17,7 +17,7 @@ export default function BabyLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
         animation: pushAnimation(),
-        gestureEnabled: true,
+        ...backGesture(),
       }}
     >
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />

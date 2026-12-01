@@ -11,7 +11,7 @@ it('shows Community as a tab, in order', async () => {
   const state = { index: 0, routes: ROUTES.map((name) => ({ key: `${name}-k`, name })) };
   await render(
     <ThemeProvider>
-      <TabBar {...({ state, emitter: { emit: () => ({ defaultPrevented: false }) }, navigateToTab: jest.fn() } as never)} />
+      <TabBar {...({ state, emitter: { emit: () => ({ defaultPrevented: false }) }, navigateToTab: jest.fn() } as unknown as React.ComponentProps<typeof TabBar>)} />
     </ThemeProvider>
   );
   const tabs = screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel);

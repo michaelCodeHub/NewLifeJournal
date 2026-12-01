@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { pushAnimation } from '../../constants/navigation';
+import { backGesture, pushAnimation } from '../../constants/navigation';
 import { useTheme } from '../../context/ThemeContext';
 import { useReminderSync } from '../../hooks/useReminderSync';
 
@@ -18,7 +18,7 @@ export default function PregnancyLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
         animation: pushAnimation(),
-        gestureEnabled: true,
+        ...backGesture(),
       }}
     >
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />

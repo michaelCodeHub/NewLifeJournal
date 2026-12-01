@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { DARK_COLORS, KIT_ANDROID, KIT_DEFAULT, LIGHT_COLORS, TYPE, kit } from '../../context/ThemeContext';
+import { DARK_COLORS, KIT_ANDROID, KIT_IOS, KIT_DEFAULT, LIGHT_COLORS, TYPE, kit } from '../../context/ThemeContext';
 
 describe('kit tokens', () => {
   it('iOS / web keep the values the kit always had', () => {
@@ -38,7 +38,7 @@ describe('kit tokens', () => {
   });
 
   it('kit() picks by platform at render time', () => {
-    expect(kit()).toBe(KIT_DEFAULT);
+    expect(kit()).toBe(KIT_IOS); // Jest runs as iOS: Human Interface Guidelines tokens
     const restore = jest.replaceProperty(Platform, 'OS', 'android');
     expect(kit()).toBe(KIT_ANDROID);
     restore.restore();

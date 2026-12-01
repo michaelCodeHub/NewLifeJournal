@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Platform, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Icon, IconName } from './Icon';
-import { useTheme, RADIUS, SPACE, TYPE, FONT, CONTROL, kit } from '../../context/ThemeContext';
+import { useTheme, RADIUS, SPACE, TYPE, FONT, CONTROL, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
 import { PressableScale } from './PressableScale';
 
@@ -75,6 +75,8 @@ export function TextField({ label, optional, hint, error, icon, action, trailing
   // Material 3 (Android): hint is supporting text under the field; an error replaces it.
   const below = k.supportingTextBelow;
   const borderWidth = focused && !error ? k.focusedBorderWidth : 1;
+  // iOS: soft grey fill, outline only when focused or in error.
+  const quietBorder = k.filled ? 'transparent' : colors.borderStrong;
   return (
     <View style={styles.field}>
       {label ? <FieldLabel label={label} optional={optional} hint={below ? undefined : hint} action={action} /> : null}
@@ -82,8 +84,9 @@ export function TextField({ label, optional, hint, error, icon, action, trailing
         style={[
           styles.inputWrap,
           {
-            backgroundColor: colors.surface,
-            borderColor: error ? colors.red : focused ? colors.primaryDark : colors.borderStrong,
+            backgroundColor: k.filled ? colors.surfaceSecondary : colors.surface,
+            borderColor: error ? colors.red : focused ? colors.primaryDark : quietBorder,
+            ...cornerCurveStyle(),
             minHeight: multiline ? k.multilineMinHeight : k.height,
             alignItems: multiline ? 'flex-start' : 'center',
             borderRadius: k.radius,
