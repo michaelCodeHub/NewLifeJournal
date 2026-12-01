@@ -62,8 +62,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             style={[
               styles.toast,
               {
-                backgroundColor: isDark ? colors.surfaceTertiary : colors.textPrimary,
-                // Material 3 snackbar shape on Android (4dp, 48dp tall); a pill elsewhere.
+                // A small, light pill: the surface colour with a hairline, lifted by a soft shadow.
+                backgroundColor: isDark ? colors.surfaceSecondary : colors.surface,
+                borderColor: colors.border,
                 borderRadius: kit().toast.radius,
                 ...cornerCurveStyle(),
               },
@@ -71,9 +72,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               elevation(isDark, 2),
             ]}
             accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
           >
-            <Icon name={ICON[toast.kind]} size={20} color={tint} />
-            <Text variant="calloutMedium" style={{ color: isDark ? colors.textPrimary : colors.surface }}>
+            <Icon name={ICON[toast.kind]} size={16} color={tint} />
+            <Text variant="calloutMedium" color="textPrimary" numberOfLines={2} style={styles.message}>
               {toast.message}
             </Text>
           </Animated.View>
@@ -93,12 +95,17 @@ export const Toast = ToastProvider;
 
 const styles = StyleSheet.create({
   host: { justifyContent: 'flex-end', alignItems: 'center' },
+  // Compact: fits its text, never wider than the screen allows.
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACE.sm,
-    paddingHorizontal: SPACE.lg,
-    paddingVertical: SPACE.md,
-    maxWidth: '90%',
+    gap: SPACE.sm - 1,
+    paddingLeft: SPACE.md,
+    paddingRight: SPACE.md + 2,
+    paddingVertical: SPACE.sm + 1,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    maxWidth: 360,
+    marginHorizontal: SPACE.xl,
   },
+  message: { flexShrink: 1 },
 });

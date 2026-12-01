@@ -59,10 +59,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Fetch user profile from Firestore, then clear profileLoading
         await fetchUserProfile(firebaseUser.uid);
         setProfileLoading(false);
+        // The app can move on now (AuthGate waits for these two flags only).
+        setLoading(false);
 
-        // Store auth token
-        const token = await firebaseUser.getIdToken();
-        await setToken(AUTH_TOKEN_KEY, token);
+        // Store auth token — in the background, it isn't needed to show the journal.
+        firebaseUser
+          .getIdToken()
+          .then((token) => setToken(AUTH_TOKEN_KEY, token))
+          .catch((e) => logError(e, { screen: 'auth', action: 'storeToken' }));
+        return;
       } else {
         // User is signed out
         setUser(null);
@@ -111,7 +116,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       await setDoc(userRef, profileData, { merge: true });
-      setUserProfile(profileData);
+      // Runs in the background after sign-in: keep a mode the user picked in the meantime.
+      setUserProfile((prev) => ({ ...profileData, currentMode: prev?.currentMode ?? profileData.currentMode }));
     } catch (err) {
       logError(err, { screen: 'auth', action: 'createOrUpdateUserProfile' });
     }
@@ -120,14 +126,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Sign in with Google
   const signIn = async () => {
     try {
-      setLoading(true);
       setError(null);
 
       const result = await signInWithGoogle();
 
       if (result.success && result.user) {
-        // Create or update user profile
-        await createOrUpdateUserProfile(result.user);
+        // Records name / photo / last login in the background: the auth listener has
+        // already started loading the profile, so the journal opens without waiting.
+        void createOrUpdateUserProfile(result.user);
         trackEvent('login', { method: 'google' });
         return { success: true };
       } else {
@@ -139,19 +145,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(errorMessage);
       logError(err, { screen: 'auth', action: 'signIn:google' });
       return { success: false, error: errorMessage };
-    } finally {
-      setLoading(false);
     }
   };
 
   // Sign in with email/password
   const signInEmail = async (email: string, password: string) => {
     try {
-      setLoading(true);
       setError(null);
       const result = await signInWithEmail(email, password);
       if (result.success && result.user) {
-        await createOrUpdateUserProfile(result.user);
+        void createOrUpdateUserProfile(result.user); // background (see signIn)
         trackEvent('login', { method: 'email' });
         return { success: true };
       }
@@ -162,19 +165,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(errorMessage);
       logError(err, { screen: 'auth', action: 'signIn:email' });
       return { success: false, error: errorMessage };
-    } finally {
-      setLoading(false);
     }
   };
 
   // Sign up with email/password
   const signUpEmail = async (email: string, password: string) => {
     try {
-      setLoading(true);
       setError(null);
       const result = await signUpWithEmail(email, password);
       if (result.success && result.user) {
-        await createOrUpdateUserProfile(result.user);
+        void createOrUpdateUserProfile(result.user); // background (see signIn)
         trackEvent('sign_up', { method: 'email' });
         return { success: true, emailVerificationSent: true };
       }
@@ -185,8 +185,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(errorMessage);
       logError(err, { screen: 'auth', action: 'signUp:email' });
       return { success: false, error: errorMessage };
-    } finally {
-      setLoading(false);
     }
   };
 

@@ -58,3 +58,16 @@ it('shows dots until the first words, then types the reply in', async () => {
   expect(screen.getByText('side sleeping')).toBeOnTheScreen();
   expect(screen.queryByText(/\*\*/)).toBeNull();
 });
+
+describe('screen readers', () => {
+  it('reads each message as one item: who said it, then the text without Markdown symbols', async () => {
+    await wrap(
+      <>
+        <MessageBubble message={{ id: 'u', role: 'user', timestamp: ts, content: 'Is this normal?' }} />
+        <MessageBubble message={{ id: 'a', role: 'assistant', timestamp: ts, content: 'Yes, **very** common.\n\n- Rest\n- Drink water' }} />
+      </>
+    );
+    expect(screen.getByLabelText('You: Is this normal?')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Assistant: Yes, very common.\n\n• Rest\n• Drink water')).toBeOnTheScreen();
+  });
+});

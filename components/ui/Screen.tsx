@@ -13,6 +13,7 @@ import Animated, {
 import { haptics } from '../../lib/haptics';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   RefreshControl,
@@ -263,8 +264,12 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
     scrollY.value = e.contentOffset.y;
   });
 
+  // Android (edge-to-edge): the window doesn't resize for the keyboard, so pad for it here.
+  const Root = scroll && Platform.OS === 'android' ? KeyboardAvoidingView : View;
+  const rootProps = Root === KeyboardAvoidingView ? { behavior: 'padding' as const } : {};
+
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <Root {...rootProps} style={[styles.root, { backgroundColor: colors.background }]}>
       {header ? (
         <HeaderScrollContext.Provider value={scroll ? scrollY : null}>
           <Header {...header} />
@@ -272,6 +277,8 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
       ) : null}
       {scroll ? (
         <Animated.ScrollView
+          // iOS: the scroll view insets itself for the keyboard and keeps the focused field visible.
+          automaticallyAdjustKeyboardInsets
           {...scrollProps}
           onScroll={onScroll}
           scrollEventThrottle={16}
@@ -302,7 +309,7 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
         <Animated.View style={[{ flex: 1 }, reveal]}>{children}</Animated.View>
       )}
       {footer}
-    </View>
+    </Root>
   );
 }
 

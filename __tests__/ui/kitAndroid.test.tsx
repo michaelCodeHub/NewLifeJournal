@@ -61,7 +61,7 @@ describe('Button (Material 3)', () => {
   const { Button } = require('../../components/ui') as typeof import('../../components/ui');
 
   it.each([
-    ['lg', 40],
+    ['lg', 48],
     ['md', 40],
     ['sm', 32],
   ] as const)('%s: %idp, fully rounded, labelLarge in Inter', async (size, height) => {
@@ -109,15 +109,15 @@ describe('Button (Material 3)', () => {
 describe('Fields (Material 3 outlined)', () => {
   const { TextField, SelectField } = require('../../components/ui') as typeof import('../../components/ui');
 
-  it('56dp, 4dp corners, 1dp outline that turns 2dp primaryDark on focus without moving the text', async () => {
+  it('48dp (same as the large button), 12dp corners, 1dp outline that turns 2dp primaryDark on focus without moving the text', async () => {
     await renderAndroid(<TextField label="Name" placeholder="Your name" value="" onChangeText={() => {}} />);
     const input = screen.getByPlaceholderText('Your name');
-    const wrap = screen.container.queryAll((n) => flat(n).minHeight === 56 && flat(n).borderRadius === 4);
+    const wrap = screen.container.queryAll((n) => flat(n).minHeight === 48 && flat(n).borderRadius === 12);
     expect(wrap.length).toBeGreaterThan(0);
     const before = flat(wrap[0]);
     expect(before).toMatchObject({ borderWidth: 1, borderColor: LIGHT_COLORS.borderStrong, paddingHorizontal: 11 });
     await fireEvent(input, 'focus');
-    const after = flat(screen.container.queryAll((n) => flat(n).minHeight === 56 && flat(n).borderRadius === 4)[0]);
+    const after = flat(screen.container.queryAll((n) => flat(n).minHeight === 48 && flat(n).borderRadius === 12)[0]);
     expect(after).toMatchObject({ borderWidth: 2, borderColor: LIGHT_COLORS.primaryDark, paddingHorizontal: 10 });
   });
 
@@ -137,7 +137,7 @@ describe('Fields (Material 3 outlined)', () => {
 
   it('SelectField uses the same outlined box', async () => {
     await renderAndroid(<SelectField label="Type" value="Checkup" onPress={() => {}} />);
-    expect(flat(screen.getByLabelText('Type: Checkup'))).toMatchObject({ minHeight: 56, borderRadius: 4 });
+    expect(flat(screen.getByLabelText('Type: Checkup'))).toMatchObject({ minHeight: 48, borderRadius: 12 });
   });
 });
 
@@ -205,11 +205,11 @@ describe('Chip and Pill (Material 3)', () => {
   });
 });
 
-describe('Toast (Material 3 snackbar shape)', () => {
+describe('Toast (compact pill)', () => {
   const { ToastProvider, useToast } = require('../../components/ui') as typeof import('../../components/ui');
   const { act } = require('@testing-library/react-native');
 
-  it('4dp corners, 48dp tall, small shadow', async () => {
+  it('a small light pill with a hairline and a soft shadow, not a dark snackbar', async () => {
     let show: (m: string) => void = () => {};
     const Grab = () => {
       show = useToast().show;
@@ -223,8 +223,9 @@ describe('Toast (Material 3 snackbar shape)', () => {
     jest.useFakeTimers();
     try {
       await act(async () => show('Saved'));
-      const toast = screen.container.queryAll((n) => n.props.accessibilityLiveRegion === 'polite' && flat(n).maxWidth === '90%')[0];
-      expect(flat(toast)).toMatchObject({ borderRadius: 4, minHeight: 48, elevation: 3 });
+      const toast = screen.container.queryAll((n) => n.props.accessibilityLiveRegion === 'polite' && flat(n).maxWidth === 360)[0];
+      expect(flat(toast)).toMatchObject({ borderRadius: 999, minHeight: 36, backgroundColor: LIGHT_COLORS.surface, borderColor: LIGHT_COLORS.border });
+      expect(flat(screen.getByText('Saved'))).toMatchObject({ color: LIGHT_COLORS.textPrimary, fontSize: 13 });
       await act(async () => jest.runOnlyPendingTimers());
     } finally {
       jest.useRealTimers();
@@ -275,7 +276,12 @@ describe('Header and tab bar (Material 3)', () => {
     expect(screen.container.queryAll((n) => flat(n).height === 80 && flat(n).flexDirection === 'row')).toHaveLength(1);
     const pills = screen.container.queryAll((n) => flat(n).width === 64 && flat(n).height === 32);
     expect(pills).toHaveLength(5);
-    expect(pills.map((p) => flat(p).backgroundColor ?? null)).toEqual([null, LIGHT_COLORS.primaryLight, null, null, null]);
+    // Each pill's fill never changes colour or shape (Android redrew colour changes with square corners);
+    // only its opacity / width animate: shown on the selected tab, hidden on the others.
+    const fills = pills.map((p) => p.children.find((c: any) => typeof c !== 'string' && flat(c).position === 'absolute') as any);
+    expect(fills.map((f) => flat(f).backgroundColor)).toEqual(Array(5).fill(LIGHT_COLORS.primaryLight));
+    expect(fills.map((f) => flat(f).borderRadius)).toEqual([16, 16, 16, 16, 16]);
+    expect(fills.map((f) => flat(f).opacity)).toEqual([0, 1, 0, 0, 0]);
     expect(screen.getByLabelText('Timeline').props.accessibilityState).toMatchObject({ selected: true });
     // No grey ripple on any tab, and every indicator is the same rounded pill (radius = half its height).
     for (const label of ['Home', 'Timeline', 'Tools', 'Ask', 'You']) expect(rippleOf(screen.getByLabelText(label))).toBeUndefined();
@@ -300,6 +306,6 @@ describe('Sheet with the keyboard (Android, edge-to-edge)', () => {
     // The scroll body (flexGrow 0) can shrink too.
     expect(screen.container.queryAll((n) => flat(n).flexGrow === 0 && flat(n).flexShrink === 1).length).toBeGreaterThan(0);
     // Field height is untouched.
-    expect(screen.container.queryAll((n) => flat(n).minHeight === 56 && flat(n).borderRadius === 4)).toHaveLength(1);
+    expect(screen.container.queryAll((n) => flat(n).minHeight === 48 && flat(n).borderRadius === 12)).toHaveLength(1);
   });
 });

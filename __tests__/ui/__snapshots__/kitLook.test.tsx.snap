@@ -4572,16 +4572,21 @@ exports[`kit look (web) — dark toast 1`] = `
 >
   <View
     accessibilityLiveRegion="polite"
+    accessibilityRole="alert"
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "#212B2C",
+        "backgroundColor": "#192122",
+        "borderColor": "#202A2B",
         "borderRadius": 999,
+        "borderWidth": 1,
         "flexDirection": "row",
-        "gap": 8,
-        "maxWidth": "90%",
-        "paddingHorizontal": 16,
-        "paddingVertical": 12,
+        "gap": 7,
+        "marginHorizontal": 20,
+        "maxWidth": 360,
+        "paddingLeft": 12,
+        "paddingRight": 14,
+        "paddingVertical": 9,
       }
     }
   >
@@ -4593,7 +4598,7 @@ exports[`kit look (web) — dark toast 1`] = `
         {
           "color": "#6CC38F",
           "fontFamily": "ionicons",
-          "fontSize": 20,
+          "fontSize": 16,
           "fontStyle": "normal",
           "fontWeight": "normal",
         }
@@ -4602,9 +4607,11 @@ exports[`kit look (web) — dark toast 1`] = `
       
     </Text>
     <Text
+      numberOfLines={2}
       style={
         {
           "color": "#ECF1F1",
+          "flexShrink": 1,
           "fontFamily": "Inter_500Medium",
           "fontSize": 13,
           "letterSpacing": -0.04,
@@ -9191,17 +9198,22 @@ exports[`kit look (web) — light toast 1`] = `
 >
   <View
     accessibilityLiveRegion="polite"
+    accessibilityRole="alert"
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "#0F1718",
+        "backgroundColor": "#FFFFFF",
+        "borderColor": "#EAEDED",
         "borderRadius": 999,
+        "borderWidth": 1,
         "boxShadow": "0 10px 28px rgba(11,31,32,0.12)",
         "flexDirection": "row",
-        "gap": 8,
-        "maxWidth": "90%",
-        "paddingHorizontal": 16,
-        "paddingVertical": 12,
+        "gap": 7,
+        "marginHorizontal": 20,
+        "maxWidth": 360,
+        "paddingLeft": 12,
+        "paddingRight": 14,
+        "paddingVertical": 9,
       }
     }
   >
@@ -9213,7 +9225,7 @@ exports[`kit look (web) — light toast 1`] = `
         {
           "color": "#2F8F5B",
           "fontFamily": "ionicons",
-          "fontSize": 20,
+          "fontSize": 16,
           "fontStyle": "normal",
           "fontWeight": "normal",
         }
@@ -9222,9 +9234,11 @@ exports[`kit look (web) — light toast 1`] = `
       
     </Text>
     <Text
+      numberOfLines={2}
       style={
         {
-          "color": "#FFFFFF",
+          "color": "#0F1718",
+          "flexShrink": 1,
           "fontFamily": "Inter_500Medium",
           "fontSize": 13,
           "letterSpacing": -0.04,

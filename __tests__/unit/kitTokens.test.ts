@@ -24,7 +24,7 @@ describe('kit tokens', () => {
     expect(KIT_ANDROID.button.text.md).toBe('labelLarge');
     expect(KIT_ANDROID.button.iconSize).toEqual({ lg: 18, md: 18, sm: 18 });
     expect(KIT_DEFAULT.button.iconSize).toEqual({ lg: 16, md: 14, sm: 14 }); // iOS / web: 14 snaps to 16
-    expect(KIT_ANDROID.field).toMatchObject({ height: 56, radius: 4, focusedBorderWidth: 2, supportingTextBelow: true });
+    expect(KIT_ANDROID.field).toMatchObject({ height: 48, radius: 12, focusedBorderWidth: 2, supportingTextBelow: true });
     expect(KIT_ANDROID.card.radius).toBe(12);
     expect(KIT_ANDROID.chip).toMatchObject({ height: 32, radius: 8 });
     expect(KIT_ANDROID.sheet.radius).toBe(28);
@@ -35,6 +35,14 @@ describe('kit tokens', () => {
   it('keeps Inter for the Material 3 type roles', () => {
     expect(TYPE.labelLarge).toMatchObject({ fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 });
     expect(TYPE.titleLarge).toMatchObject({ fontFamily: 'Inter_400Regular', fontSize: 22, lineHeight: 28 });
+  });
+
+  it('on iOS and Android, text fields are exactly as tall as the large button', () => {
+    for (const k of [KIT_IOS, KIT_ANDROID]) {
+      expect(k.field.height).toBe(k.button.height.lg);
+      expect(k.field.height).toBe(48);
+      expect(k.field.radius).toBe(12);
+    }
   });
 
   it('kit() picks by platform at render time', () => {

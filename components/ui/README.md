@@ -54,17 +54,20 @@ Each platform gets its own look, in our colours and Inter; web keeps the kit's o
 - `kit()` (context/ThemeContext.tsx) returns `KIT_IOS` on iOS, `KIT_ANDROID` on Android and `KIT_DEFAULT` on web. It reads
   `Platform.OS` at render time. Components take shapes, sizes and press behaviour from it — never
   `Platform.OS === 'ios' | 'android'` styling in screens.
-- **iOS** (Apple Human Interface Guidelines): 44pt minimum touch targets; 50 / 44 / 34pt buttons with a 17pt semibold
+- **One form height on iOS and Android:** text fields, pickers (SelectField, SelectMenu, DateField) and large buttons
+  are all 48 (`CONTROL_FORM_HEIGHT`), fields with 12pt corners, so a form's fields and its main button line up.
+  `__tests__/unit/kitTokens.test.ts` enforces field height = large button height.
+- **iOS** (Apple Human Interface Guidelines): 44pt minimum touch targets; 48 / 44 / 34pt buttons with a 17pt semibold
   large label; continuous (squircle) corners on buttons, cards, fields, sheets and banners (`cornerCurveStyle()`);
-  44pt filled text fields (grey fill, outline only when focused or in error); 44pt table rows (60pt with a subtitle)
+  filled text fields and pickers (grey fill, outline only when focused or in error); 44pt table rows (60pt with a subtitle)
   that grey out while pressed; bordered / plain buttons in the tint colour; presses dim instead of shrinking; a 44pt
   bar with the title centred on pushed screens; a 49pt tab bar; toasts as banners from the top. Tab roots built with
   `<Screen>` (scrolling) collapse their large title into a small centred title with a hairline as you scroll.
   Stacks allow swipe-back from anywhere on the screen (`backGesture()` in constants/navigation.ts), and
   pull-to-refresh gives a light haptic.
-- **Android** (Material 3): 40dp pill buttons (`labelLarge`), 56dp outlined fields with 4dp corners and a 2dp focus
-  outline, hint and errors as supporting text under the field, 56 / 72dp list rows, 12dp outlined cards, 28dp sheet
-  corners, a 4dp snackbar-shaped toast, a 64dp top app bar with a left-aligned `titleLarge` title and arrow back,
+- **Android** (Material 3): pill buttons (`labelLarge`; 48 / 40 / 32dp), outlined fields with a 2dp focus outline,
+  hint and errors as supporting text under the field, 56 / 72dp list rows, 12dp outlined cards, 28dp sheet
+  corners, a compact pill toast, a 64dp top app bar with a left-aligned `titleLarge` title and arrow back,
   and an 80dp navigation bar with an active indicator. Tonal surfaces instead of shadows. Presses scale + dim (no
   ripple — the ripple path still exists for later).
 - `KIT_DEFAULT` (web) must not change by accident: `__tests__/ui/kitLook.test.tsx` locks the web look (flattened

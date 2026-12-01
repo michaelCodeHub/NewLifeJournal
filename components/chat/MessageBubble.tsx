@@ -18,6 +18,8 @@ import Animated, {
 import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER } from '../../context/ThemeContext';
 import { BrandTile, Text } from '../ui';
 import { MarkdownText } from './MarkdownText';
+import { markdownToPlainText } from '../../lib/markdown';
+import { useReducedMotion } from 'react-native-reanimated';
 import type { ChatAttachment, ChatMessage } from '../../types/chatbot';
 
 /* ------------------------------------------------------------ Attachments */
@@ -50,6 +52,12 @@ function MessageAttachments({ attachments, mine }: { attachments: ChatAttachment
   );
 }
 
+/** How a screen reader reads your message. */
+const spokenMine = (content: string, attachments: number) =>
+  [`You: ${content}`, attachments ? `${attachments} ${attachments === 1 ? 'attachment' : 'attachments'}` : '']
+    .filter(Boolean)
+    .join('. ');
+
 /* -------------------------------------------------------- AssistantAvatar */
 
 /** The assistant's face in the conversation: the Bloom & Bump mark, round. */
@@ -71,7 +79,11 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
 
   if (mine) {
     return (
-      <View style={[styles.row, styles.rowMine]}>
+      <View
+        style={[styles.row, styles.rowMine]}
+        accessible
+        accessibilityLabel={spokenMine(message.content, message.attachments?.length ?? 0)}
+      >
         <View style={[styles.bubble, styles.bubbleMine]}>
           {hasAttachments ? <MessageAttachments attachments={message.attachments!} mine /> : null}
           {message.content ? (
@@ -98,7 +110,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
   }
 
   return (
-    <View style={styles.row}>
+    <View style={styles.row} accessible accessibilityLabel={`Assistant: ${markdownToPlainText(message.content)}`}>
       <AssistantAvatar />
       <View style={[styles.bubble, styles.bubbleTheirs]}>
         {hasAttachments ? <MessageAttachments attachments={message.attachments!} mine={false} /> : null}
@@ -117,6 +129,8 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
  * few frames.
  */
 export function useSmoothReveal(target: string): string {
+  // With "reduce motion" on, no typing effect: text appears as it arrives.
+  const reduceMotion = useReducedMotion();
   // Starts from nothing so the first words type in too.
   const [shown, setShown] = useState(0);
   const shownRef = useRef(shown);
@@ -148,7 +162,7 @@ export function useSmoothReveal(target: string): string {
     };
   }, [target]);
 
-  return target.slice(0, Math.min(shown, target.length));
+  return reduceMotion ? target : target.slice(0, Math.min(shown, target.length));
 }
 
 /**

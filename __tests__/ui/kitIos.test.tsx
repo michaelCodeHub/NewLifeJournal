@@ -42,7 +42,7 @@ it('iPhone uses its own tokens; web keeps the original ones', () => {
 
 describe('Button', () => {
   it.each([
-    ['lg', 50],
+    ['lg', 48],
     ['md', 44],
     ['sm', 34],
   ] as const)('%s is %ipt with continuous corners', async (size, height) => {
@@ -60,6 +60,17 @@ describe('Button', () => {
   it('small buttons still get a 44pt touch target', async () => {
     await renderIos(<Button title="Edit" size="sm" onPress={() => {}} />);
     expect(screen.getByLabelText('Edit').props.hitSlop).toBe(5); // (44 - 34) / 2
+  });
+
+  it('pickers (SelectField) look exactly like text fields: 48pt, filled, no outline', async () => {
+    const { SelectField } = require('../../components/ui') as typeof import('../../components/ui');
+    await renderIos(<SelectField label="Type" value="Checkup" onPress={() => {}} />);
+    expect(flat(screen.getByLabelText('Type: Checkup'))).toMatchObject({
+      minHeight: 48,
+      borderRadius: 12,
+      backgroundColor: LIGHT_COLORS.surfaceSecondary,
+      borderColor: 'transparent',
+    });
   });
 
   it('bordered and plain buttons use the tint colour', async () => {
@@ -107,10 +118,10 @@ describe('surfaces and fields', () => {
     expect(KIT_IOS.row.twoLineMinHeight).toBe(60);
   });
 
-  it('text fields are 44pt, filled, and only outlined when focused', async () => {
+  it('text fields are 48pt like the large button, filled, and only outlined when focused', async () => {
     await renderIos(<TextField label="Name" placeholder="Your name" />);
     const input = screen.getByPlaceholderText('Your name');
-    const box = () => ancestor(screen.getByPlaceholderText('Your name'), (st) => st.minHeight === 44);
+    const box = () => ancestor(screen.getByPlaceholderText('Your name'), (st) => st.minHeight === 48);
     expect(flat(box())).toMatchObject({ backgroundColor: LIGHT_COLORS.surfaceSecondary, borderColor: 'transparent', borderCurve: 'continuous' });
     await fireEvent(input, 'focus');
     expect(flat(box()).borderColor).toBe(LIGHT_COLORS.primaryDark);

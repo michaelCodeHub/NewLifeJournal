@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme, SPACE, RADIUS, GUTTER } from '../../context/ThemeContext';
+import { useTheme, SPACE, RADIUS, GUTTER, cornerCurveStyle } from '../../context/ThemeContext';
 import {
-  BrandTile,
+  BrandGradient,
+  BrandLogo,
+  BrandMark,
   Button,
   IconButton,
   PressableScale,
@@ -117,23 +120,49 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={keyboardAvoidBehavior()}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + SPACE.xxxl, paddingBottom: insets.bottom + SPACE.xl }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + SPACE.xl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.top}>
-          <BrandTile size={44} />
+        {/* Hero: brand gradient, logo and a bold two-tone promise. No illustration:
+            the brand mark sits large and faint behind the text. */}
+        <Animated.View entering={FadeIn.duration(360)}>
+          <BrandGradient style={[styles.hero, cornerCurveStyle(), { paddingTop: insets.top + SPACE.xl }]}>
+            <View
+              style={styles.watermark}
+              pointerEvents="none"
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+            >
+              <BrandMark height={260} tone="white" />
+            </View>
+            <BrandLogo height={40} tone="white" />
+            <View style={styles.heroText}>
+              <Text variant="display" style={{ color: HERO.ink }}>
+                {'Your pregnancy,\n'}
+                <Text variant="display" style={{ color: HERO.accent }}>
+                  beautifully kept.
+                </Text>
+              </Text>
+              <Text variant="body" style={{ color: HERO.soft }}>
+                Visits, symptoms and milestones in one calm, private place.
+              </Text>
+            </View>
+          </BrandGradient>
+        </Animated.View>
 
+        <Animated.View
+          entering={FadeInDown.duration(420).delay(80)}
+          style={[styles.sheet, cornerCurveStyle(), { backgroundColor: colors.background }]}
+        >
           <Animated.View key={mode} entering={FadeIn.duration(220)} style={styles.heading}>
-            <Text variant="display">{isSignIn ? 'Welcome back' : 'Create your account'}</Text>
-            <Text variant="body" color="textSecondary">
-              {isSignIn
-                ? 'Sign in to pick up your pregnancy journal where you left off.'
-                : 'Keep visits, symptoms and milestones in one calm, private place.'}
+            <Text variant="title1">{isSignIn ? 'Welcome back' : 'Create your account'}</Text>
+            <Text variant="callout" color="textSecondary">
+              {isSignIn ? 'Sign in to pick up where you left off.' : 'It takes less than a minute.'}
             </Text>
           </Animated.View>
 
@@ -236,14 +265,7 @@ export default function LoginScreen() {
               style={{ marginTop: SPACE.xs }}
             />
 
-            <View style={styles.trust}>
-              <Icon name="lock-closed-outline" size={16} color={colors.textMuted} />
-              <Text variant="footnote" color="textMuted">
-                Private by default. Only you can see your journal.
-              </Text>
-            </View>
           </View>
-        </View>
 
         <View style={styles.bottom}>
           <View style={styles.switch}>
@@ -288,6 +310,7 @@ export default function LoginScreen() {
           </Text>
 
         </View>
+        </Animated.View>
       </ScrollView>
 
       <Sheet
@@ -315,21 +338,53 @@ export default function LoginScreen() {
   );
 }
 
+
+
+/** Text on the brand gradient: white in light and dark (the gradient is the same teal in both), as on the Home week card. */
+const HERO = {
+  ink: '#FFFFFF',
+  soft: 'rgba(255,255,255,0.86)',
+  // The second line of the headline: clearly softer than the first.
+  accent: 'rgba(255,255,255,0.66)',
+} as const;
+
 /** Taller tap target for the "Create an account" / "Sign in" link without reaching into the question. */
 const SWITCH_HIT_SLOP = { top: 12, bottom: 12, left: 2, right: 8 };
+
+/** How far the form sheet slides up over the hero. */
+const SHEET_OVERLAP = 28;
 
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
-    justifyContent: 'space-between',
-    gap: SPACE.xxxl,
-    paddingHorizontal: GUTTER + 4,
-    maxWidth: 440,
+    maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
   },
-  top: { gap: SPACE.xxl },
-  heading: { gap: SPACE.sm },
+  // Full-bleed gradient. Tall enough to breathe; the headline sits near its bottom,
+  // above the part the sheet covers.
+  hero: {
+    minHeight: 300,
+    justifyContent: 'space-between',
+    paddingHorizontal: GUTTER + 4,
+    paddingBottom: SHEET_OVERLAP + SPACE.xxl,
+    overflow: 'hidden',
+    gap: SPACE.xxl,
+  },
+  heroText: { gap: SPACE.sm },
+  // The brand mark, large and faint, tucked into the bottom-right corner.
+  watermark: { position: 'absolute', right: -64, bottom: SHEET_OVERLAP - 48, opacity: 0.06 },
+  // The form is a full-width sheet with rounded top corners, slid up over the hero.
+  sheet: {
+    flexGrow: 1,
+    marginTop: -SHEET_OVERLAP,
+    paddingHorizontal: GUTTER + 4,
+    paddingTop: SPACE.xxl,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    gap: SPACE.xl,
+  },
+  heading: { gap: SPACE.xs },
   form: { gap: SPACE.lg },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   hr: { flex: 1, height: StyleSheet.hairlineWidth * 2 },
@@ -341,8 +396,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.md,
     borderRadius: RADIUS.sm,
   },
-  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.xs + 2 },
-  bottom: { alignItems: 'center', gap: SPACE.md },
+  // Pinned to the bottom of the sheet on tall screens.
+  bottom: { marginTop: 'auto', paddingTop: SPACE.lg, alignItems: 'center', gap: SPACE.md },
   switch: { flexDirection: 'row', gap: SPACE.xs, alignItems: 'center', paddingVertical: SPACE.xs },
   legal: { paddingHorizontal: SPACE.xl },
   link: { textDecorationLine: 'underline' },

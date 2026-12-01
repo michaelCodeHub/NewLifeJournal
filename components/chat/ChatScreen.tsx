@@ -1,5 +1,17 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, ListRenderItem, Platform, StyleSheet, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  FlatList,
+  KeyboardAvoidingView,
+  ListRenderItem,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { markdownToPlainText } from '../../lib/markdown';
+import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useRouter } from 'expo-router';
 import { Icon, IconName } from '../ui/Icon';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -87,6 +99,39 @@ export default function ChatScreen() {
 
   // Inverted list: newest message first, so the conversation is anchored to the composer.
   const data = useMemo(() => [...messages].reverse(), [messages]);
+
+  // The list is inverted, so offset 0 is the newest message. Follow new messages and
+  // the growing reply while you're at (or near) the bottom; if you've scrolled up to
+  // read, leave you there — except right after you send, which always jumps down.
+  const nearBottom = useRef(true);
+  const onListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    nearBottom.current = e.nativeEvent.contentOffset.y < 120;
+  }, []);
+  const scrollToLatest = useCallback((animated = true) => {
+    listRef.current?.scrollToOffset({ offset: 0, animated });
+  }, []);
+  const newest = messages[messages.length - 1];
+  const newestKey = newest ? keyExtractor(newest, messages.length - 1) : null;
+  const announced = useRef<string | null>(null);
+  useEffect(() => {
+    if (!newest || !newestKey) return;
+    if (newest.role === 'user' || nearBottom.current) {
+      // After the new row is laid out.
+      requestAnimationFrame(() => scrollToLatest());
+    }
+    // Screen readers: say the reply once it has arrived (not for history loading in).
+    const isNew = seen.current !== null && !seen.current.has(newestKey);
+    if (newest.role === 'assistant' && isNew && announced.current !== newestKey && !newest.metadata?.error) {
+      announced.current = newestKey;
+      AccessibilityInfo.announceForAccessibility(`Assistant replied. ${markdownToPlainText(newest.content)}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newestKey]);
+  // While the reply streams in, keep it in view if you're following along.
+  const replyText = reply?.state === 'streaming' ? reply.text : '';
+  useEffect(() => {
+    if (reply && nearBottom.current) scrollToLatest(false);
+  }, [reply?.state, replyText.length > 0, Math.floor(replyText.length / 120), scrollToLatest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Messages already there when the conversation loaded don't animate in.
   const seen = useRef<Set<string> | null>(null);
@@ -234,40 +279,45 @@ export default function ChatScreen() {
   if (loading || !consent.loaded) return <ScreenState loading />;
   if (!consent.ai) {
     return (
-      <Screen scroll={false} header={{ title: 'Ask' }}>
+      <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
         <AiConsent onAgree={() => setConsent({ ai: true })} />
       </Screen>
     );
   }
   if (babyMode && !baby) {
     return (
-      <ScreenState
-        icon="happy-outline"
-        title="Add your baby"
-        body="Set up your baby's profile so the assistant can tailor answers to their age."
-        action={<Button title="Add baby" onPress={() => router.push('/(onboarding)/create-baby')} />}
-      />
+      <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
+        <ScreenState
+          icon="happy-outline"
+          title="Add your baby"
+          body="Set up your baby's profile so the assistant can tailor answers to their age."
+          action={<Button title="Add baby" onPress={() => router.push('/(onboarding)/create-baby')} />}
+        />
+      </Screen>
     );
   }
   if (!babyMode && !pregnancy) {
     return (
-      <ScreenState
-        icon="leaf-outline"
-        title="No active pregnancy"
-        body="Set up your pregnancy so the assistant can tailor answers to your week."
-        action={<Button title="Set up pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />}
-      />
+      <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
+        <ScreenState
+          icon="leaf-outline"
+          title="No active pregnancy"
+          body="Set up your pregnancy so the assistant can tailor answers to your week."
+          action={<Button title="Set up pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />}
+        />
+      </Screen>
     );
   }
 
   return (
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={keyboardAvoidBehavior()}
     >
       <Screen
         scroll={false}
         header={{
+          variant: 'bar',
           title: 'Ask',
           right:
             messages.length > 0 ? (
@@ -344,6 +394,9 @@ export default function ChatScreen() {
             renderItem={renderMessage}
             ListHeaderComponent={reply ? <LiveReply text={reply.state === 'streaming' ? reply.text : ''} /> : undefined}
             maintainVisibleContentPosition={KEEP_LATEST_IN_VIEW}
+            onScroll={onListScroll}
+            scrollEventThrottle={64}
+            accessibilityLabel="Conversation"
             contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}

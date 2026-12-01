@@ -185,6 +185,12 @@ export const RADIUS = { xs: 6, sm: 8, md: 10, lg: 12, xl: 18, pill: 999 } as con
 /** Control heights (Linear-style density). Touch targets stay >= 44pt via hitSlop. */
 export const CONTROL = { input: 36, buttonLg: 42, buttonMd: 36, buttonSm: 28, segment: 30, chip: 28, row: 44 } as const;
 
+/**
+ * iOS / Android: text fields, pickers and large buttons share one height, so a form's
+ * fields and its main button line up (the web keeps its original, denser sizes).
+ */
+export const CONTROL_FORM_HEIGHT = 48;
+
 /** Screen side gutter. */
 export const GUTTER = 20;
 
@@ -295,8 +301,9 @@ export const KIT_IOS: KitTokens = {
   touch: 'highlight',
   cornerCurve: 'continuous',
   button: {
-    height: { lg: 50, md: 44, sm: 34 },
-    radius: { lg: 14, md: 12, sm: 10 },
+    // lg matches the text field height (one row height for a form's fields and its button).
+    height: { lg: CONTROL_FORM_HEIGHT, md: 44, sm: 34 },
+    radius: { lg: 12, md: 12, sm: 10 },
     paddingX: { lg: 20, md: 18, sm: 14 },
     text: { lg: 'buttonLarge', md: 'headline', sm: 'calloutMedium' },
     iconSize: { lg: 18, md: 16, sm: 14 },
@@ -305,14 +312,14 @@ export const KIT_IOS: KitTokens = {
     textButtonText: 'primaryDark',
     touchTarget: 44,
   },
-  field: { height: 44, radius: 10, focusedBorderWidth: 1, multilineMinHeight: 88, supportingTextBelow: false, filled: true },
+  field: { height: CONTROL_FORM_HEIGHT, radius: 12, focusedBorderWidth: 1, multilineMinHeight: 96, supportingTextBelow: false, filled: true },
   card: { radius: 14, raised: 'shadow' },
   chip: { height: 32, radius: RADIUS.pill, selectedBorder: true },
   pill: { radius: RADIUS.pill },
   sheet: { radius: 22 },
   // Table rows: 44pt, 60pt with a subtitle.
   row: { minHeight: 44, twoLineMinHeight: 60, paddingVertical: 11 },
-  toast: { radius: 18, minHeight: 50, position: 'top' },
+  toast: { radius: RADIUS.pill, minHeight: 36, position: 'top' },
   // UINavigationBar: 44pt, 17pt semibold centred title, chevron back, 44pt bar buttons.
   header: {
     barHeight: 44,
@@ -333,8 +340,9 @@ export const KIT_ANDROID: KitTokens = {
   touch: 'scale',
   cornerCurve: 'circular',
   button: {
-    // M3 common buttons: 40dp, fully rounded, labelLarge; the small size is M3's 32dp (XS).
-    height: { lg: 40, md: 40, sm: 32 },
+    // Fully rounded, labelLarge. lg matches the text field height (48dp, within M3's sizes);
+    // md is M3's 40dp common button, sm its 32dp.
+    height: { lg: CONTROL_FORM_HEIGHT, md: 40, sm: 32 },
     radius: { lg: RADIUS.pill, md: RADIUS.pill, sm: RADIUS.pill },
     paddingX: { lg: 24, md: 24, sm: 12 },
     text: { lg: 'labelLarge', md: 'labelLarge', sm: 'labelLarge' },
@@ -344,16 +352,17 @@ export const KIT_ANDROID: KitTokens = {
     textButtonText: 'primaryDark',
     touchTarget: 48,
   },
-  // M3 outlined text field: 56dp, 4dp corners, 2dp outline when focused.
-  field: { height: 56, radius: 4, focusedBorderWidth: 2, multilineMinHeight: 96, supportingTextBelow: true, filled: false },
+  // Outlined text field, 2dp outline when focused, error / hint under the field (M3). 48dp tall with
+  // 12dp corners (not M3's 56dp / 4dp) so fields line up with the large button in every form.
+  field: { height: CONTROL_FORM_HEIGHT, radius: 12, focusedBorderWidth: 2, multilineMinHeight: 96, supportingTextBelow: true, filled: false },
   card: { radius: 12, raised: 'outline' },
   chip: { height: 32, radius: 8, selectedBorder: false },
   pill: { radius: 8 },
   sheet: { radius: 28 },
   // M3 list items: 56dp one-line, 72dp two-line.
   row: { minHeight: 56, twoLineMinHeight: 72, paddingVertical: 8 },
-  // M3 snackbar: 4dp corners, 48dp min height.
-  toast: { radius: 4, minHeight: 48, position: 'bottom' },
+  // A compact pill (not the 4dp Material snackbar), like iOS and web.
+  toast: { radius: RADIUS.pill, minHeight: 36, position: 'bottom' },
   // M3 small top app bar: 64dp, titleLarge, arrow back, 40dp round icon buttons.
   header: {
     barHeight: 64,

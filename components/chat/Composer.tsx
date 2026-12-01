@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardVisible } from '../../hooks/useKeyboard';
 import { Icon, IconName } from '../ui/Icon';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER, TYPE } from '../../context/ThemeContext';
@@ -78,10 +80,14 @@ export function Composer({
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [focused, setFocused] = useState(false);
+  // Ask is full screen (no tab bar below): clear the home indicator / gesture bar —
+  // except while the keyboard is up, when the composer sits right on top of it.
+  const insets = useSafeAreaInsets();
+  const keyboardUp = useKeyboardVisible();
   const nearLimit = value.length > MAX_LENGTH - 60;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingBottom: SPACE.sm + (keyboardUp ? 0 : insets.bottom) }]}>
       {attachments.length > 0 ? (
         <ScrollView
           horizontal
@@ -117,6 +123,7 @@ export function Composer({
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             accessibilityLabel="Message"
+            accessibilityHint="Type your question for the assistant"
             style={[styles.input, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
           />
           {nearLimit ? (
@@ -130,7 +137,8 @@ export function Composer({
           disabled={!canSend}
           scaleTo={0.9}
           haptic="medium"
-          accessibilityLabel="Send message"
+          accessibilityLabel={sending ? 'Sending message' : 'Send message'}
+          accessibilityState={{ disabled: !canSend, busy: sending }}
           style={[styles.send, canSend || sending ? styles.sendActive : styles.sendIdle]}
         >
           {sending ? (

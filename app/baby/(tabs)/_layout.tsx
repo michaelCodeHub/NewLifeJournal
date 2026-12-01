@@ -9,6 +9,8 @@ export default function BabyTabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
+      // Back (Ask's back button, Android back) returns to the tab you came from.
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },

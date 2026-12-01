@@ -165,6 +165,7 @@ export function SelectField({
   onPress: () => void;
 }) {
   const { colors } = useTheme();
+  const k = kit().field;
   return (
     <View style={styles.field}>
       {label ? <FieldLabel label={label} optional={optional} /> : null}
@@ -175,11 +176,13 @@ export function SelectField({
         style={[
           styles.inputWrap,
           {
-            backgroundColor: colors.surface,
-            borderColor: colors.borderStrong,
-            minHeight: kit().field.height,
+            // Looks exactly like a TextField: filled on iOS, outlined elsewhere.
+            backgroundColor: k.filled ? colors.surfaceSecondary : colors.surface,
+            borderColor: k.filled ? 'transparent' : colors.borderStrong,
+            minHeight: k.height,
             alignItems: 'center',
-            borderRadius: kit().field.radius,
+            borderRadius: k.radius,
+            ...cornerCurveStyle(),
           },
         ]}
       >

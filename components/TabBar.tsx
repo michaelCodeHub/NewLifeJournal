@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,8 +18,27 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   profile: { label: 'You', icon: 'person-circle-outline' },
 };
 
+/** Tabs shown full screen (no tab bar); their header has a back button instead. */
+export const FULL_SCREEN_TABS = new Set(['chat']);
+
 /** Material 3 navigation bar active indicator (Android): a pill behind the selected icon. */
 const INDICATOR = { width: 64, height: 32 };
+
+/**
+ * The pill behind the selected tab's icon. It always has its colour and rounded
+ * corners; switching tabs only fades it in and stretches it out from the centre
+ * (Material 3's indicator motion). Changing a view's background colour instead
+ * made Android redraw the pill with square corners when moving between tabs.
+ */
+function ActiveIndicator({ focused, color }: { focused: boolean; color: string }) {
+  const p = useSharedValue(focused ? 1 : 0);
+  useEffect(() => {
+    p.value = withTiming(focused ? 1 : 0, { duration: focused ? 220 : 120, easing: Easing.out(Easing.cubic) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused]);
+  const style = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scaleX: 0.5 + 0.5 * p.value }] }));
+  return <Animated.View pointerEvents="none" style={[styles.indicatorFill, { backgroundColor: color }, style]} />;
+}
 
 /**
  * Bottom navigation. Deliberately still: no scale, spring or slide on tap —
@@ -50,6 +70,8 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
   }, []);
 
   if (keyboardOpen) return null;
+  // Ask is a full-screen chat with its own back button: no tab bar there.
+  if (FULL_SCREEN_TABS.has(state.routes[state.index]?.name)) return null;
 
   return (
     <View
@@ -85,7 +107,8 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
             style={styles.item}
           >
             {indicator ? (
-              <View style={[styles.indicator, { width: pillWidth }, focused ? { backgroundColor: colors.primaryLight } : null]}>
+              <View style={[styles.indicator, { width: pillWidth }]}>
+                <ActiveIndicator focused={focused} color={colors.primaryLight} />
                 <Icon name={meta.icon} size={22} color={color} />
               </View>
             ) : (
@@ -116,4 +139,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   labelM3: { marginTop: SPACE.xs },
+  indicatorFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: INDICATOR.height / 2 },
 });

@@ -11,7 +11,7 @@ import {
   shapes,
   tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { useTheme, CONTROL, RADIUS, SPACE, TYPE } from '../../context/ThemeContext';
+import { useTheme, SPACE, TYPE, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { FieldLabel } from './Fields';
 import { SelectMenuSheet } from './SelectMenuSheet';
 import { canUseNativeMenu, selectedLabel, type SelectMenuProps } from './SelectMenu.types';
@@ -41,7 +41,7 @@ function NativeSelectMenu<T extends string>({ label, optional, title, options, v
 
   const menuModifiers = useMemo(() => [accessibilityLabel(spoken), tint(colors.primaryDark)], [spoken, colors.primaryDark]);
   const labelModifiers = useMemo(
-    () => [frame({ minHeight: CONTROL.input - 2 }), contentShape(shapes.rectangle())],
+    () => [frame({ minHeight: kit().field.height - 2 }), contentShape(shapes.rectangle())],
     []
   );
   const textModifiers = useMemo(
@@ -52,7 +52,19 @@ function NativeSelectMenu<T extends string>({ label, optional, title, options, v
   return (
     <View style={styles.field}>
       {label ? <FieldLabel label={label} optional={optional} /> : null}
-      <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}>
+      <View
+        style={[
+          styles.box,
+          // Same box as TextField / SelectField on iOS: filled, no outline, same height and corners.
+          {
+            backgroundColor: kit().field.filled ? colors.surfaceSecondary : colors.surface,
+            borderColor: kit().field.filled ? 'transparent' : colors.borderStrong,
+            minHeight: kit().field.height,
+            borderRadius: kit().field.radius,
+          },
+          cornerCurveStyle(),
+        ]}
+      >
         <Host matchContents={{ vertical: true }} colorScheme={resolvedTheme} style={styles.host}>
           <Menu
             modifiers={menuModifiers}
@@ -76,6 +88,6 @@ function NativeSelectMenu<T extends string>({ label, optional, title, options, v
 
 const styles = StyleSheet.create({
   field: { gap: SPACE.xs + 1 },
-  box: { borderWidth: 1, borderRadius: RADIUS.sm, paddingHorizontal: SPACE.md - 1, minHeight: CONTROL.input, justifyContent: 'center' },
+  box: { borderWidth: 1, paddingHorizontal: SPACE.md - 1, justifyContent: 'center' },
   host: { alignSelf: 'stretch' },
 });
