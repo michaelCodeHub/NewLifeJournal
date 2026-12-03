@@ -10,7 +10,7 @@ import WeekDetailModal from '../../../components/WeekDetailModal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { ComingUp, ForYouThisWeek, RecentlyLogged } from '../../../components/home/PregnancyHomeSections';
 import { getPregnancyGrowthImage } from '../../../constants/pregnancyGrowthImages';
-import { greeting, longDate, TOTAL_WEEKS, trimesterLabel } from '../../../lib/journal';
+import { longDate, TOTAL_WEEKS, trimesterLabel } from '../../../lib/journal';
 import {
   BrandGradient,
   Button,
@@ -25,6 +25,7 @@ import {
   Text,
 } from '../../../components/ui';
 import { Icon, IconName } from '../../../components/ui/Icon';
+import { AskButton, AskCard } from '../../../components/chat/AskEntry';
 
 /** Ink on the brand gradient (theme-independent: the gradient is the brand). */
 const HERO = {
@@ -82,7 +83,6 @@ export default function PregnancyHomeScreen() {
   }
 
   const daysUntilDue = getDaysUntilDue();
-  const firstName = (pregnancy.motherName || user?.displayName || '').split(' ')[0];
   const dueDate = pregnancy.dueDate.toDate();
   const progress = isCompleted ? 1 : Math.min(1, week / TOTAL_WEEKS);
   const babyName = pregnancy.babyName?.trim();
@@ -94,20 +94,18 @@ export default function PregnancyHomeScreen() {
         brand
         title="Bloom & Bump"
         right={
-          <HeaderAction
-            name="notifications-outline"
-            onPress={() => router.push('/(pregnancy)/notifications')}
-            accessibilityLabel="Reminders"
-          />
+          <>
+            <AskButton />
+            <HeaderAction
+              name="notifications-outline"
+              onPress={() => router.push('/(pregnancy)/notifications')}
+              accessibilityLabel="Reminders"
+            />
+          </>
         }
       />
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Text variant="title2">
-          {greeting()}
-          {firstName ? `, ${firstName}` : ''}
-        </Text>
-
         {/* Week card */}
         <PressableScale
           scaleTo={0.985}
@@ -209,6 +207,9 @@ export default function PregnancyHomeScreen() {
             />
           </Card>
         ) : null}
+
+        {/* The assistant (not in the bottom bar: five tabs). */}
+        {!isCompleted ? <AskCard hint="Questions about this week, symptoms or what's normal." /> : null}
 
         {/* Log something */}
         <View>

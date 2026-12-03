@@ -27,6 +27,14 @@ service firebase.storage {
            request.resource.size < 10 * 1024 * 1024));
     }
 
+    // Profile photos: anyone signed in can see them (they appear next to your
+    // Community posts); only you can add or remove yours. Images under 5 MB.
+    match /profilePhotos/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isImageUnder(5);
+    }
+
     // Shared pregnancy-week illustration images — readable by any signed-in
     // user, but not writable from the client at all. These are seeded by a
     // trusted admin flow (Admin SDK / Cloud Function), never by end users, so

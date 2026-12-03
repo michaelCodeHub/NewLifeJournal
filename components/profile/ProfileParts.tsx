@@ -10,7 +10,7 @@ import { usePregnancy } from '../../context/PregnancyContext';
 import { longDate } from '../../lib/journal';
 import { useTheme, ThemeMode, SPACE, BRAND_GRADIENT } from '../../context/ThemeContext';
 import {
-  Avatar,
+  PressableScale,
   BrandLogo,
   Button,
   Card,
@@ -27,18 +27,27 @@ import { LEGAL } from '../../constants/legal';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
 import { applyAnalyticsConsent } from '../../services/monitoring/analytics';
 import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
+import { PersonAvatar } from '../community/shared';
 import { DeleteAccountSheet } from './DeleteAccountSheet';
 import { useIsModerator } from '../../hooks/useIsModerator';
 
 /** Avatar, name, plan and email, plus the Plus upsell for free users. Shared by both modes' "You" tab. */
 export function ProfileHeader({ displayName }: { displayName: string }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
+  // The name and photo you set in Edit profile win over the pregnancy's / provider's.
+  const name = userProfile?.name && userProfile.name !== 'User' ? userProfile.name : displayName;
+  const photo = userProfile?.picture ?? user?.photoURL ?? null;
+  const openEdit = () => router.push('/(pregnancy)/editprofile');
   const { isPremium } = useSubscription();
   const { colors } = useTheme();
   return (
     <>
-      <View style={[styles.profileHead, { paddingTop: SPACE.md }]}>
+      <PressableScale
+        onPress={openEdit}
+        accessibilityLabel={`${name}. Edit profile`}
+        style={[styles.profileHead, { paddingTop: SPACE.md }]}
+      >
         <LinearGradient
           colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
           start={{ x: 0, y: 1 }}
@@ -46,13 +55,13 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
           style={styles.avatarRing}
         >
           <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
-            <Avatar name={displayName} size={80} />
+            <PersonAvatar photo={photo} name={name} size={80} />
           </View>
         </LinearGradient>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <View style={styles.nameRow}>
             <Text variant="title2" numberOfLines={1}>
-              {displayName}
+              {name}
             </Text>
             <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
           </View>
@@ -62,7 +71,8 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
             </Text>
           ) : null}
         </View>
-      </View>
+        <Button title="Edit profile" icon="create-outline" size="sm" variant="secondary" onPress={openEdit} />
+      </PressableScale>
 
       {!isPremium ? (
         <Card tone="tinted" tint="plumTint" style={styles.upsell}>

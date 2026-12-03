@@ -266,26 +266,29 @@ describe('Header and tab bar (Material 3)', () => {
     expect(text).not.toContain(JSON.stringify(char('chevron-back-outline')).slice(1, -1));
   });
 
-  it('navigation bar: 80dp with a primaryLight indicator behind the selected icon', async () => {
+  it('navigation bar: icons only, 64dp, with a primaryLight indicator behind the selected icon', async () => {
     const props = {
       state: { index: 1, routes: ['home', 'timeline', 'tools', 'chat', 'profile'].map((name) => ({ key: name, name })) },
       emitter: { emit: () => ({ defaultPrevented: false }) },
       navigateToTab: () => {},
     };
     await renderAndroid(<TabBar {...props} />);
-    expect(screen.container.queryAll((n) => flat(n).height === 80 && flat(n).flexDirection === 'row')).toHaveLength(1);
-    const pills = screen.container.queryAll((n) => flat(n).width === 64 && flat(n).height === 32);
-    expect(pills).toHaveLength(5);
+    expect(screen.container.queryAll((n) => flat(n).height === 64 && flat(n).flexDirection === 'row')).toHaveLength(1);
+    const pills = screen.container.queryAll((n) => flat(n).width === 64 && flat(n).height === 40);
+    expect(pills).toHaveLength(4); // the routes here include Ask, which isn't in the bar
     // Each pill's fill never changes colour or shape (Android redrew colour changes with square corners);
     // only its opacity / width animate: shown on the selected tab, hidden on the others.
     const fills = pills.map((p) => p.children.find((c: any) => typeof c !== 'string' && flat(c).position === 'absolute') as any);
-    expect(fills.map((f) => flat(f).backgroundColor)).toEqual(Array(5).fill(LIGHT_COLORS.primaryLight));
-    expect(fills.map((f) => flat(f).borderRadius)).toEqual([16, 16, 16, 16, 16]);
-    expect(fills.map((f) => flat(f).opacity)).toEqual([0, 1, 0, 0, 0]);
+    expect(fills.map((f) => flat(f).backgroundColor)).toEqual(Array(4).fill(LIGHT_COLORS.primaryLight));
+    expect(fills.map((f) => flat(f).borderRadius)).toEqual([20, 20, 20, 20]);
+    expect(fills.map((f) => flat(f).opacity)).toEqual([0, 1, 0, 0]);
     expect(screen.getByLabelText('Timeline').props.accessibilityState).toMatchObject({ selected: true });
     // No grey ripple on any tab, and every indicator is the same rounded pill (radius = half its height).
-    for (const label of ['Home', 'Timeline', 'Tools', 'Ask', 'You']) expect(rippleOf(screen.getByLabelText(label))).toBeUndefined();
-    expect(pills.map((p) => flat(p).borderRadius)).toEqual([16, 16, 16, 16, 16]);
+    for (const label of ['Home', 'Timeline', 'Tools', 'You']) expect(rippleOf(screen.getByLabelText(label))).toBeUndefined();
+    // Icons only: the names are for screen readers, not drawn.
+    expect(screen.queryByText('Home')).toBeNull();
+    expect(screen.queryByLabelText('Ask')).toBeNull();
+    expect(pills.map((p) => flat(p).borderRadius)).toEqual([20, 20, 20, 20]);
   });
 });
 

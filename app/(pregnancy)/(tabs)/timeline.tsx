@@ -28,6 +28,7 @@ import { SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle }
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import type { Milestone } from '../../../types';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 type Filter = 'all' | 'visits' | 'symptoms';
 type Kind = 'visit' | 'symptom' | 'milestone';
@@ -249,6 +250,7 @@ export default function TimelineScreen() {
         title="Timeline"
         right={
           <>
+            <AskButton />
             {sections.length > 1 ? (
               <HeaderAction name="calendar-number-outline" onPress={() => setWeekPickerOpen(true)} accessibilityLabel="Jump to week" />
             ) : null}

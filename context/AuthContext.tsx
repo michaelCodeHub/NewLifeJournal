@@ -10,6 +10,7 @@ import { signUpWithEmail, signInWithEmail, sendPasswordReset } from '../services
 import { User, UserProfile, AuthState } from '../types';
 import { setToken, deleteToken } from '../services/tokenStorage';
 import { trackEvent, setAnalyticsUserId } from '../services/monitoring/analytics';
+import { reloadAccount, syncProfileEmail } from '../services/firebase/profileService';
 import { logError } from '../services/monitoring/errorLogger';
 
 interface AuthContextType extends AuthState {
@@ -21,6 +22,10 @@ interface AuthContextType extends AuthState {
   refreshUserProfile: () => Promise<void>;
   /** Switch between pregnancy and baby mode (saved on the profile, so it sticks across devices). */
   setCurrentMode: (mode: 'pregnancy' | 'baby') => Promise<void>;
+  /** After an edit on the profile screen: show the new values everywhere straight away. */
+  applyProfileChanges: (patch: Partial<UserProfile>) => void;
+  /** Re-reads the account (email verified? a new email confirmed?) and updates the app. */
+  refreshAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,12 +57,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           email: firebaseUser.email,
           displayName: firebaseUser.displayName,
           photoURL: firebaseUser.photoURL,
+          emailVerified: firebaseUser.emailVerified,
         };
         setUser(userData);
         setAnalyticsUserId(firebaseUser.uid);
 
         // Fetch user profile from Firestore, then clear profileLoading
-        await fetchUserProfile(firebaseUser.uid);
+        const stored = await fetchUserProfile(firebaseUser.uid);
+        // A verified email change happens outside the app (the link in the email):
+        // bring the profile's copy up to date.
+        if (stored && firebaseUser.email && stored.email !== firebaseUser.email) {
+          syncProfileEmail(firebaseUser.uid, firebaseUser.email).catch(() => undefined);
+          setUserProfile((p) => (p ? { ...p, email: firebaseUser.email! } : p));
+        }
         setProfileLoading(false);
         // The app can move on now (AuthGate waits for these two flags only).
         setLoading(false);
@@ -87,11 +99,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const userDoc = await getDoc(doc(db, 'users', uid));
       if (userDoc.exists()) {
-        setUserProfile(userDoc.data() as UserProfile);
+        const data = userDoc.data() as UserProfile;
+        setUserProfile(data);
+        return data;
       }
     } catch (err) {
       logError(err, { screen: 'auth', action: 'fetchUserProfile' });
     }
+    return null;
   };
 
   // Create or update user profile in Firestore
@@ -100,24 +115,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userRef = doc(db, 'users', firebaseUser.uid);
       const userDoc = await getDoc(userRef);
 
+      const existing = userDoc.exists() ? (userDoc.data() as UserProfile) : null;
       const profileData: UserProfile = {
         email: firebaseUser.email || '',
-        name: firebaseUser.displayName || 'User',
-        createdAt: userDoc.exists() ? userDoc.data().createdAt : Timestamp.now(),
+        // A name or photo edited in the app wins over the sign-in provider's.
+        name: existing?.name || firebaseUser.displayName || 'User',
+        createdAt: existing ? existing.createdAt : Timestamp.now(),
         lastLogin: Timestamp.now(),
-        currentMode: userDoc.exists() ? userDoc.data().currentMode ?? null : null,
+        currentMode: existing ? existing.currentMode ?? null : null,
       };
 
       // Firestore rejects `undefined` field values, so only include the
-      // profile photo when the provider actually supplies one (email/password
-      // sign-in has no photoURL).
-      if (firebaseUser.photoURL) {
+      // profile photo when there is one (email/password sign-in has no photoURL).
+      // An existing photo, or one the person removed (null), is kept as it is.
+      if (existing && existing.picture !== undefined) {
+        // leave picture untouched
+      } else if (firebaseUser.photoURL) {
         profileData.picture = firebaseUser.photoURL;
       }
 
       await setDoc(userRef, profileData, { merge: true });
       // Runs in the background after sign-in: keep a mode the user picked in the meantime.
-      setUserProfile((prev) => ({ ...profileData, currentMode: prev?.currentMode ?? profileData.currentMode }));
+      setUserProfile((prev) => ({ ...(existing ?? {}), ...profileData, currentMode: prev?.currentMode ?? profileData.currentMode }));
     } catch (err) {
       logError(err, { screen: 'auth', action: 'createOrUpdateUserProfile' });
     }
@@ -242,6 +261,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Memoized on state only: the action functions just call setters/services, and
   // `refreshUserProfile` reads `user`, which is in the deps. Without this every
   // render of AuthProvider re-rendered every screen.
+  const applyProfileChanges = (patch: Partial<UserProfile>) => {
+    setUserProfile((p) => (p ? { ...p, ...patch } : p));
+    if (patch.name !== undefined || patch.picture !== undefined) {
+      setUser((u) =>
+        u
+          ? {
+              ...u,
+              ...(patch.name !== undefined ? { displayName: patch.name } : {}),
+              ...(patch.picture !== undefined ? { photoURL: patch.picture ?? null } : {}),
+            }
+          : u
+      );
+    }
+  };
+
+  const refreshAccount = async () => {
+    const fresh = await reloadAccount();
+    if (!fresh) return;
+    setUser((u) => (u ? { ...u, email: fresh.email, emailVerified: fresh.emailVerified } : u));
+    if (fresh.email) {
+      setUserProfile((p) => {
+        if (p && p.email !== fresh.email) syncProfileEmail(fresh.uid, fresh.email!).catch(() => undefined);
+        return p ? { ...p, email: fresh.email! } : p;
+      });
+    }
+  };
+
   const value = useMemo<AuthContextType>(
     () => ({
       user,
@@ -256,6 +302,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOut,
       refreshUserProfile,
       setCurrentMode,
+      applyProfileChanges,
+      refreshAccount,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [user, userProfile, loading, profileLoading, error]
@@ -272,3 +320,6 @@ export const useAuth = () => {
   }
   return context;
 };
+
+/** The auth state when there is one (null outside an AuthProvider): for shared chrome like the tab bar. */
+export const useOptionalAuth = () => useContext(AuthContext) ?? null;

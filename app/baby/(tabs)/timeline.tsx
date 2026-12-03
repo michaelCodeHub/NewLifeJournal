@@ -21,6 +21,7 @@ import { useEntryOptions } from '../../../components/baby/useEntryOptions';
 import { dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/baby';
 import { useNow } from '../../../hooks/useNow';
 import { trackEvent } from '../../../services/monitoring/analytics';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 type Filter = 'all' | 'feeding' | 'diaper' | 'sleep' | 'health';
 
@@ -100,7 +101,15 @@ export default function BabyTimelineScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title="Timeline" right={<HeaderAction name="add" onPress={() => setAddOpen(true)} accessibilityLabel="Add entry" />} />
+      <Header
+        title="Timeline"
+        right={
+          <>
+            <AskButton />
+            <HeaderAction name="add" onPress={() => setAddOpen(true)} accessibilityLabel="Add entry" />
+          </>
+        }
+      />
       <SectionList
         sections={sections}
         keyExtractor={(e) => e.key}

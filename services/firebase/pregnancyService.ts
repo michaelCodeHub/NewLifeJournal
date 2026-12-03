@@ -17,6 +17,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { settle } from './settle';
 import { Pregnancy, HospitalVisit, Symptom, Milestone } from '../../types';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
@@ -62,10 +63,9 @@ export const createPregnancy = async (
       updatedAt: Timestamp.now(),
     };
 
-    const docRef = await addDoc(pregnancyRef, newPregnancy);
-
-    // Update the pregnancy document with its own ID
-    await updateDoc(docRef, { id: docRef.id });
+    // One write that already carries its id; the lists update at once (see settle.ts).
+    const docRef = doc(pregnancyRef);
+    await settle(setDoc(docRef, { ...newPregnancy, id: docRef.id }), 'create');
 
     trackEvent('pregnancy_created');
     return docRef.id;
@@ -176,8 +176,9 @@ export const addHospitalVisit = async (
       createdAt: Timestamp.now(),
     };
 
-    const docRef = await addDoc(visitRef, newVisit);
-    await updateDoc(docRef, { id: docRef.id });
+    // One write that already carries its id; the lists update at once (see settle.ts).
+    const docRef = doc(visitRef);
+    await settle(setDoc(docRef, { ...newVisit, id: docRef.id }), 'create');
 
     trackEvent('visit_added');
     return docRef.id;
@@ -231,7 +232,7 @@ export const deleteHospitalVisit = async (
 ): Promise<void> => {
   try {
     const visitRef = doc(db, 'users', userId, 'pregnancies', pregnancyId, 'hospitalVisits', visitId);
-    await deleteDoc(visitRef);
+    await settle(deleteDoc(visitRef), 'deleteDoc');
     trackEvent('visit_deleted');
   } catch (error) {
     logError(error, { screen: 'pregnancyService', action: 'deleteHospitalVisit' });
@@ -255,8 +256,9 @@ export const addSymptom = async (
       createdAt: Timestamp.now(),
     };
 
-    const docRef = await addDoc(symptomRef, newSymptom);
-    await updateDoc(docRef, { id: docRef.id });
+    // One write that already carries its id; the lists update at once (see settle.ts).
+    const docRef = doc(symptomRef);
+    await settle(setDoc(docRef, { ...newSymptom, id: docRef.id }), 'create');
 
     trackEvent('symptom_logged');
     return docRef.id;
@@ -311,7 +313,7 @@ export const deleteSymptom = async (
 ): Promise<void> => {
   try {
     const symptomRef = doc(db, 'users', userId, 'pregnancies', pregnancyId, 'symptoms', symptomId);
-    await deleteDoc(symptomRef);
+    await settle(deleteDoc(symptomRef), 'deleteDoc');
     trackEvent('symptom_deleted');
   } catch (error) {
     logError(error, { screen: 'pregnancyService', action: 'deleteSymptom' });
@@ -323,7 +325,7 @@ export const deleteSymptom = async (
 
 export const deleteMilestone = async (userId: string, pregnancyId: string, milestoneId: string): Promise<void> => {
   try {
-    await deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'milestones', milestoneId));
+    await settle(deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'milestones', milestoneId)), 'deleteDoc');
     trackEvent('milestone_deleted');
   } catch (error) {
     logError(error, { screen: 'pregnancyService', action: 'deleteMilestone' });
@@ -345,8 +347,9 @@ export const addMilestone = async (
       createdAt: Timestamp.now(),
     };
 
-    const docRef = await addDoc(milestoneRef, newMilestone);
-    await updateDoc(docRef, { id: docRef.id });
+    // One write that already carries its id; the lists update at once (see settle.ts).
+    const docRef = doc(milestoneRef);
+    await settle(setDoc(docRef, { ...newMilestone, id: docRef.id }), 'create');
 
     trackEvent('milestone_added');
     return docRef.id;
@@ -417,7 +420,7 @@ export const updateEntry = async (
     const payload: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(updates)) payload[k] = v === undefined ? deleteField() : v;
     payload.updatedAt = Timestamp.now();
-    await updateDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, collectionName, entryId), payload);
+    await settle(updateDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, collectionName, entryId), payload), 'updateDoc');
     trackEvent(EDIT_EVENT[collectionName]);
   } catch (error) {
     logError(error, { screen: 'pregnancyService', action: `update:${collectionName}` });

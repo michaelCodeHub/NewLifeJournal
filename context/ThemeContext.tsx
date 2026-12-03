@@ -373,8 +373,8 @@ export const KIT_ANDROID: KitTokens = {
     barTitleAlign: 'left',
     collapse: false,
   },
-  // M3 navigation bar: 80dp with an active indicator.
-  tabBar: { height: 80, indicator: true },
+  // Navigation bar with an active indicator; icons only, so 64dp (M3's 80dp includes labels).
+  tabBar: { height: 64, indicator: true },
   empty: { iconSize: 64, iconRound: true },
 };
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Keyboard, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Icon, IconName } from './Icon';
 import { useTheme, SPACE, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
@@ -57,7 +57,11 @@ export function Button({
 
   return (
     <PressableScale
-      onPress={onPress}
+      // A button finishes what you were typing (Save, Sign in, Send…): close the keyboard.
+      onPress={() => {
+        Keyboard.dismiss();
+        onPress?.();
+      }}
       disabled={isDisabled}
       scaleTo={size === 'sm' ? 0.95 : 0.975}
       hitSlop={k.button.touchTarget ? Math.max(0, (k.button.touchTarget - height) / 2) : size === 'sm' ? 7 : size === 'md' ? 3 : 0}

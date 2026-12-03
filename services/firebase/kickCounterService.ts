@@ -1,5 +1,6 @@
 import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { settle } from './settle';
 import { KickSession } from '../../types/pregnancy';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
@@ -14,7 +15,7 @@ export const addKickSession = async (
 ): Promise<void> => {
   try {
     const ref = getKickSessionsRef(userId, pregnancyId);
-    await addDoc(ref, { ...session, createdAt: Timestamp.now() });
+    await settle(addDoc(ref, { ...session, createdAt: Timestamp.now() }), 'addDoc');
     trackEvent('kick_session_completed');
   } catch (error) {
     logError(error, { screen: 'kickCounterService', action: 'addKickSession' });
@@ -41,7 +42,7 @@ export const deleteKickSession = async (
   sessionId: string
 ): Promise<void> => {
   try {
-    await deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'kickSessions', sessionId));
+    await settle(deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'kickSessions', sessionId)), 'deleteDoc');
   } catch (error) {
     logError(error, { screen: 'kickCounterService', action: 'deleteKickSession' });
     throw error;

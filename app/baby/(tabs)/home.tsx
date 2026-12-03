@@ -21,8 +21,9 @@ import { useLogSheets } from '../../../components/baby/useLogSheets';
 import { useEntryOptions } from '../../../components/baby/useEntryOptions';
 import { EntryRow, fromActivity } from '../../../components/baby/entries';
 import { ageLabel, dayOfLife, formatAgo, formatMinutes, lastOfType, summarizeDay } from '../../../lib/baby';
-import { greeting, longDate } from '../../../lib/journal';
+import { longDate } from '../../../lib/journal';
 import { useNow } from '../../../hooks/useNow';
+import { AskButton, AskCard } from '../../../components/chat/AskEntry';
 
 const HERO = {
   ink: '#FFFFFF',
@@ -66,18 +67,12 @@ export default function BabyHomeScreen() {
 
   const birth = baby.birthDate.toDate();
   const day = dayOfLife(birth, now);
-  const parentName = (userProfile?.name && userProfile.name !== 'User' ? userProfile.name : user?.displayName || '').split(' ')[0];
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header brand title="Bloom & Bump" />
+      <Header brand title="Bloom & Bump" right={<AskButton />} />
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Text variant="title2">
-          {greeting(now)}
-          {parentName ? `, ${parentName}` : ''}
-        </Text>
-
         {/* Baby card */}
         <BrandGradient style={[styles.hero, styles.heroShadow]}>
           <View style={styles.heroChip}>
@@ -99,6 +94,9 @@ export default function BabyHomeScreen() {
             <HeroStat label="Sleep" value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} />
           </View>
         </BrandGradient>
+
+        {/* The assistant (not in the bottom bar: five tabs). */}
+        <AskCard hint="Questions about feeds, sleep, nappies or your recovery." />
 
         {runningFeed ? <RunningTimerCard activity={runningFeed} /> : null}
         {runningSleep ? <RunningTimerCard activity={runningSleep} /> : null}

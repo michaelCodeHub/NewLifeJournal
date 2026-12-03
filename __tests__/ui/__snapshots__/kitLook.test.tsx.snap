@@ -4150,7 +4150,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -4158,9 +4157,9 @@ exports[`kit look (web) — dark tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -4181,23 +4180,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#6A7677",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Home
-    </Text>
   </View>
   <View
     accessibilityLabel="Timeline"
@@ -4238,7 +4220,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -4246,9 +4227,9 @@ exports[`kit look (web) — dark tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -4269,23 +4250,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#62BEC3",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Timeline
-    </Text>
   </View>
   <View
     accessibilityLabel="Tools"
@@ -4326,7 +4290,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -4334,9 +4297,9 @@ exports[`kit look (web) — dark tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -4357,111 +4320,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#6A7677",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Tools
-    </Text>
-  </View>
-  <View
-    accessibilityLabel="Ask"
-    accessibilityRole="tab"
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": undefined,
-        "expanded": undefined,
-        "selected": false,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
-    accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onMouseEnter={[Function]}
-    onMouseLeave={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
-    style={
-      {
-        "alignItems": "center",
-        "flex": 1,
-        "justifyContent": "center",
-        "paddingTop": 4,
-      }
-    }
-  >
-    <View
-      style={
-        {
-          "alignItems": "center",
-          "height": 24,
-          "justifyContent": "center",
-          "width": 24,
-        }
-      }
-    >
-      <Text
-        accessible={false}
-        allowFontScaling={false}
-        selectable={false}
-        style={
-          {
-            "color": "#6A7677",
-            "fontFamily": "ionicons",
-            "fontSize": 22,
-            "fontStyle": "normal",
-            "fontWeight": "normal",
-          }
-        }
-      >
-        
-      </Text>
-    </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#6A7677",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Ask
-    </Text>
   </View>
   <View
     accessibilityLabel="You"
@@ -4502,7 +4360,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -4510,9 +4367,9 @@ exports[`kit look (web) — dark tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -4533,23 +4390,6 @@ exports[`kit look (web) — dark tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#6A7677",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      You
-    </Text>
   </View>
 </View>
 `;
@@ -8776,7 +8616,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -8784,9 +8623,9 @@ exports[`kit look (web) — light tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -8807,23 +8646,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#8D989A",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Home
-    </Text>
   </View>
   <View
     accessibilityLabel="Timeline"
@@ -8864,7 +8686,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -8872,9 +8693,9 @@ exports[`kit look (web) — light tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -8895,23 +8716,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#227B81",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Timeline
-    </Text>
   </View>
   <View
     accessibilityLabel="Tools"
@@ -8952,7 +8756,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -8960,9 +8763,9 @@ exports[`kit look (web) — light tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -8983,111 +8786,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#8D989A",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Tools
-    </Text>
-  </View>
-  <View
-    accessibilityLabel="Ask"
-    accessibilityRole="tab"
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": undefined,
-        "expanded": undefined,
-        "selected": false,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
-    accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onMouseEnter={[Function]}
-    onMouseLeave={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
-    style={
-      {
-        "alignItems": "center",
-        "flex": 1,
-        "justifyContent": "center",
-        "paddingTop": 4,
-      }
-    }
-  >
-    <View
-      style={
-        {
-          "alignItems": "center",
-          "height": 24,
-          "justifyContent": "center",
-          "width": 24,
-        }
-      }
-    >
-      <Text
-        accessible={false}
-        allowFontScaling={false}
-        selectable={false}
-        style={
-          {
-            "color": "#8D989A",
-            "fontFamily": "ionicons",
-            "fontSize": 22,
-            "fontStyle": "normal",
-            "fontWeight": "normal",
-          }
-        }
-      >
-        
-      </Text>
-    </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#8D989A",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      Ask
-    </Text>
   </View>
   <View
     accessibilityLabel="You"
@@ -9128,7 +8826,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         "alignItems": "center",
         "flex": 1,
         "justifyContent": "center",
-        "paddingTop": 4,
       }
     }
   >
@@ -9136,9 +8833,9 @@ exports[`kit look (web) — light tab bar 1`] = `
       style={
         {
           "alignItems": "center",
-          "height": 24,
+          "height": 28,
           "justifyContent": "center",
-          "width": 24,
+          "width": 28,
         }
       }
     >
@@ -9159,23 +8856,6 @@ exports[`kit look (web) — light tab bar 1`] = `
         
       </Text>
     </View>
-    <Text
-      numberOfLines={1}
-      style={
-        {
-          "color": "#8D989A",
-          "fontFamily": "Inter_500Medium",
-          "fontSize": 11,
-          "height": 14,
-          "letterSpacing": 0.05,
-          "lineHeight": 14,
-          "marginTop": 2,
-          "textAlign": "center",
-        }
-      }
-    >
-      You
-    </Text>
   </View>
 </View>
 `;

@@ -6,6 +6,7 @@ import {
 } from '../../services/firebase/hospitalVisitService';
 import {
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   getDocs,
@@ -19,6 +20,7 @@ import {
 
 // All Firebase methods are auto-mocked via jest.setup.js
 const mockAddDoc = addDoc as jest.Mock;
+const mockSetDoc = setDoc as jest.Mock;
 const mockUpdateDoc = updateDoc as jest.Mock;
 const mockDeleteDoc = deleteDoc as jest.Mock;
 const mockGetDocs = getDocs as jest.Mock;
@@ -55,8 +57,9 @@ describe('addHospitalVisitService', () => {
     notes: 'Anatomy scan',
   };
 
-  it('calls addDoc with the correct collection path and visit data', async () => {
-    await addHospitalVisitService('user-1', 'preg-1', visitData);
+  it('saves the visit in one write, at the right path, with its id already in it', async () => {
+    mockDoc.mockReturnValueOnce(mockDocRef);
+    const id = await addHospitalVisitService('user-1', 'preg-1', visitData);
 
     expect(mockCollection).toHaveBeenCalledWith(
       expect.anything(),
@@ -66,26 +69,46 @@ describe('addHospitalVisitService', () => {
       'preg-1',
       'hospitalVisits'
     );
-    expect(mockAddDoc).toHaveBeenCalledTimes(1);
-    const callArgs = mockAddDoc.mock.calls[0][1];
-    expect(callArgs).toMatchObject({
+    expect(mockDoc).toHaveBeenCalledWith('mock-collection-ref'); // a new id, generated locally
+    expect(mockSetDoc).toHaveBeenCalledTimes(1);
+    const [ref, data] = mockSetDoc.mock.calls[0];
+    expect(ref).toBe(mockDocRef);
+    expect(data).toMatchObject({
+      id: mockDocRef.id,
       pregnancyId: 'preg-1',
       week: 20,
       type: 'ultrasound',
       weight: 140,
       bloodPressure: '110/70',
     });
-    expect(callArgs).toHaveProperty('createdAt');
+    expect(data).toHaveProperty('createdAt');
+    expect(id).toBe(mockDocRef.id);
+    // No second round trip to write the id back.
+    expect(mockAddDoc).not.toHaveBeenCalled();
+    expect(mockUpdateDoc).not.toHaveBeenCalled();
   });
 
-  it('writes the generated id back onto the document via updateDoc', async () => {
-    const id = await addHospitalVisitService('user-1', 'preg-1', visitData);
+  it("doesn't keep the form waiting when the server is slow to confirm", async () => {
+    jest.useFakeTimers();
+    try {
+      mockDoc.mockReturnValueOnce(mockDocRef);
+      mockSetDoc.mockReturnValueOnce(new Promise(() => {})); // never confirmed
+      const saving = addHospitalVisitService('user-1', 'preg-1', visitData);
+      await jest.advanceTimersByTimeAsync(800);
+      await expect(saving).resolves.toBe(mockDocRef.id);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 
-    expect(mockUpdateDoc).toHaveBeenCalledWith(mockDocRef, { id: mockDocRef.id });
-    expect(id).toBe(mockDocRef.id);
+  it('still reports a quick server rejection (e.g. a security rule)', async () => {
+    mockDoc.mockReturnValueOnce(mockDocRef);
+    mockSetDoc.mockRejectedValueOnce(new Error('permission-denied'));
+    await expect(addHospitalVisitService('user-1', 'preg-1', visitData)).rejects.toThrow('permission-denied');
   });
 
   it('includes createdAt set via Timestamp.now()', async () => {
+    mockDoc.mockReturnValueOnce(mockDocRef);
     await addHospitalVisitService('user-1', 'preg-1', visitData);
 
     expect(mockTimestamp.now).toHaveBeenCalled();

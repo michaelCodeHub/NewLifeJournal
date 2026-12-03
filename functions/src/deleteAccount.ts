@@ -57,6 +57,7 @@ export const deleteAccount = onCall({ timeoutSeconds: 300, memory: '512MiB' }, a
   // 4. Files.
   try {
     await admin.storage().bucket().deleteFiles({ prefix: `chatAttachments/${uid}/` });
+    await admin.storage().bucket().deleteFiles({ prefix: `profilePhotos/${uid}/` });
   } catch (err: any) {
     console.error('[deleteAccount] storage cleanup failed', err?.message);
   }

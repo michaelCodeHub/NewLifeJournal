@@ -27,7 +27,7 @@ service cloud.firestore {
     // granting themselves premium or resetting their own AI usage counter by
     // writing directly to their profile doc.
     function clientWritableUserFields() {
-      return ['email', 'name', 'picture', 'currentMode', 'lastLogin', 'createdAt'];
+      return ['email', 'name', 'firstName', 'lastName', 'picture', 'currentMode', 'lastLogin', 'createdAt'];
     }
 
     // Users collection

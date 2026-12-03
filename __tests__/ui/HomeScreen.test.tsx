@@ -12,6 +12,7 @@ jest.mock('../../context/PregnancyContext', () => ({
 
 jest.mock('../../context/AuthContext', () => ({
   useAuth: jest.fn(),
+  useOptionalAuth: () => null, // the Ask button / card
 }));
 
 jest.mock('../../services/firebase/weekInfoService', () => ({
@@ -130,10 +131,10 @@ describe('PregnancyHomeScreen', () => {
     expect(screen.getByText('Set up pregnancy')).toBeTruthy();
   });
 
-  it('greets the user by first name and shows the current week', async () => {
+  it('has no greeting line at the top, and shows the current week', async () => {
     withPregnancy();
     await renderHome();
-    expect(screen.getByText(/, Alice/)).toBeTruthy();
+    expect(screen.queryByText(/Good (morning|afternoon|evening)/)).toBeNull();
     await waitFor(() => expect(screen.getByText(/Week 20/)).toBeTruthy());
   });
 

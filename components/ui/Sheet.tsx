@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -66,6 +67,8 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
       offset.value = withSpring(0, OPEN_SPRING);
       backdrop.value = withTiming(1, { duration: 220 });
     } else if (mounted) {
+      // Closing (saved, cancelled, swiped away): don't leave its keyboard up.
+      Keyboard.dismiss();
       backdrop.value = withTiming(0, { duration: 200 });
       offset.value = withTiming(
         screenH,

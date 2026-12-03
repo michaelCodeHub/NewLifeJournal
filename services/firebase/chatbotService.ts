@@ -9,9 +9,12 @@ import {
   updateDoc,
   getDocs,
   writeBatch,
+  doc,
+  setDoc
 } from 'firebase/firestore';
 import { deleteObject, listAll, ref } from 'firebase/storage';
 import { db, storage } from '../../config/firebase';
+import { settle } from './settle';
 import { ChatMessage } from '../../types/chatbot';
 
 /**
@@ -42,8 +45,9 @@ export const addChatMessage = async (
       timestamp: Timestamp.now(),
     };
 
-    const docRef = await addDoc(messageRef, newMessage);
-    await updateDoc(docRef, { id: docRef.id });
+    // One write that already carries its id; the lists update at once (see settle.ts).
+    const docRef = doc(messageRef);
+    await settle(setDoc(docRef, { ...newMessage, id: docRef.id }), 'create');
 
     return docRef.id;
   } catch (error) {

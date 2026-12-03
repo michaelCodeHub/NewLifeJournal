@@ -19,6 +19,7 @@ import { trackEvent } from '../../services/monitoring/analytics';
 jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: { uid: 'me', displayName: 'Me', photoURL: null }, userProfile: { name: 'Me' } }),
+  useOptionalAuth: () => null, // the Ask button in the header
 }));
 jest.mock('../../context/SubscriptionContext', () => ({ useSubscription: () => ({ isPremium: true }) }));
 jest.mock('../../context/PregnancyContext', () => ({ usePregnancy: () => ({ pregnancy: null, getCurrentWeek: () => 0 }) }));

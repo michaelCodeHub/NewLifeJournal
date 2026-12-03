@@ -3,11 +3,14 @@ import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '../../context/ThemeContext';
 import TabBar from '../../components/TabBar';
 
-/** Community is in the bottom bar (testing list), between Timeline and Tools, in both journals. */
+/**
+ * Five icon-only tabs: Home, Timeline, Community, Tools, You. Ask isn't in the bar
+ * (it opens from the ✨ button at the top of every tab); its route still exists.
+ */
 
 const ROUTES = ['home', 'timeline', 'community', 'tools', 'chat', 'profile'];
 
-it('shows Community as a tab, in order', async () => {
+it('shows five tabs in order, Community included and Ask left out', async () => {
   const state = { index: 0, routes: ROUTES.map((name) => ({ key: `${name}-k`, name })) };
   await render(
     <ThemeProvider>
@@ -15,7 +18,9 @@ it('shows Community as a tab, in order', async () => {
     </ThemeProvider>
   );
   const tabs = screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel);
-  expect(tabs).toEqual(['Home', 'Timeline', 'Community', 'Tools', 'Ask', 'You']);
+  expect(tabs).toEqual(['Home', 'Timeline', 'Community', 'Tools', 'You']);
+  // Icons only: names are spoken, not shown.
+  expect(screen.queryByText('Home')).toBeNull();
 });
 
 it('both journals register the Community tab', () => {
@@ -42,4 +47,42 @@ it('both journals go back to the previous tab', () => {
   for (const layout of ['app/(pregnancy)/(tabs)/_layout.tsx', 'app/baby/(tabs)/_layout.tsx']) {
     expect(fs.readFileSync(layout, 'utf8')).toMatch(/backBehavior="history"/);
   }
+});
+
+// The signed-in person (null = no auth, like the other tests above).
+let mockAuth: unknown = null;
+jest.mock('../../context/AuthContext', () => ({ useOptionalAuth: () => mockAuth }));
+
+describe('"You" tab', () => {
+  const renderBar = (index: number) =>
+    render(
+      <ThemeProvider>
+        <TabBar
+          {...({
+            state: { index, routes: ROUTES.map((name) => ({ key: `${name}-k`, name })) },
+            emitter: { emit: () => ({ defaultPrevented: false }) },
+            navigateToTab: jest.fn(),
+          } as unknown as React.ComponentProps<typeof TabBar>)}
+        />
+      </ThemeProvider>
+    );
+  const photos = () =>
+    screen.container.queryAll((n: any) => JSON.stringify(n.props?.source ?? null).includes('https://example.com/me.jpg'));
+
+  afterEach(() => {
+    mockAuth = null;
+  });
+
+  it('shows your profile photo instead of the icon once you have one', async () => {
+    mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: { picture: 'https://example.com/me.jpg' } };
+    await renderBar(0);
+    expect(photos().length).toBeGreaterThan(0);
+  });
+
+  it('keeps the icon when there is no photo', async () => {
+    mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: {} };
+    await renderBar(0);
+    expect(photos()).toHaveLength(0);
+    expect(screen.getByLabelText('You')).toBeOnTheScreen();
+  });
 });

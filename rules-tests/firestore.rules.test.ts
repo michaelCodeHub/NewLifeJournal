@@ -104,6 +104,16 @@ describe('users/{uid}', () => {
     await assertSucceeds(updateDoc(doc(db, 'users/alice'), { name: 'Alice B' }));
   });
 
+  it('lets the owner edit their profile: first / last name, photo and email', async () => {
+    await seed('users/alice', profile);
+    const db = asUser('alice');
+    await assertSucceeds(updateDoc(doc(db, 'users/alice'), { firstName: 'Alice', lastName: 'Brown', name: 'Alice Brown' }));
+    await assertSucceeds(updateDoc(doc(db, 'users/alice'), { picture: 'https://example.com/a.jpg' }));
+    await assertSucceeds(updateDoc(doc(db, 'users/alice'), { picture: null }));
+    await assertSucceeds(updateDoc(doc(db, 'users/alice'), { email: 'new@example.com' }));
+    await assertFails(updateDoc(doc(asUser('bob'), 'users/alice'), { firstName: 'Mallory' }));
+  });
+
   it('blocks other users and guests', async () => {
     await seed('users/alice', profile);
     await assertFails(getDoc(doc(asUser('bob'), 'users/alice')));

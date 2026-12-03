@@ -29,7 +29,7 @@ describe('kit tokens', () => {
     expect(KIT_ANDROID.chip).toMatchObject({ height: 32, radius: 8 });
     expect(KIT_ANDROID.sheet.radius).toBe(28);
     expect(KIT_ANDROID.row).toMatchObject({ minHeight: 56, twoLineMinHeight: 72 });
-    expect(KIT_ANDROID.tabBar.height).toBe(80);
+    expect(KIT_ANDROID.tabBar.height).toBe(64); // icons only
   });
 
   it('keeps Inter for the Material 3 type roles', () => {

@@ -14,6 +14,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { settle } from './settle';
 import type { Baby, BabyActivity, GrowthRecord, HealthEvent } from '../../types';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
@@ -53,7 +54,7 @@ export const createBaby = async (uid: string, data: NewBaby): Promise<string> =>
   try {
     const ref = doc(babiesRef(uid));
     const now = Timestamp.now();
-    await setDoc(ref, compact({ ...data, id: ref.id, status: 'active', createdAt: now, updatedAt: now }));
+    await settle(setDoc(ref, compact({ ...data, id: ref.id, status: 'active', createdAt: now, updatedAt: now })), 'setDoc');
     trackEvent('baby_created');
     return ref.id;
   } catch (error) {
@@ -64,7 +65,7 @@ export const createBaby = async (uid: string, data: NewBaby): Promise<string> =>
 
 export const updateBaby = async (uid: string, babyId: string, updates: Partial<NewBaby>): Promise<void> => {
   try {
-    await updateDoc(babyDoc(uid, babyId), { ...forUpdate(updates), updatedAt: Timestamp.now() });
+    await settle(updateDoc(babyDoc(uid, babyId), { ...forUpdate(updates), updatedAt: Timestamp.now() }), 'updateDoc');
   } catch (error) {
     logError(error, { screen: 'babyService', action: 'updateBaby' });
     throw error;
@@ -82,7 +83,7 @@ export const deleteBaby = async (uid: string, babyId: string): Promise<void> => 
         await batch.commit();
       }
     }
-    await deleteDoc(babyDoc(uid, babyId));
+    await settle(deleteDoc(babyDoc(uid, babyId)), 'deleteDoc');
     trackEvent('baby_deleted');
   } catch (error) {
     logError(error, { screen: 'babyService', action: 'deleteBaby' });
@@ -111,7 +112,7 @@ export type ActivityInput = Omit<BabyActivity, 'id' | 'createdAt'>;
 export const addActivity = async (uid: string, babyId: string, data: ActivityInput): Promise<string> => {
   try {
     const ref = doc(subRef(uid, babyId, 'activities'));
-    await setDoc(ref, compact({ ...data, id: ref.id, createdAt: Timestamp.now() }) as Record<string, unknown>);
+    await settle(setDoc(ref, compact({ ...data, id: ref.id, createdAt: Timestamp.now() }) as Record<string, unknown>), 'setDoc');
     trackEvent(data.type === 'feeding' ? 'feed_logged' : data.type === 'diaper' ? 'diaper_logged' : 'sleep_logged');
     return ref.id;
   } catch (error) {
@@ -127,7 +128,7 @@ export const updateActivity = async (
   updates: Partial<ActivityInput>
 ): Promise<void> => {
   try {
-    await updateDoc(doc(subRef(uid, babyId, 'activities'), activityId), forUpdate(updates));
+    await settle(updateDoc(doc(subRef(uid, babyId, 'activities'), activityId), forUpdate(updates)), 'updateDoc');
   } catch (error) {
     logError(error, { screen: 'babyService', action: 'updateActivity' });
     throw error;
@@ -163,7 +164,7 @@ const addTo =
   async (uid: string, babyId: string, data: T): Promise<string> => {
     try {
       const ref = doc(subRef(uid, babyId, name));
-      await setDoc(ref, compact({ ...data, id: ref.id, createdAt: Timestamp.now() }));
+      await settle(setDoc(ref, compact({ ...data, id: ref.id, createdAt: Timestamp.now() })), 'setDoc');
       trackEvent(event);
       return ref.id;
     } catch (error) {
@@ -183,7 +184,7 @@ export const updateBabyEntry = async (
   updates: Record<string, unknown>
 ): Promise<void> => {
   try {
-    await updateDoc(doc(subRef(uid, babyId, name), id), forUpdate(updates));
+    await settle(updateDoc(doc(subRef(uid, babyId, name), id), forUpdate(updates)), 'updateDoc');
   } catch (error) {
     logError(error, { screen: 'babyService', action: `update_${name}` });
     throw error;
@@ -197,7 +198,7 @@ export const deleteBabyEntry = async (
   id: string
 ): Promise<void> => {
   try {
-    await deleteDoc(doc(subRef(uid, babyId, name), id));
+    await settle(deleteDoc(doc(subRef(uid, babyId, name), id)), 'deleteDoc');
   } catch (error) {
     logError(error, { screen: 'babyService', action: `delete_${name}` });
     throw error;

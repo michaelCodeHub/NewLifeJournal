@@ -6,12 +6,18 @@ export interface User {
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
+  /** The account's email address has been confirmed (Firebase Auth). */
+  emailVerified?: boolean;
 }
 
 export interface UserProfile {
   email: string;
+  /** Full name ("First Last"); kept for everything that shows one name. */
   name: string;
-  picture?: string;
+  firstName?: string;
+  lastName?: string;
+  /** Profile photo URL (profilePhotos/{uid}/…), or null when removed. */
+  picture?: string | null;
   createdAt: Timestamp;
   lastLogin: Timestamp;
   currentMode: 'pregnancy' | 'baby' | null;

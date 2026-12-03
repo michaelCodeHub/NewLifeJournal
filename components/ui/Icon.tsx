@@ -67,6 +67,8 @@ const REGISTRY = {
   notifications: 'notifications',
   'notifications-off': 'notifications-off',
   'mail-unread': 'mail-unread',
+  // profile: your email address
+  mail: 'mail',
   'cloud-offline': 'cloud-offline',
   'cloud-upload': 'cloud-upload',
   cloud: 'cloud',

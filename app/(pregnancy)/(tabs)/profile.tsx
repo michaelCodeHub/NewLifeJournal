@@ -10,6 +10,7 @@ import { AccountSections, PastPregnancies, ProfileHeader } from '../../../compon
 import { ageLabel } from '../../../lib/baby';
 import { longDate, trimesterLabel } from '../../../lib/journal';
 import type { IconName } from '../../../components/ui/Icon';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen header={{ title: 'Profile' }}>
+    <Screen header={{ title: 'Profile', right: <AskButton /> }}>
       <ProfileHeader displayName={displayName} />
 
       {pregnancy ? (

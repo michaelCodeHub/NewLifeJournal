@@ -33,6 +33,7 @@ import {
   subscribeToPosts,
   toggleLike,
 } from '../../services/firebase/communityService';
+import { AskButton } from '../chat/AskEntry';
 
 const keyExtractor = (p: CommunityPost) => p.id;
 
@@ -177,7 +178,7 @@ export default function CommunityScreen() {
   if (!isPremium) {
     // A tab: the tab's own title, no back arrow.
     return (
-      <Screen header={{ title: 'Community' }}>
+      <Screen header={{ title: 'Community', right: <AskButton /> }}>
         <PremiumGate
           title="Community"
           description="Post updates and comment with other expecting parents with Plus."
@@ -249,7 +250,12 @@ export default function CommunityScreen() {
       scroll={false}
       header={{
         title: 'Community',
-        right: <HeaderAction name="create-outline" onPress={() => setComposeOpen(true)} accessibilityLabel="New post" />,
+        right: (
+          <>
+            <AskButton />
+            <HeaderAction name="create-outline" onPress={() => setComposeOpen(true)} accessibilityLabel="New post" />
+          </>
+        ),
       }}
     >
       <FlatList

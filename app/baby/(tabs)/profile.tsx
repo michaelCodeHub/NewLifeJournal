@@ -8,6 +8,7 @@ import { AccountSections, PastPregnancies, ProfileHeader } from '../../../compon
 import { ageLabel } from '../../../lib/baby';
 import { longDate } from '../../../lib/journal';
 import type { IconName } from '../../../components/ui/Icon';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 /** "You" in baby mode (F31): the baby, other babies, the pregnancy journal, then the shared account sections. */
 export default function BabyProfileScreen() {
@@ -26,7 +27,7 @@ export default function BabyProfileScreen() {
   };
 
   return (
-    <Screen header={{ title: 'Profile' }}>
+    <Screen header={{ title: 'Profile', right: <AskButton /> }}>
       <ProfileHeader displayName={displayName} />
 
       {baby ? (

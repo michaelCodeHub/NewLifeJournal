@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
 import { useBaby } from '../../../context/BabyContext';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 /** Baby mode's tools, grouped by job — same layout as the pregnancy Tools tab. */
 export default function BabyToolsScreen() {
@@ -9,7 +10,7 @@ export default function BabyToolsScreen() {
   const { baby } = useBaby();
 
   return (
-    <Screen header={{ title: 'Tools' }}>
+    <Screen header={{ title: 'Tools', right: <AskButton /> }}>
       <View>
         <SectionHeader title="Track" />
         <Card padded={false}>

@@ -5,24 +5,69 @@ import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, SPACE, kit } from '../context/ThemeContext';
 import { haptics } from '../lib/haptics';
+import { Image } from 'expo-image';
 import { Icon, IconName } from './ui/Icon';
+import { useOptionalAuth } from '../context/AuthContext';
 import { Text } from './ui';
 
-/** Six labelled tabs, always in this order. Linear-style: always line icons; the selected tab only changes colour. */
+/**
+ * Five tabs, icons only, always in this order. Linear-style line icons; the selected
+ * tab only changes colour. `label` is what screen readers say. Ask isn't here: it
+ * opens from the ✨ button at the top of every tab (components/chat/AskEntry.tsx).
+ */
 const TABS: Record<string, { label: string; icon: IconName }> = {
   home: { label: 'Home', icon: 'home-outline' },
   timeline: { label: 'Timeline', icon: 'calendar-clear-outline' },
   community: { label: 'Community', icon: 'people-outline' },
   tools: { label: 'Tools', icon: 'grid-outline' },
-  chat: { label: 'Ask', icon: 'chatbubble-ellipses-outline' },
   profile: { label: 'You', icon: 'person-circle-outline' },
 };
+
+/** Photo shown on the "You" tab: the icon's size, a ring in the active colour when selected. */
+const PHOTO = { size: 24, ring: 2 };
+
+function TabIcon({
+  route,
+  icon,
+  color,
+  focused,
+  photo,
+}: {
+  route: string;
+  icon: IconName;
+  color: string;
+  focused: boolean;
+  photo: string | null;
+}) {
+  if (route === 'profile' && photo) {
+    return (
+      <View
+        style={[
+          styles.photoRing,
+          // Always a border (transparent when not selected), so selecting only changes its colour.
+          { borderColor: focused ? color : 'transparent' },
+        ]}
+      >
+        <Image
+          source={{ uri: photo }}
+          contentFit="cover"
+          transition={150}
+          accessibilityIgnoresInvertColors
+          style={styles.photo}
+        />
+      </View>
+    );
+  }
+  return <Icon name={icon} size={24} color={color} />;
+}
 
 /** Tabs shown full screen (no tab bar); their header has a back button instead. */
 export const FULL_SCREEN_TABS = new Set(['chat']);
 
 /** Material 3 navigation bar active indicator (Android): a pill behind the selected icon. */
-const INDICATOR = { width: 64, height: 32 };
+// 40 tall (not M3's 32): with icons only there's room, and the icon / profile photo gets
+// clear space above and below inside the pill.
+const INDICATOR = { width: 64, height: 40 };
 
 /**
  * The pill behind the selected tab's icon. It always has its colour and rounded
@@ -53,6 +98,9 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
   const indicator = k.tabBar.indicator;
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const auth = useOptionalAuth();
+  // Your profile photo stands in for the "You" icon once you have one.
+  const photo = auth?.userProfile?.picture ?? auth?.user?.photoURL ?? null;
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   // Six tabs on a 360dp phone leave 60dp each: narrow the Material pill so neighbours never touch.
   const slots = state.routes.filter((r) => TABS[r.name]).length || 1;
@@ -109,16 +157,13 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
             {indicator ? (
               <View style={[styles.indicator, { width: pillWidth }]}>
                 <ActiveIndicator focused={focused} color={colors.primaryLight} />
-                <Icon name={meta.icon} size={22} color={color} />
+                <TabIcon route={route.name} icon={meta.icon} color={color} focused={focused} photo={photo} />
               </View>
             ) : (
               <View style={styles.iconBox}>
-                <Icon name={meta.icon} size={22} color={color} />
+                <TabIcon route={route.name} icon={meta.icon} color={color} focused={focused} photo={photo} />
               </View>
             )}
-            <Text variant="caption" numberOfLines={1} style={[styles.label, indicator ? styles.labelM3 : null, { color }]}>
-              {meta.label}
-            </Text>
           </Pressable>
         );
       })}
@@ -128,8 +173,8 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: SPACE.xs },
-  iconBox: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  iconBox: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   label: { marginTop: 2, height: 14, textAlign: 'center' },
   indicator: {
     width: INDICATOR.width,
@@ -139,5 +184,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   labelM3: { marginTop: SPACE.xs },
+  photoRing: {
+    width: PHOTO.size + PHOTO.ring * 2 + 2,
+    height: PHOTO.size + PHOTO.ring * 2 + 2,
+    borderRadius: (PHOTO.size + PHOTO.ring * 2 + 2) / 2,
+    borderWidth: PHOTO.ring,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photo: { width: PHOTO.size, height: PHOTO.size, borderRadius: PHOTO.size / 2 },
   indicatorFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: INDICATOR.height / 2 },
 });

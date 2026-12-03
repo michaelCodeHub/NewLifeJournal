@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Card, ListRow, Screen, SectionHeader, Tone } from '../../../components/ui';
 import { useSubscription } from '../../../context/SubscriptionContext';
 import { FEATURE_BY_NAME } from '../../../lib/featurePriority';
+import { AskButton } from '../../../components/chat/AskEntry';
 
 type Group = { title: string; items: { name: string; tone: Tone; premium?: boolean }[] };
 
@@ -40,7 +41,7 @@ export default function ToolsScreen() {
   const { isPremium } = useSubscription();
 
   return (
-    <Screen header={{ title: 'Tools' }}>
+    <Screen header={{ title: 'Tools', right: <AskButton /> }}>
       {GROUPS.map((g) => (
         <View key={g.title}>
           <SectionHeader title={g.title} />

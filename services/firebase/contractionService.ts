@@ -1,5 +1,6 @@
 import { collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, Timestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { settle } from './settle';
 import { ContractionSession } from '../../types/pregnancy';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
@@ -13,7 +14,7 @@ export const saveContractionSession = async (
   session: Omit<ContractionSession, 'id' | 'createdAt'>
 ): Promise<void> => {
   try {
-    await addDoc(getSessionsRef(userId, pregnancyId), { ...session, createdAt: Timestamp.now() });
+    await settle(addDoc(getSessionsRef(userId, pregnancyId), { ...session, createdAt: Timestamp.now() }), 'addDoc');
     trackEvent('contraction_session_saved');
   } catch (error) {
     logError(error, { screen: 'contractionService', action: 'saveContractionSession' });
@@ -38,7 +39,7 @@ export const deleteContractionSession = async (
   sessionId: string
 ): Promise<void> => {
   try {
-    await deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'contractionSessions', sessionId));
+    await settle(deleteDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId, 'contractionSessions', sessionId)), 'deleteDoc');
   } catch (error) {
     logError(error, { screen: 'contractionService', action: 'deleteContractionSession' });
     throw error;
