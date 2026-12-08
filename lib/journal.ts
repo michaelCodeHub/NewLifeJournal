@@ -162,3 +162,28 @@ export const perDay = (
   }
   return out;
 };
+
+/* -------------------------------------------------------- blood pressure */
+
+/** Plausible ranges (QA F-03): anything outside is almost certainly a typo. */
+export const BP_RANGE = { systolic: [60, 250], diastolic: [30, 150] } as const;
+
+/**
+ * Checks a blood-pressure entry such as "120/80" (spaces allowed). Returns the
+ * error to show under the field, or undefined when it is valid. An empty value
+ * is valid: the field is optional.
+ */
+export function validateBloodPressure(input: string): string | undefined {
+  const text = input.trim();
+  if (!text) return undefined;
+  const m = /^(\d{2,3})\s*\/\s*(\d{2,3})$/.exec(text);
+  if (!m) return 'Use the format 120/80';
+  const systolic = Number(m[1]);
+  const diastolic = Number(m[2]);
+  const [sMin, sMax] = BP_RANGE.systolic;
+  const [dMin, dMax] = BP_RANGE.diastolic;
+  if (systolic < sMin || systolic > sMax) return `Top number should be ${sMin}–${sMax}`;
+  if (diastolic < dMin || diastolic > dMax) return `Bottom number should be ${dMin}–${dMax}`;
+  if (systolic <= diastolic) return 'Top number should be higher than the bottom one';
+  return undefined;
+}
