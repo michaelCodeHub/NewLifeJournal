@@ -131,7 +131,7 @@ Demo account: review@[domain] / [password] — has Plus enabled, so every featur
 
 Bloom & Bump is a pregnancy and baby journal. It is not a medical device and makes no diagnostic claims; the AI assistant shows a consent screen before first use, states it is not a doctor, and always prefixes answers to emergency symptoms with advice to contact emergency services or a maternity unit.
 
-Account deletion: You tab → Delete account (type DELETE). Purchases: You → See plans, or any Plus feature. Restore purchases is on the paywall.
+Account deletion: Profile tab (last icon in the bottom bar) → Delete account (type DELETE). Purchases: Profile → See plans, or any Plus feature. Restore purchases is on the paywall.
 ```
 
 ---
