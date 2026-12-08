@@ -37,7 +37,7 @@ import {
   Text,
   useToast,
 } from '../ui';
-import { LiveReply, MessageBubble } from './MessageBubble';
+import { AssistantAvatar, LiveReply, MessageBubble } from './MessageBubble';
 import { Composer, MAX_ATTACHMENTS } from './Composer';
 import { ChatEmptyState, getBabySuggestions } from './ChatEmptyState';
 import { AiConsent } from './AiConsent';
@@ -357,7 +357,7 @@ export default function ChatScreen() {
             style={styles.usage}
             accessibilityLabel={`${aiMessagesRemaining} of ${aiMessageLimit} free messages left this month. Upgrade`}
           >
-            <Icon name="sparkles-outline" size={16} color={colors.primaryDark} />
+            <AssistantAvatar size={20} />
             <Text variant="footnote" color="textSecondary" style={styles.usageText} numberOfLines={1}>
               <Text variant="footnote" color="textPrimary" tabular>
                 {aiMessagesRemaining} of {aiMessageLimit}

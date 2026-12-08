@@ -1,9 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useOptionalAuth } from '../../context/AuthContext';
 import { BABY_MODE_ENABLED } from '../../constants/features';
-import { useTheme, SPACE } from '../../context/ThemeContext';
-import { Card, HeaderAction, Text } from '../ui';
+import { useTheme, SPACE, kit } from '../../context/ThemeContext';
+import { haptics } from '../../lib/haptics';
+import { Card, Text } from '../ui';
 import { Icon } from '../ui/Icon';
 import { AssistantAvatar } from './MessageBubble';
 
@@ -19,10 +20,27 @@ function useOpenAsk() {
   return () => router.navigate(baby ? '/baby/(tabs)/chat' : '/(pregnancy)/(tabs)/chat');
 }
 
-/** The ✨ in a tab's top bar. */
+/**
+ * The assistant in a tab's top bar: its round brand badge (the same face it has in
+ * the chat), not a generic sparkle icon. Same touch size as the other header buttons.
+ */
 export function AskButton() {
   const openAsk = useOpenAsk();
-  return <HeaderAction name="sparkles-outline" onPress={openAsk} accessibilityLabel="Ask the assistant" muted={false} />;
+  const size = kit().header.actionSize;
+  return (
+    <Pressable
+      onPress={() => {
+        haptics.light();
+        openAsk();
+      }}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel="Ask the assistant"
+      style={({ pressed }) => [{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, pressed ? styles.pressed : null]}
+    >
+      <AssistantAvatar size={26} />
+    </Pressable>
+  );
 }
 
 /** "Ask anything" on Home: the obvious way into the assistant. */
@@ -45,4 +63,5 @@ export function AskCard({ hint }: { hint: string }) {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+  pressed: { opacity: 0.6 },
 });

@@ -9,7 +9,7 @@ import { LEGAL } from '../../constants/legal';
 
 const POINTS: { icon: IconName; tone: Tone; title: string; text: string }[] = [
   {
-    icon: 'sparkles-outline',
+    icon: 'chatbubble-ellipses-outline',
     tone: 'teal',
     title: 'Personal answers',
     text: 'Your question, pregnancy week and recent journal entries go to our AI provider so answers fit your stage.',

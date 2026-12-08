@@ -209,7 +209,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             }
           />
           <ListRow
-            icon="sparkles-outline"
+            icon="chatbubble-ellipses-outline"
             tone="neutral"
             title="AI assistant uses my journal"
             subtitle="Ask personalises answers with your week, symptoms and visits. Turn off to stop sharing them."
