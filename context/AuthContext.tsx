@@ -12,6 +12,7 @@ import { setToken, deleteToken } from '../services/tokenStorage';
 import { trackEvent, setAnalyticsUserId } from '../services/monitoring/analytics';
 import { reloadAccount, syncProfileEmail } from '../services/firebase/profileService';
 import { logError } from '../services/monitoring/errorLogger';
+import { buildSignInProfile } from '../lib/signInProfile';
 
 interface AuthContextType extends AuthState {
   signIn: () => Promise<{ success: boolean; error?: string }>;
@@ -116,23 +117,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userDoc = await getDoc(userRef);
 
       const existing = userDoc.exists() ? (userDoc.data() as UserProfile) : null;
-      const profileData: UserProfile = {
-        email: firebaseUser.email || '',
-        // A name or photo edited in the app wins over the sign-in provider's.
-        name: existing?.name || firebaseUser.displayName || 'User',
-        createdAt: existing ? existing.createdAt : Timestamp.now(),
-        lastLogin: Timestamp.now(),
-        currentMode: existing ? existing.currentMode ?? null : null,
-      };
-
-      // Firestore rejects `undefined` field values, so only include the
-      // profile photo when there is one (email/password sign-in has no photoURL).
-      // An existing photo, or one the person removed (null), is kept as it is.
-      if (existing && existing.picture !== undefined) {
-        // leave picture untouched
-      } else if (firebaseUser.photoURL) {
-        profileData.picture = firebaseUser.photoURL;
-      }
+      const profileData = buildSignInProfile(existing, firebaseUser, Timestamp.now());
 
       await setDoc(userRef, profileData, { merge: true });
       // Runs in the background after sign-in: keep a mode the user picked in the meantime.
