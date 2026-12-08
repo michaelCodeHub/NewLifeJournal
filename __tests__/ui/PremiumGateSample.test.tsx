@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform, StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '../../context/ThemeContext';
 import PremiumGate, { SAMPLE_A11Y_LABEL } from '../../components/PremiumGate';
@@ -55,4 +56,22 @@ it('Plus members see the feature, not the gate', async () => {
   await gate('charts');
   expect(screen.queryByText('Sample')).toBeNull();
   expect(screen.queryByLabelText(SAMPLE_A11Y_LABEL)).toBeNull();
+});
+
+it('the pill is centred over the preview (F-19b: the kit Pill pins itself left)', async () => {
+  await gate('charts');
+  const box = screen.getByTestId('sample-pill');
+  expect(StyleSheet.flatten(box.props.style)).toMatchObject({ alignSelf: 'center' });
+  expect(box).toHaveProp('accessibilityRole', 'text');
+});
+
+it('web: the pill has a real role, so screen readers announce its label (F-19b)', async () => {
+  const r = jest.replaceProperty(Platform, 'OS', 'web');
+  try {
+    await gate('charts');
+    const box = screen.getByLabelText(SAMPLE_A11Y_LABEL);
+    expect(box).toHaveProp('role', 'img');
+  } finally {
+    r.restore();
+  }
 });
