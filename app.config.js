@@ -1,9 +1,13 @@
 const fs = require('fs');
+const { checkLegalUrls } = require('./config/legalGuard');
 
 // Only point at a Google services file that exists (missing files break `expo start` config parsing).
 const existing = (p) => (p && fs.existsSync(p) ? p : undefined);
 
 export default ({ config }) => {
+  // A production EAS build fails without the Terms / Privacy URLs; other builds warn.
+  checkLegalUrls();
+
   return {
     ...config,
     name: 'Bloom & Bump',

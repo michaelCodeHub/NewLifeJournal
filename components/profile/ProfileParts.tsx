@@ -24,6 +24,7 @@ import {
   useToast,
 } from '../ui';
 import { LEGAL } from '../../constants/legal';
+import { LegalRow } from '../shared/LegalLinks';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
 import { applyAnalyticsConsent } from '../../services/monitoring/analytics';
 import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
@@ -225,22 +226,8 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             }
           />
           <ListRow icon="ban-outline" tone="neutral" title="Blocked accounts" onPress={() => router.push('/(pregnancy)/blocked')} />
-          {LEGAL.privacyUrl ? (
-            <ListRow
-              icon="shield-checkmark-outline"
-              tone="neutral"
-              title="Privacy policy"
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.privacyUrl!)}
-            />
-          ) : null}
-          {LEGAL.termsUrl ? (
-            <ListRow
-              icon="document-text-outline"
-              tone="neutral"
-              title="Terms of service"
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.termsUrl!)}
-            />
-          ) : null}
+          <LegalRow doc="privacy" />
+          <LegalRow doc="terms" />
           <ListRow icon="lock-closed-outline" tone="neutral" title="Your data" value="Never sold or shared" chevron={false} last />
         </Card>
       </View>
