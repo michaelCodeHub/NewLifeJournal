@@ -5,7 +5,9 @@ import { useAuth } from '../../../context/AuthContext';
 import { usePregnancy } from '../../../context/PregnancyContext';
 import { useBaby } from '../../../context/BabyContext';
 import { SPACE } from '../../../context/ThemeContext';
-import { Card, ConfirmSheet, ListRow, Screen, SectionHeader, useToast } from '../../../components/ui';
+import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
+import { UndoArrivalSheet } from '../../../components/profile/UndoArrivalSheet';
+import { canUndoArrival } from '../../../lib/arrival';
 import { AccountSections, PastPregnancies, ProfileHeader } from '../../../components/profile/ProfileParts';
 import { ageLabel } from '../../../lib/baby';
 import { longDate, trimesterLabel } from '../../../lib/journal';
@@ -15,10 +17,9 @@ import { AskButton } from '../../../components/chat/AskEntry';
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, setCurrentMode } = useAuth();
-  const { pregnancy, getCurrentWeek, getDaysUntilDue, isCompleted, undoBabyArrived } = usePregnancy();
+  const { pregnancy, pregnancies, getCurrentWeek, getDaysUntilDue, isCompleted } = usePregnancy();
   const { babies, selectBaby } = useBaby();
   const [confirmUndo, setConfirmUndo] = useState(false);
-  const toast = useToast();
 
   const displayName = pregnancy?.motherName || user?.displayName || 'You';
   const week = getCurrentWeek();
@@ -60,8 +61,15 @@ export default function ProfileScreen() {
               {pregnancy.transitionedToBabyId ? null : (
                 <ListRow icon="happy-outline" tone="plum" title="Set up your baby's profile" onPress={() => router.push('/(pregnancy)/arrived')} />
               )}
-              <ListRow icon="add-circle-outline" title="Start a new pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />
-              <ListRow icon="arrow-undo-outline" title="Undo “Baby has arrived”" chevron={false} last onPress={() => setConfirmUndo(true)} />
+              <ListRow
+                icon="add-circle-outline"
+                title="Start a new pregnancy"
+                last={!canUndoArrival(pregnancies, pregnancy.id)}
+                onPress={() => router.push('/(onboarding)/create-pregnancy')}
+              />
+              {canUndoArrival(pregnancies, pregnancy.id) ? (
+                <ListRow icon="arrow-undo-outline" title="Undo “Baby has arrived”" chevron={false} last onPress={() => setConfirmUndo(true)} />
+              ) : null}
             </Card>
           ) : null}
         </View>
@@ -98,22 +106,7 @@ export default function ProfileScreen() {
         }
       />
 
-      <ConfirmSheet
-        visible={confirmUndo}
-        onClose={() => setConfirmUndo(false)}
-        title="Undo “Baby has arrived”?"
-        body="Your pregnancy becomes active again and the week count picks up from today. Your baby's profile, if you made one, is kept — remove it from the baby's Edit screen."
-        confirmLabel="Undo"
-        icon="arrow-undo-outline"
-        onConfirm={async () => {
-          try {
-            await undoBabyArrived();
-            toast.show('Pregnancy is active again');
-          } catch {
-            toast.show("Couldn't undo that. Try again.", 'error');
-          }
-        }}
-      />
+      <UndoArrivalSheet pregnancy={pregnancy} visible={confirmUndo} onClose={() => setConfirmUndo(false)} />
     </Screen>
   );
 }

@@ -28,7 +28,7 @@ The history is linear, so `dev` can be fast-forward merged into `main`. In total
 |---|---|---|
 | **Edit pregnancy details** (name, due date, baby's name, hospital, doctor, phone). Changing the due date moves every visit, symptom and milestone to the correct week. | B | `app/(pregnancy)/editpregnancy.tsx`, `pregnancyService.updatePregnancyDetails` / `recalculateEntryWeeks` |
 | **Edit visits, symptoms and milestones**: tap a card, or use Timeline → Edit entry | B | `visits.tsx`, `symptoms.tsx`, `(tabs)/timeline.tsx`, `components/MilestoneSheet.tsx` |
-| **Baby has arrived**: records the birth date, marks the pregnancy completed, freezes the week count and keeps the journal readable. It can be undone from Profile, and a new pregnancy can be started. | B | `components/BabyArrivedSheet.tsx`, `pregnancyService.completePregnancy` / `reopenPregnancy`, `lib/journal.ts` |
+| **Baby has arrived**: records the birth date, marks the pregnancy completed, freezes the week count and keeps the journal readable. It can be undone from Profile, and a new pregnancy can be started. | B | `components/BabyArrivedSheet.tsx`, `pregnancyService.completePregnancy` / `undoArrival`, `lib/journal.ts` |
 | **Clear chat history**: deletes the messages and their photos. It does not reset the free AI allowance. | B | `chatbotService.clearChatHistory`, `(tabs)/chat.tsx` |
 | **New sign-in screen**: Google first, show/hide password, inline password reset, Terms and Privacy links | B | `app/(auth)/login.tsx` |
 | **Delete account**: removes all data, files and the login on the server | A | `functions/src/deleteAccount.ts`, `services/firebase/accountService.ts` |

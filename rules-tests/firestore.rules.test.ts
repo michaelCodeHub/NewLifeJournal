@@ -14,6 +14,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -23,6 +24,7 @@ import {
   setLogLevel,
   Timestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 // Denied writes are the point of most tests; don't log each one as a warning.
@@ -223,6 +225,41 @@ describe('babies', () => {
     await assertFails(getDocs(collection(bob, 'users/alice/babies/b1/activities')));
     await assertFails(setDoc(doc(bob, 'users/alice/babies/b1/activities/a2'), { type: 'diaper' }));
     await assertFails(getDoc(doc(asGuest(), 'users/alice/babies/b1')));
+  });
+
+  // QA F-01: undo "Baby has arrived" unlinks both sides in one batch
+  // (services/firebase/pregnancyService.ts undoArrival).
+  it('lets the owner undo "Baby has arrived": reopen the pregnancy and clear fromPregnancyId, together', async () => {
+    await seed('users/alice/pregnancies/p1', {
+      status: 'completed',
+      completedAt: Timestamp.now(),
+      birthDate: Timestamp.now(),
+      transitionedToBabyId: 'b1',
+    });
+    await seed('users/alice/babies/b1', { ...baby, fromPregnancyId: 'p1' });
+    const unlink = (db: ReturnType<typeof asUser>) => {
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'users/alice/pregnancies/p1'), {
+        status: 'active',
+        completedAt: deleteField(),
+        birthDate: deleteField(),
+        transitionedToBabyId: deleteField(),
+        updatedAt: Timestamp.now(),
+      });
+      batch.update(doc(db, 'users/alice/babies/b1'), { fromPregnancyId: deleteField(), updatedAt: Timestamp.now() });
+      return batch.commit();
+    };
+
+    await assertFails(unlink(asUser('bob')));
+    await assertSucceeds(unlink(asUser('alice')));
+
+    const alice = asUser('alice');
+    const preg = (await getDoc(doc(alice, 'users/alice/pregnancies/p1'))).data()!;
+    const kept = (await getDoc(doc(alice, 'users/alice/babies/b1'))).data()!;
+    expect(preg.status).toBe('active');
+    expect(preg).not.toHaveProperty('transitionedToBabyId');
+    expect(kept).not.toHaveProperty('fromPregnancyId');
+    expect(kept.name).toBe('Aria'); // the profile is kept
   });
 
   it("lets the owner switch currentMode to 'baby' on their profile", async () => {
