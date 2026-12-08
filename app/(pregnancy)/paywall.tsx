@@ -9,6 +9,7 @@ import { FREE_AI_MESSAGE_LIMIT } from '../../types/subscription';
 import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Screen, SectionHeader, Text, useToast } from '../../components/ui';
 import { FooterBar } from '../../components/insights/FooterBar';
 import { LegalLink } from '../../components/shared/LegalLinks';
+import { noPlansCopy } from '../../lib/paywallCopy';
 
 /* ------------------------------------------------------------ comparison */
 
@@ -136,6 +137,7 @@ export default function PaywallScreen() {
     }
   }, [restore, toast]);
 
+  const noPlans = noPlansCopy(Platform.OS, __DEV__);
   const store = Platform.OS === 'ios' ? 'Apple ID' : Platform.OS === 'android' ? 'Google Play account' : 'store account';
 
   const footer = isPremium ? (
@@ -197,13 +199,11 @@ export default function PaywallScreen() {
             </View>
           ) : (
             <Card style={styles.noPlans}>
-              <IconTile name="cloud-offline-outline" tone="neutral" size={36} />
+              <IconTile name={noPlans.icon} tone="neutral" size={36} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="bodyMedium">Plans aren’t available yet</Text>
+                <Text variant="bodyMedium">{noPlans.title}</Text>
                 <Text variant="footnote" color="textSecondary">
-                  {__DEV__
-                    ? 'RevenueCat/store products haven’t been configured for this build. See MONETIZATION_PLAN.md for setup steps.'
-                    : 'Please check your connection and try again in a moment.'}
+                  {noPlans.body}
                 </Text>
               </View>
             </Card>
