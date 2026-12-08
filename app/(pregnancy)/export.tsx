@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { trackEvent } from '../../services/monitoring/analytics';
@@ -21,7 +21,8 @@ import {
 } from '../../components/ui';
 import { FooterBar } from '../../components/insights/FooterBar';
 import type { ListRowProps } from '../../components/ui/Surfaces';
-import { generateReportHTML } from '../../utils/exportUtils';
+import { generateReportHTML, reportFileName } from '../../utils/exportUtils';
+import { withReadableName } from '../../utils/exportFile';
 import { longDate, trimesterLabel } from '../../lib/journal';
 
 const SHARE_OPTIONS = {
@@ -56,7 +57,9 @@ export default function ExportScreen() {
     setGenerating(true);
     try {
       const html = generateReportHTML(pregnancy, hospitalVisits, symptoms, milestones, getCurrentWeek());
-      const { uri } = await Print.printToFileAsync({ html, base64: false });
+      const printed = await Print.printToFileAsync({ html, base64: false });
+      // A readable name instead of expo-print's UUID (F-09). Web prints instead of writing a file.
+      const uri = Platform.OS === 'web' ? printed.uri : await withReadableName(printed.uri, reportFileName());
       setPdfUri(uri);
       trackEvent('data_exported', { action: 'pdf' });
       if (await shareFile(uri)) toast.show('Report ready');
