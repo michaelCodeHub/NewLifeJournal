@@ -38,14 +38,13 @@ import {
   formatTimeOfDay,
 } from '../../components/timers';
 import { haptics } from '../../lib/haptics';
+import { apartSeconds, averageApartOf, restSeconds } from '../../lib/contractions';
 import { useStoredSession } from '../../hooks/useStoredSession';
 import { trackEvent } from '../../services/monitoring/analytics';
 
 const average = (values: number[]) =>
   values.length ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length) : 0;
 
-const intervalsOf = (list: Contraction[]) =>
-  list.filter((c) => c.intervalSeconds !== undefined).map((c) => c.intervalSeconds as number);
 
 const timed = (list: Contraction[]): TimedContraction[] =>
   list.map((c) => ({ start: c.startTime.toMillis(), durationSeconds: c.durationSeconds }));
@@ -57,7 +56,7 @@ interface LiveContractions {
   items: { s: number; e: number }[];
 }
 
-/** Rebuild contractions (with durations and rest intervals) from stored start/end times. */
+/** Rebuild contractions (with durations and start-to-start intervals) from stored start/end times. */
 const fromStored = (items: LiveContractions['items']): Contraction[] =>
   items.map((it, i) => {
     const c: Contraction = {
@@ -65,7 +64,7 @@ const fromStored = (items: LiveContractions['items']): Contraction[] =>
       endTime: Timestamp.fromMillis(it.e),
       durationSeconds: Math.max(1, Math.round((it.e - it.s) / 1000)),
     };
-    if (i > 0) c.intervalSeconds = Math.round((it.s - items[i - 1].e) / 1000);
+    if (i > 0) c.intervalSeconds = Math.round(apartSeconds(items[i - 1].s, it.s));
     return c;
   });
 
@@ -163,9 +162,9 @@ export default function ContractionTimerScreen() {
       durationSeconds: Math.max(1, Math.round((end - start) / 1000)),
     };
     const prev = list[list.length - 1];
-    // Seconds since the previous contraction ended. Only set when known:
-    // Firestore rejects `undefined` field values.
-    if (prev) contraction.intervalSeconds = Math.round((start - prev.endTime.toMillis()) / 1000);
+    // Seconds since the previous contraction started (start to start). Only set
+    // when known: Firestore rejects `undefined` field values.
+    if (prev) contraction.intervalSeconds = Math.round(apartSeconds(prev.startTime.toMillis(), start));
 
     const next = [...list, contraction];
     trackEvent('contraction_timed');
@@ -227,7 +226,7 @@ export default function ContractionTimerScreen() {
 
     const durationMinutes = Math.max(1, Math.round((end - start) / 60000));
     const avgDuration = average(list.map((c) => c.durationSeconds));
-    const avgInterval = average(intervalsOf(list));
+    const avgInterval = averageApartOf(list);
 
     setSaving(true);
     try {
@@ -271,9 +270,19 @@ export default function ContractionTimerScreen() {
   const live = useMemo(
     () => ({
       avgDuration: average(contractions.map((c) => c.durationSeconds)),
-      avgInterval: average(intervalsOf(contractions)),
+      avgInterval: averageApartOf(contractions),
       lastEndedAt: contractions.length ? contractions[contractions.length - 1].endTime.toMillis() : null,
-      newestFirst: contractions.map((c, i) => ({ c, n: i + 1 })).reverse(),
+      newestFirst: contractions
+        .map((c, i) => {
+          const prev = contractions[i - 1];
+          return {
+            c,
+            n: i + 1,
+            apart: prev ? apartSeconds(prev.startTime.toMillis(), c.startTime.toMillis()) : undefined,
+            rest: prev ? restSeconds(prev.endTime.toMillis(), c.startTime.toMillis()) : undefined,
+          };
+        })
+        .reverse(),
     }),
     [contractions]
   );
@@ -378,7 +387,7 @@ export default function ContractionTimerScreen() {
                 title={`${contractions.length} contraction${contractions.length === 1 ? '' : 's'} this session`}
               />
               <Card padded={false}>
-                {live.newestFirst.map(({ c, n }, i) => (
+                {live.newestFirst.map(({ c, n, apart, rest }, i) => (
                   <ListRow
                     key={c.startTime.toMillis()}
                     icon="pulse-outline"
@@ -386,7 +395,8 @@ export default function ContractionTimerScreen() {
                     title={`${formatShort(c.durationSeconds)} long`}
                     subtitle={
                       formatTimeOfDay(c.startTime.toDate()) +
-                      (c.intervalSeconds !== undefined ? ` · ${formatShort(c.intervalSeconds)} after previous` : '')
+                      (apart !== undefined ? ` · ${formatShort(Math.round(apart))} apart` : '') +
+                      (rest !== undefined ? ` · ${formatShort(Math.round(rest))} rest` : '')
                     }
                     value={`#${n}`}
                     last={i === live.newestFirst.length - 1}
@@ -403,8 +413,9 @@ export default function ContractionTimerScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="headline">How it works</Text>
               <Text variant="callout" color="textSecondary">
-                Tap the circle when a contraction starts and again when it ends. We time each one and the gap between
-                them. The 5-1-1 rule: contractions every 5 minutes, lasting 1 minute, for 1 hour.
+                Tap the circle when a contraction starts and again when it ends. We time how long each one lasts and how
+                far apart they are, from the start of one to the start of the next. The 5-1-1 rule: contractions every 5
+                minutes, lasting 1 minute, for 1 hour.
               </Text>
             </View>
           </Card>
@@ -462,9 +473,9 @@ const HistoryRow = memo(function HistoryRow({
   onShare: (s: ContractionSession) => void;
 }) {
   const n = session.contractions?.length ?? 0;
-  const detail =
-    `avg ${formatShort(session.averageDurationSeconds)}` +
-    (session.averageIntervalSeconds > 0 ? `, ${formatShort(session.averageIntervalSeconds)} apart` : '');
+  // Derived from start times: older sessions stored averageIntervalSeconds end→start.
+  const apart = averageApartOf(session.contractions);
+  const detail = `avg ${formatShort(session.averageDurationSeconds)}` + (apart > 0 ? `, ${formatShort(apart)} apart` : '');
   return (
     <ListRow
       icon="timer-outline"
