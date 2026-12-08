@@ -81,7 +81,8 @@ RevenueCat is a native module, so purchases also need a dev-client/EAS build (no
 
 | Variable | Effect |
 |---|---|
-| `EXPO_PUBLIC_USE_EMULATOR=1` | Points Auth, Firestore and Functions at local Firebase emulators (`config/firebase.ts`). You then create accounts through the normal sign-up screen. Never set this for a release build. |
+| `EXPO_PUBLIC_USE_EMULATOR=1` | Points Auth, Firestore, Storage and Functions at local Firebase emulators (`config/firebase.ts`). You then create accounts through the normal sign-up screen. Never set this for a release build. |
+| `EXPO_PUBLIC_EMULATOR_AUTH_PORT` / `_FIRESTORE_PORT` / `_STORAGE_PORT` / `_FUNCTIONS_PORT` | Optional, with `EXPO_PUBLIC_USE_EMULATOR=1`. Override an emulator port (defaults 9099 / 8080 / 9199 / 5001, as in `firebase.json`), e.g. to run a second set of emulators beside someone else's. |
 
 The Admin-SDK scripts in `functions/scripts/` (`setPlan.js`, `setModerator.js`, `seedWeekData.js`) read `GOOGLE_APPLICATION_CREDENTIALS` (path to a service-account key, kept outside the repo) and `GCLOUD_PROJECT`, or `FIREBASE_AUTH_EMULATOR_HOST` / `FIRESTORE_EMULATOR_HOST` for the emulator.
 
