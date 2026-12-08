@@ -2,7 +2,7 @@ import { httpsCallable, FunctionsError } from 'firebase/functions';
 import { functions } from '../../../config/firebase';
 import { IAIService, AIRequest, AIResponse, PregnancyContext } from '../types';
 import { buildSystemPrompt } from '../buildSystemPrompt';
-import { AiChatPayload, AiChatResult, StreamUnavailableError, canStreamAiChat, streamAiChat } from '../streamAiChat';
+import { AiChatError, AiChatPayload, AiChatResult, StreamUnavailableError, canStreamAiChat, streamAiChat } from '../streamAiChat';
 
 const callAiChat = httpsCallable<AiChatPayload, AiChatResult>(functions, 'aiChat');
 
@@ -42,8 +42,9 @@ export class BackendAIService implements IAIService {
       return toResponse((await callAiChat(payload)).data);
     } catch (error) {
       if (error instanceof FunctionsError) {
-        // resource-exhausted -> free-tier cap hit; surface the server's message as-is.
-        throw new Error(error.message);
+        // Keep the code ("internal", "resource-exhausted", …): friendlyAiError
+        // (services/ai/errors.ts) decides whether the message can be shown as-is.
+        throw new AiChatError(error.message, error.code.replace(/^functions\//, ''));
       }
       throw error;
     }

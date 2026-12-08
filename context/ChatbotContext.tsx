@@ -25,6 +25,7 @@ import {
 import { trackEvent } from '../services/monitoring/analytics';
 import { logError } from '../services/monitoring/errorLogger';
 import { withNetworkTrace } from '../services/monitoring/networkTrace';
+import { AI_ERROR_COPY, friendlyAiError } from '../services/ai/errors';
 
 export interface PickedAttachment {
   uri: string;
@@ -107,7 +108,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       setAiService(service);
     } catch (err: any) {
       logError(err, { screen: 'chat', action: 'initAiService' });
-      setError(err.message || 'Failed to initialize AI service');
+      setError(AI_ERROR_COPY.generic);
     }
   }, []);
 
@@ -135,12 +136,16 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
   // Send message to AI
   const sendMessage = async (content: string, attachments?: PickedAttachment[]) => {
     if (!user || !scope || !aiService) {
-      const missing = [
-        !user && 'not signed in',
-        !scope && (babyMode ? 'no baby profile' : 'no active pregnancy'),
-        !aiService && 'AI service not initialized (check API key / restart Expo)',
-      ].filter(Boolean).join(', ');
-      setError(`Cannot send message: ${missing}`);
+      // Plain words for the person; the missing piece is in the code above.
+      setError(
+        !user
+          ? AI_ERROR_COPY.signedOut
+          : !scope
+            ? babyMode
+              ? AI_ERROR_COPY.noBaby
+              : AI_ERROR_COPY.noPregnancy
+            : AI_ERROR_COPY.generic
+      );
       return;
     }
 
@@ -294,7 +299,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (err: any) {
       logError(err, { screen: 'chat', action: 'sendMessage' });
-      setError(err.message || 'Failed to send message');
+      setError(friendlyAiError(err));
       trackEvent('chat_message_sent', { success: false });
 
       // Save error message to show in chat
