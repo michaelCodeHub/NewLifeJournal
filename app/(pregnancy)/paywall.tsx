@@ -138,13 +138,16 @@ export default function PaywallScreen() {
   }, [restore, toast]);
 
   const noPlans = noPlansCopy(Platform.OS, __DEV__);
+  // Web can't sell subscriptions (QA F-08b): no purchase or restore buttons, no store
+  // terms. It shows the features and where to subscribe; the close button stays.
+  const sellsHere = Platform.OS !== 'web';
   const store = Platform.OS === 'ios' ? 'Apple ID' : Platform.OS === 'android' ? 'Google Play account' : 'store account';
 
   const footer = isPremium ? (
     <FooterBar>
       <Button title="Done" size="lg" fullWidth onPress={close} />
     </FooterBar>
-  ) : (
+  ) : !sellsHere ? undefined : (
     <FooterBar>
       <Button
         title={selected ? `Continue with ${selected.title}` : 'Plans unavailable'}
@@ -243,10 +246,12 @@ export default function PaywallScreen() {
 
       {!isPremium ? (
         <Text variant="caption" color="textMuted" align="center" style={styles.legal}>
-          Payment is charged to your {store}. Subscriptions renew automatically unless cancelled at least 24 hours before
-          the end of the period. Manage or cancel any time in your account settings.
+          {/* Store-charge terms only where the app sells (F-08b); the legal links everywhere. */}
+          {sellsHere
+            ? `Payment is charged to your ${store}. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel any time in your account settings. `
+            : null}
           {/* App Store review needs both named on the paywall (F-06b). */}
-          {' See our '}
+          {'See our '}
           <LegalLink doc="terms" /> and <LegalLink doc="privacy" />.
         </Text>
       ) : null}
