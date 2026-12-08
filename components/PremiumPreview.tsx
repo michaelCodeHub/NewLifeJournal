@@ -10,7 +10,7 @@ import { Icon } from './ui/Icon';
  * what the feature looks like instead of an empty page. Purely decorative:
  * the gate renders it with pointer events and accessibility turned off.
  */
-export type PremiumPreviewKind = 'charts' | 'birthplan' | 'export' | 'community' | 'sharetimeline';
+export type PremiumPreviewKind = 'charts' | 'birthplan' | 'export' | 'community' | 'communityBaby' | 'sharetimeline';
 
 export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
   switch (kind) {
@@ -21,7 +21,9 @@ export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
     case 'export':
       return <ExportPreview />;
     case 'community':
-      return <CommunityPreview />;
+      return <CommunityPreview posts={PREGNANCY_POSTS} />;
+    case 'communityBaby':
+      return <CommunityPreview posts={BABY_POSTS} />;
     case 'sharetimeline':
       return <SharePreview />;
   }
@@ -135,13 +137,22 @@ function ExportPreview() {
 
 /* -------------------------------------------------------------- community */
 
-function CommunityPreview() {
+type SamplePost = { name: string; meta: string; body: string; likes: number; comments: number };
+
+// Illustrations for the Plus preview, not real posts.
+const PREGNANCY_POSTS: SamplePost[] = [
+  { name: 'Aisha K', meta: 'Week 24', body: 'Finally felt proper kicks last night while lying on my left side. Anyone else find evenings are busiest?', likes: 12, comments: 5 },
+  { name: 'Sara M', meta: 'Week 31', body: 'Hospital bag tip: pack a long phone charger. The sockets are never near the bed.', likes: 28, comments: 9 },
+];
+// Baby mode (QA F-13): no pregnancy weeks.
+const BABY_POSTS: SamplePost[] = [
+  { name: 'Priya R', meta: '3 months', body: 'Contact naps are the only naps right now. Any tricks for moving a sleeping baby to the cot?', likes: 17, comments: 8 },
+  { name: 'Leah T', meta: '6 weeks', body: 'Night feed tip: a dim lamp and a big bottle of water within reach. Small things, big difference.', likes: 24, comments: 6 },
+];
+
+function CommunityPreview({ posts }: { posts: SamplePost[] }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const posts = [
-    { name: 'Aisha K', meta: 'Week 24', body: 'Finally felt proper kicks last night while lying on my left side. Anyone else find evenings are busiest?', likes: 12, comments: 5 },
-    { name: 'Sara M', meta: 'Week 31', body: 'Hospital bag tip: pack a long phone charger. The sockets are never near the bed.', likes: 28, comments: 9 },
-  ];
   return (
     <View style={styles.stack}>
       {posts.map((p) => (

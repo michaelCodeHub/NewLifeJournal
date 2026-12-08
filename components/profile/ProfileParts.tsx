@@ -25,6 +25,8 @@ import {
 } from '../ui';
 import { LEGAL } from '../../constants/legal';
 import { LegalRow } from '../shared/LegalLinks';
+import { useBabyMode } from '../../hooks/useBabyMode';
+import { AI_JOURNAL_SUBTITLE } from '../../lib/aiConsentCopy';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
 import { applyAnalyticsConsent } from '../../services/monitoring/analytics';
 import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
@@ -129,6 +131,7 @@ export function PastPregnancies({ exclude = [] }: { exclude?: (string | undefine
 export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const babyMode = useBabyMode();
   const { themeMode, setThemeMode } = useTheme();
   const consent = useConsent();
   const isModerator = useIsModerator(user?.uid);
@@ -214,7 +217,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             icon="sparkles-outline"
             tone="neutral"
             title="AI assistant uses my journal"
-            subtitle="Ask personalises answers with your week, symptoms and visits. Turn off to stop sharing them."
+            subtitle={babyMode ? AI_JOURNAL_SUBTITLE.baby : AI_JOURNAL_SUBTITLE.pregnancy}
             chevron={false}
             right={
               <Switch
