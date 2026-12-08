@@ -2517,7 +2517,7 @@ exports[`kit look (web) — dark components 1`] = `
       </View>
     </View>
     <View
-      accessibilityLabel="Two lines"
+      accessibilityLabel="Two lines, Value, Subtitle text"
       accessibilityRole="button"
       accessibilityState={
         {
@@ -6985,7 +6985,7 @@ exports[`kit look (web) — light components 1`] = `
       </View>
     </View>
     <View
-      accessibilityLabel="Two lines"
+      accessibilityLabel="Two lines, Value, Subtitle text"
       accessibilityRole="button"
       accessibilityState={
         {

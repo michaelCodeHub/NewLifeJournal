@@ -128,6 +128,10 @@ export interface ListRowProps {
   accessibilityLabel?: string;
 }
 
+/** A row's spoken label: title, then value, then subtitle (the parts that are set). */
+export const rowA11yLabel = (title: string, value?: string, subtitle?: string) =>
+  [title, value, subtitle].filter(Boolean).join(', ');
+
 /** Settings-style row. Put several inside a <Card padded={false}> to make a grouped list. */
 export function ListRow({
   title,
@@ -146,6 +150,9 @@ export function ListRow({
   const { colors } = useTheme();
   const k = kit().row;
   const showChevron = chevron ?? !!onPress;
+  // VoiceOver/TalkBack read what's on the row, in order: "Charts, Plus",
+  // "Bottom bar, Plus, Choose your second and third tabs" (QA F-20).
+  const a11yLabel = accessibilityLabel ?? rowA11yLabel(title, value, subtitle);
   const content = (
     <View style={styles.row}>
       {icon ? (
@@ -193,7 +200,7 @@ export function ListRow({
           onPress();
         }}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityLabel={a11yLabel}
         style={({ pressed }) => (pressed ? { backgroundColor: colors.surfaceSecondary } : null)}
       >
         {content}
@@ -201,7 +208,7 @@ export function ListRow({
     );
   }
   return (
-    <PressableScale onPress={onPress} scaleTo={0.985} accessibilityLabel={accessibilityLabel ?? title}>
+    <PressableScale onPress={onPress} scaleTo={0.985} accessibilityLabel={a11yLabel}>
       {content}
     </PressableScale>
   );

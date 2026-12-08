@@ -26,7 +26,7 @@ describe('Coming up', () => {
     expect(screen.getByText('Next appointment')).toBeOnTheScreen();
     expect(screen.getByText(/In 6 days/)).toBeOnTheScreen();
     expect(screen.getByText('Glucose screening')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText('Next appointment'));
+    await fireEvent.press(screen.getByLabelText(/^Next appointment, /));
     expect(onOpen).toHaveBeenCalled();
   });
 
@@ -71,7 +71,7 @@ describe('Recently logged', () => {
     expect(screen.getByText('Heartburn')).toBeOnTheScreen();
     expect(screen.getByText('Today')).toBeOnTheScreen();
     expect(screen.getByText('3 days ago')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText('Heartburn'));
+    await fireEvent.press(screen.getByLabelText(/^Heartburn, /));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: 'symptom' }));
     await fireEvent.press(screen.getByText('See all'));
     expect(onSeeAll).toHaveBeenCalled();
