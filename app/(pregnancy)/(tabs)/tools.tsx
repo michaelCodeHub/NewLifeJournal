@@ -4,6 +4,7 @@ import { Card, ListRow, Screen, SectionHeader, Tone } from '../../../components/
 import { useSubscription } from '../../../context/SubscriptionContext';
 import { FEATURE_BY_NAME } from '../../../lib/featurePriority';
 import { AskButton } from '../../../components/chat/AskEntry';
+import { ViewsSection } from '../../../components/tools/ViewsSection';
 
 type Group = { title: string; items: { name: string; tone: Tone; premium?: boolean }[] };
 
@@ -42,6 +43,7 @@ export default function ToolsScreen() {
 
   return (
     <Screen header={{ title: 'Tools', right: <AskButton /> }}>
+      <ViewsSection mode="pregnancy" />
       {GROUPS.map((g) => (
         <View key={g.title}>
           <SectionHeader title={g.title} />

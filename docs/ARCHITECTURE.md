@@ -55,7 +55,7 @@ So "the backend" is really: Firebase config + `firestore.rules` + `storage.rules
 ## Data model (Firestore)
 
 ```
-users/{uid}                                  profile: email, name, picture, currentMode, lastLogin, createdAt
+users/{uid}                                  profile: email, name, picture, currentMode, tabBar, lastLogin, createdAt
   │                                          + server-only: subscription{…}, aiUsage{…}, devTierOverride
   ├─ pregnancies/{pregnancyId}               motherName, dueDate, status ('active' | 'completed'), babyName?, …
   │    ├─ hospitalVisits/{id}
@@ -98,7 +98,7 @@ weekImages/{file}                            read-only for signed-in users (unus
 Because the client writes to the database directly, **the rules are the backend's authorisation code**. Key protections in `firestore.rules`:
 
 - Users can only touch `users/{their uid}/**`.
-- On their own profile doc, clients may write only `email, name, picture, currentMode, lastLogin, createdAt`. `subscription`, `aiUsage` and `devTierOverride` are server-only — a user can't grant themselves Plus or reset their AI quota.
+- On their own profile doc, clients may write only `email, name, firstName, lastName, picture, currentMode, tabBar, lastLogin, createdAt`. `tabBar` (bottom-bar slots, QA F-05) must pass `validTabBar`: per mode, 2 different ids from that mode's list in `constants/tabBar.ts`. The rules don't check Plus; the app shows the default bar to non-Plus users and never clears the saved value. `subscription`, `aiUsage` and `devTierOverride` are server-only — a user can't grant themselves Plus or reset their AI quota.
 - `private/*` is server-only (AI rate limits).
 - Community writes are validated: exact field set, types, length limits (post 2000 chars, comment 1000), author must equal caller, timestamps must be server time, like/comment counters can only move by ±1.
 - Reports can be created but never read back by normal users; moderators (custom claim `moderator` or `admin`) can read and close them and delete any post/comment.

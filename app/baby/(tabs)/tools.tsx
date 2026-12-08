@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
 import { useBaby } from '../../../context/BabyContext';
 import { AskButton } from '../../../components/chat/AskEntry';
+import { ViewsSection } from '../../../components/tools/ViewsSection';
 
 /** Baby mode's tools, grouped by job — same layout as the pregnancy Tools tab. */
 export default function BabyToolsScreen() {
@@ -11,6 +12,7 @@ export default function BabyToolsScreen() {
 
   return (
     <Screen header={{ title: 'Tools', right: <AskButton /> }}>
+      <ViewsSection mode="baby" />
       <View>
         <SectionHeader title="Track" />
         <Card padded={false}>

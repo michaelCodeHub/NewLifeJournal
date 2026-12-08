@@ -4,13 +4,15 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { RADIUS, SPACE, Theme, useTheme, useThemedStyles } from '../context/ThemeContext';
 import { Avatar, Card, Chip, IconTile, Pill, Text } from './ui';
 import { Icon } from './ui/Icon';
+import { TabBarPreview } from './profile/TabBarPreview';
+import { resolveTabBar } from '../constants/tabBar';
 
 /**
  * Static sample content shown faded behind a Plus upsell, so a free user sees
  * what the feature looks like instead of an empty page. Purely decorative:
  * the gate renders it with pointer events and accessibility turned off.
  */
-export type PremiumPreviewKind = 'charts' | 'birthplan' | 'export' | 'community' | 'communityBaby' | 'sharetimeline';
+export type PremiumPreviewKind = 'charts' | 'birthplan' | 'export' | 'community' | 'communityBaby' | 'sharetimeline' | 'tabBar' | 'tabBarBaby';
 
 export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
   switch (kind) {
@@ -26,6 +28,10 @@ export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
       return <CommunityPreview posts={BABY_POSTS} />;
     case 'sharetimeline':
       return <SharePreview />;
+    case 'tabBar':
+      return <TabBarSample bar={SAMPLE_BAR} />;
+    case 'tabBarBaby':
+      return <TabBarSample bar={SAMPLE_BAR_BABY} />;
   }
 }
 
@@ -232,3 +238,29 @@ const makeStyles = ({ colors }: Theme) =>
     postAction: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
     shareGroup: { gap: SPACE.xs, marginTop: SPACE.sm },
   });
+
+/* ------------------------------------------------------------- bottom bar */
+
+// QA F-05: a customised bar for the Bottom bar upsell, from the journal you're in.
+const SAMPLE_BAR = resolveTabBar(['symptoms', 'kickcounter'], 'pregnancy', true);
+const SAMPLE_BAR_BABY = resolveTabBar(['growth', 'health'], 'baby', true);
+
+function TabBarSample({ bar }: { bar: ReturnType<typeof resolveTabBar> }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.stack}>
+      <TabBarPreview slots={bar} />
+      <Card>
+        {bar.map((s, i) => (
+          <View key={s.id} style={styles.paperRow}>
+            <IconTile name={s.icon} tone={i ? 'plum' : 'orange'} size={28} />
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" color="textMuted">{i ? 'Third tab' : 'Second tab'}</Text>
+              <Text variant="calloutMedium">{s.title}</Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}

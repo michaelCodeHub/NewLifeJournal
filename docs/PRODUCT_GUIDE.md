@@ -29,6 +29,7 @@ Bloom & Bump is a private journal that goes from pregnancy into the first years 
 | PDF report for your care team | – | ✓ |
 | Share timeline | – | ✓ |
 | Community | – | ✓ |
+| Choose your bottom-bar tabs | – | ✓ |
 
 \* Everyone has fair-use limits: 6 questions per minute and 150 per day.
 
@@ -45,6 +46,8 @@ The current week is always worked out from the due date, so it updates by itself
 
 ## The five tabs
 
+The bottom bar is icons only: **Home · Timeline · Community · Tools · Profile**. Plus members can swap the second and third tabs (see "Bottom bar" under Profile).
+
 ### Home
 - Greeting and a **week card**: "Week N of 40", trimester, days to go, baby illustration, and baby's size, length and weight. Tap it for the **growth gallery**, which lets you browse every week.
 - **Log today:** one-tap shortcuts that follow the pregnancy: symptom and visit always, kicks from week 20, contractions from week 28 (a milestone shortcut before that).
@@ -59,6 +62,7 @@ The current week is always worked out from the due date, so it updates by itself
 
 ### Tools
 All features in one place:
+- **Views** (only when you've taken them off the bottom bar): Timeline and/or Community. While one of them is open, the Tools tab is highlighted.
 - **Track:** Symptoms, Hospital visits, Kick counter, Contraction timer, Health charts (Plus)
 - **Prepare:** Baby checklist, Birth plan (Plus), Reminders
 - **Share:** Export report (Plus), Share timeline (Plus), Community (Plus)
@@ -77,6 +81,7 @@ All features in one place:
 - **Baby has arrived:** see below.
 - **Your babies** (open a baby's journal) and **Past pregnancies** (read-only journals).
 - **Appearance:** System, Light or Dark.
+- **Bottom bar (Plus):** choose the second and third tabs for the journal you're in. Pregnancy offers Timeline, Community, Symptoms, Hospital visits, Kick counter, Contraction timer, Baby checklist, Health charts and Birth plan; baby mode offers Timeline, Community, Growth and Health & vaccines. Picking the item already in the other tab swaps the two. **Reset to default** brings back Timeline and Community. A tool in the bar opens just as it does from Tools, and Back returns to the tab you were on. The choice is saved to your account, so it follows you to other devices. Free users see a sample of the screen; if Plus ends, the bar goes back to the default and your choice returns if you subscribe again.
 - Reminders, Export my data, Contact support.
 - **Privacy:** "Share anonymous usage" and "Send crash reports" (both off by default), Blocked accounts, Privacy policy, Terms.
 - **Sign out** and **Delete account** (type DELETE to confirm).

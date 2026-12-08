@@ -196,6 +196,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   return <SubscriptionContext.Provider value={value}>{children}</SubscriptionContext.Provider>;
 };
 
+/** For components that may render outside the provider (the tab bar in tests): null there. */
+export const useOptionalSubscription = () => useContext(SubscriptionContext) ?? null;
+
 export const useSubscription = () => {
   const context = useContext(SubscriptionContext);
   if (context === undefined) {

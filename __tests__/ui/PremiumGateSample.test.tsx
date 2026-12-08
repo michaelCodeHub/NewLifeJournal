@@ -30,7 +30,7 @@ beforeEach(() => {
   mockPremium = false;
 });
 
-it.each<PremiumPreviewKind>(['charts', 'birthplan', 'export', 'community', 'communityBaby', 'sharetimeline'])(
+it.each<PremiumPreviewKind>(['charts', 'birthplan', 'export', 'community', 'communityBaby', 'sharetimeline', 'tabBar', 'tabBarBaby'])(
   '%s preview: a visible Sample pill that VoiceOver reads',
   async (kind) => {
     await gate(kind);

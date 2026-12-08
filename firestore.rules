@@ -27,7 +27,35 @@ service cloud.firestore {
     // granting themselves premium or resetting their own AI usage counter by
     // writing directly to their profile doc.
     function clientWritableUserFields() {
-      return ['email', 'name', 'firstName', 'lastName', 'picture', 'currentMode', 'lastLogin', 'createdAt'];
+      return ['email', 'name', 'firstName', 'lastName', 'picture', 'currentMode', 'lastLogin', 'createdAt', 'tabBar'];
+    }
+
+    // Bottom-bar slots (QA F-05): tabBar = { pregnancy: [a, b], baby: [a, b] }.
+    // Each mode is optional; when present it's 2 different ids from that mode's
+    // list. Keep these lists equal to SLOT_ITEMS in constants/tabBar.ts
+    // (__tests__/unit/tabBarConfig.test.ts checks).
+    function tabBarIds(mode) {
+      return mode == 'pregnancy'
+        ? ['timeline', 'community', 'symptoms', 'visits', 'kickcounter', 'contractiontimer', 'checklist', 'charts', 'birthplan']
+        : ['timeline', 'community', 'growth', 'health'];
+    }
+    function validTabSlots(slots, mode) {
+      return slots is list && slots.size() == 2 &&
+        slots[0] in tabBarIds(mode) && slots[1] in tabBarIds(mode) &&
+        slots[0] != slots[1];
+    }
+    // Only a mode whose value this write changes is checked, so a stored value that
+    // is no longer valid (an id dropped in a later release, hand-edited data) never
+    // blocks saving the other mode. `before` is the stored tabBar, or null on create.
+    function tabBarModeOk(after, before, mode) {
+      return !(mode in after) ||
+        (before is map && before.get(mode, null) == after[mode]) ||
+        validTabSlots(after[mode], mode);
+    }
+    function validTabBar(after, before) {
+      return after is map && after.keys().hasOnly(['pregnancy', 'baby']) &&
+        tabBarModeOk(after, before, 'pregnancy') &&
+        tabBarModeOk(after, before, 'baby');
     }
 
     // Users collection
@@ -35,10 +63,15 @@ service cloud.firestore {
       allow read: if isOwner(userId);
 
       allow create: if isOwner(userId) &&
-        request.resource.data.keys().hasOnly(clientWritableUserFields());
+        request.resource.data.keys().hasOnly(clientWritableUserFields()) &&
+        (!('tabBar' in request.resource.data) || validTabBar(request.resource.data.tabBar, null));
 
+      // tabBar is only checked when this write changes it, so an old stored value
+      // never blocks saving another field.
       allow update: if isOwner(userId) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(clientWritableUserFields());
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(clientWritableUserFields()) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['tabBar']) ||
+          validTabBar(request.resource.data.tabBar, resource.data.get('tabBar', null)));
 
       allow delete: if isOwner(userId);
 

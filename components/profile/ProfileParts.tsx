@@ -25,6 +25,7 @@ import {
 } from '../ui';
 import { LEGAL } from '../../constants/legal';
 import { LegalRow } from '../shared/LegalLinks';
+import { useTabBarConfig } from '../../hooks/useTabBarConfig';
 import { useBabyMode } from '../../hooks/useBabyMode';
 import { AI_JOURNAL_SUBTITLE } from '../../lib/aiConsentCopy';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
@@ -138,6 +139,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const version = Constants.expoConfig?.version ?? '1.0.0';
+  const tabBarLocked = !useTabBarConfig(babyMode ? 'baby' : 'pregnancy').canCustomise;
 
   return (
     <>
@@ -153,6 +155,18 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             { value: 'dark', label: 'Dark' },
           ]}
         />
+        <Card padded={false} style={{ marginTop: SPACE.md }}>
+          {/* QA F-05: Plus only; free users get the gated preview, so the row carries the Plus tag. */}
+          <ListRow
+            icon="swap-horizontal-outline"
+            tone="neutral"
+            title="Bottom bar"
+            subtitle="Choose your second and third tabs"
+            value={tabBarLocked ? 'Plus' : undefined}
+            onPress={() => router.push('/(pregnancy)/bottombar')}
+            last
+          />
+        </Card>
       </View>
 
       {appRows || isModerator || LEGAL.supportEmail ? (
