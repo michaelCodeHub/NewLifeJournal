@@ -11,7 +11,7 @@ import type { SegmentedControlProps } from './SegmentedControl.types';
  * iOS and Android use native controls from @expo/ui: see SegmentedControl.ios.tsx /
  * SegmentedControl.android.tsx.
  */
-export function SegmentedControl<T extends string>({ options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
   const { colors, isDark } = useTheme();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
@@ -46,6 +46,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
       }}
       style={[styles.seg, { backgroundColor: colors.surfaceSecondary }]}
       accessibilityRole="tablist"
+      accessibilityLabel={accessibilityLabel}
     >
       {segW > 0 ? (
         <Animated.View
@@ -69,6 +70,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
               if (!active) onChange(o.value);
             }}
             accessibilityRole="tab"
+            accessibilityLabel={o.label}
             accessibilityState={{ selected: active }}
             style={styles.segItem}
           >

@@ -14,7 +14,7 @@ import { selectedIndex, type SegmentedControlProps } from './SegmentedControl.ty
  * near-black text on dark teal (3.6:1). `colorScheme` follows the app's ThemeMode.
  * Every API used here exists on iOS 16.4 (our deployment target).
  */
-export function SegmentedControl<T extends string>({ options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
   const { resolvedTheme } = useTheme();
   const index = selectedIndex(options, value);
   const modifiers = useMemo(() => [pickerStyle('segmented')], []);
@@ -22,7 +22,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   return (
     <Host matchContents={{ vertical: true }} colorScheme={resolvedTheme} style={styles.host}>
       <Picker<number>
-        label=""
+        // The segmented style never draws the label; VoiceOver reads it for the group.
+        label={accessibilityLabel ?? ''}
         selection={index}
         onSelectionChange={(i) => {
           const option = options[i];

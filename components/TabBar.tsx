@@ -20,10 +20,10 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   timeline: { label: 'Timeline', icon: 'calendar-clear-outline' },
   community: { label: 'Community', icon: 'people-outline' },
   tools: { label: 'Tools', icon: 'grid-outline' },
-  profile: { label: 'You', icon: 'person-circle-outline' },
+  profile: { label: 'Profile', icon: 'person-circle-outline' },
 };
 
-/** Photo shown on the "You" tab: the icon's size, a ring in the active colour when selected. */
+/** Photo shown on the Profile tab: the icon's size, a ring in the active colour when selected. */
 const PHOTO = { size: 24, ring: 2 };
 
 function TabIcon({
@@ -99,7 +99,7 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const auth = useOptionalAuth();
-  // Your profile photo stands in for the "You" icon once you have one.
+  // Your profile photo stands in for the Profile icon once you have one.
   const photo = auth?.userProfile?.picture ?? auth?.user?.photoURL ?? null;
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   // Six tabs on a 360dp phone leave 60dp each: narrow the Material pill so neighbours never touch.
@@ -150,6 +150,7 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
+            aria-selected={focused}
             accessibilityLabel={meta.label}
             android_ripple={k.touch === 'ripple' ? { color: colors.ripple, borderless: true, radius: pillWidth / 2 } : undefined}
             style={styles.item}

@@ -32,6 +32,7 @@ export function Chip({
       onPress={onPress}
       haptic="selection"
       scaleTo={0.95}
+      accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       style={[
         styles.chip,

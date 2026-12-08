@@ -43,36 +43,36 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
   const { colors } = useTheme();
   return (
     <>
-      <PressableScale
-        onPress={openEdit}
-        accessibilityLabel={`${name}. Edit profile`}
-        style={[styles.profileHead, { paddingTop: SPACE.md }]}
-      >
-        <LinearGradient
-          colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.avatarRing}
-        >
-          <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
-            <PersonAvatar photo={photo} name={name} size={80} />
+      {/* One pressable for the photo and name, the button beside it: a button
+          inside a pressable nests <button>s on web (QA F-14). */}
+      <View style={[styles.profileHead, { paddingTop: SPACE.md }]}>
+        <PressableScale onPress={openEdit} accessibilityLabel={`${name}. Edit profile`} style={styles.profileHead}>
+          <LinearGradient
+            colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.avatarRing}
+          >
+            <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
+              <PersonAvatar photo={photo} name={name} size={80} />
+            </View>
+          </LinearGradient>
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <View style={styles.nameRow}>
+              <Text variant="title2" numberOfLines={1}>
+                {name}
+              </Text>
+              <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
+            </View>
+            {user?.email ? (
+              <Text variant="footnote" color="textMuted" numberOfLines={1}>
+                {user.email}
+              </Text>
+            ) : null}
           </View>
-        </LinearGradient>
-        <View style={{ alignItems: 'center', gap: 4 }}>
-          <View style={styles.nameRow}>
-            <Text variant="title2" numberOfLines={1}>
-              {name}
-            </Text>
-            <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
-          </View>
-          {user?.email ? (
-            <Text variant="footnote" color="textMuted" numberOfLines={1}>
-              {user.email}
-            </Text>
-          ) : null}
-        </View>
+        </PressableScale>
         <Button title="Edit profile" icon="create-outline" size="sm" variant="secondary" onPress={openEdit} />
-      </PressableScale>
+      </View>
 
       {!isPremium ? (
         <Card tone="tinted" tint="plumTint" style={styles.upsell}>
@@ -140,6 +140,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
       <View>
         <SectionHeader title="Appearance" />
         <SegmentedControl<ThemeMode>
+          accessibilityLabel="Appearance"
           value={themeMode}
           onChange={setThemeMode}
           options={[

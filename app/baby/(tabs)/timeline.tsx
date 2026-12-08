@@ -121,6 +121,7 @@ export default function BabyTimelineScreen() {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <SegmentedControl<Filter>
+              accessibilityLabel="Show entries"
               value={filter}
               onChange={(f) => {
                 setFilter(f);

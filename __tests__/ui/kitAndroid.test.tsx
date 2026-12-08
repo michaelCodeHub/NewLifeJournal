@@ -284,7 +284,7 @@ describe('Header and tab bar (Material 3)', () => {
     expect(fills.map((f) => flat(f).opacity)).toEqual([0, 1, 0, 0]);
     expect(screen.getByLabelText('Timeline').props.accessibilityState).toMatchObject({ selected: true });
     // No grey ripple on any tab, and every indicator is the same rounded pill (radius = half its height).
-    for (const label of ['Home', 'Timeline', 'Tools', 'You']) expect(rippleOf(screen.getByLabelText(label))).toBeUndefined();
+    for (const label of ['Home', 'Timeline', 'Tools', 'Profile']) expect(rippleOf(screen.getByLabelText(label))).toBeUndefined();
     // Icons only: the names are for screen readers, not drawn.
     expect(screen.queryByText('Home')).toBeNull();
     expect(screen.queryByLabelText('Ask')).toBeNull();

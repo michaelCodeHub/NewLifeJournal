@@ -8,6 +8,8 @@ export interface SegmentedControlProps<T extends string> {
   value: T;
   /** Called only when the selection changes — never when the selected segment is tapped again. */
   onChange: (v: T) => void;
+  /** What the whole control chooses, for screen readers, e.g. "Chart range". Optional. */
+  accessibilityLabel?: string;
 }
 
 /** Index of the selected option; falls back to the first one like the original control. */
