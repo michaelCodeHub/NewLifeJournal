@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -23,6 +23,7 @@ import { NotificationRouter } from '../components/NotificationRouter';
 import { ToastProvider } from '../components/ui/Toast';
 import { applyCrashConsent, initMonitoring } from '../services/monitoring/firebaseInit';
 import { applyAnalyticsConsent, trackEvent, trackScreen } from '../services/monitoring/analytics';
+import { routePattern } from '../utils/screenName';
 import { loadConsent } from '../services/monitoring/consent';
 import { BABY_MODE_ENABLED } from '../constants/features';
 
@@ -42,10 +43,16 @@ function hideSplash() {
 
 // Fires a screen_view analytics event whenever the route changes. Lives here
 // (rather than in every screen file) so every route gets covered for free.
+// Sends the route pattern (`/comments/[postId]`), never the path, which holds ids.
+// Keyed on the path so moving between two posts still counts as a new view.
 function ScreenViewTracker() {
   const pathname = usePathname();
+  const segments = useSegments();
+  const screen = routePattern(segments);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
   useEffect(() => {
-    if (pathname) trackScreen(pathname);
+    if (pathname) trackScreen(screenRef.current);
   }, [pathname]);
   return null;
 }
