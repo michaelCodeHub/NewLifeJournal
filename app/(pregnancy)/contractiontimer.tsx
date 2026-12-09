@@ -40,7 +40,6 @@ import {
 import { haptics } from '../../lib/haptics';
 import { apartSeconds, averageApartOf, restSeconds } from '../../lib/contractions';
 import { useStoredSession } from '../../hooks/useStoredSession';
-import { trackEvent } from '../../services/monitoring/analytics';
 
 const average = (values: number[]) =>
   values.length ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length) : 0;
@@ -167,7 +166,6 @@ export default function ContractionTimerScreen() {
     if (prev) contraction.intervalSeconds = Math.round(apartSeconds(prev.startTime.toMillis(), start));
 
     const next = [...list, contraction];
-    trackEvent('contraction_timed');
     contractionsRef.current = next;
     activeStartRef.current = null;
     setContractions(next);

@@ -17,6 +17,8 @@ export const saveContractionSession = async (
   try {
     await settle(addDoc(getSessionsRef(userId, pregnancyId), { ...session, createdAt: Timestamp.now() }), 'addDoc');
     trackEvent('contraction_session_saved');
+    // PRD event: once per saved session, never per contraction.
+    trackEvent('contraction_timed');
   } catch (error) {
     logError(error, { screen: 'contractionService', action: 'saveContractionSession' });
     throw error;
