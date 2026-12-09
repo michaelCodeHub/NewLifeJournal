@@ -34,10 +34,12 @@ import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
 import { PersonAvatar } from '../community/shared';
 import { DeleteAccountSheet } from './DeleteAccountSheet';
 import { useIsModerator } from '../../hooks/useIsModerator';
+import { useOpenPaywall } from '../../hooks/useOpenPaywall';
 
 /** Avatar, name, plan and email, plus the Plus upsell for free users. Shared by both modes' "You" tab. */
 export function ProfileHeader({ displayName }: { displayName: string }) {
   const router = useRouter();
+  const openPaywall = useOpenPaywall('profile');
   const { user, userProfile } = useAuth();
   // The name and photo you set in Edit profile win over the pregnancy's / provider's.
   const name = userProfile?.name && userProfile.name !== 'User' ? userProfile.name : displayName;
@@ -86,7 +88,7 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
               Unlimited AI answers, charts, birth plan and PDF export.
             </Text>
           </View>
-          <Button title="See plans" size="sm" variant="secondary" onPress={() => router.push('/(pregnancy)/paywall')} />
+          <Button title="See plans" size="sm" variant="secondary" onPress={openPaywall} />
         </Card>
       ) : null}
     </>

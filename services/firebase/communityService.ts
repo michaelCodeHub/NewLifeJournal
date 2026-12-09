@@ -20,6 +20,7 @@ import {
   type DocumentSnapshot,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { trackEvent } from '../monitoring/analytics';
 
 export interface CommunityPost {
   id: string;
@@ -81,6 +82,7 @@ export const createPost = async (
   // update `id` afterwards, which made the old addDoc + updateDoc pattern throw.
   const docRef = doc(postsRef);
   await setDoc(docRef, { ...newPost, id: docRef.id });
+  trackEvent('community_post_created');
   return docRef.id;
 };
 
@@ -159,6 +161,7 @@ export const addComment = async (
 
   // increment commentsCount on post
   await updateDoc(doc(db, 'communityPosts', postId), { commentsCount: increment(1) });
+  trackEvent('community_comment_added');
 
   return docRef.id;
 };
@@ -280,6 +283,7 @@ export const reportContent = async (
     reason,
     createdAt: serverTimestamp(),
   });
+  trackEvent('community_post_reported');
   return docRef.id;
 };
 
