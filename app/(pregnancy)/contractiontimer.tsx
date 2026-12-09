@@ -485,7 +485,8 @@ const HistoryRow = memo(function HistoryRow({
       last={last}
       onPress={n ? () => onShare(session) : undefined}
       accessibilityLabel={`Share the session from ${formatSessionDate(session.date.toDate())}`}
-      right={
+      // Beside the Share row, not inside it (QA: nested buttons on web).
+      action={
         <IconButton
           name="trash-outline"
           variant="plain"
