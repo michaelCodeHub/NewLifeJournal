@@ -472,19 +472,33 @@ export const updatePregnancyDetails = async (
   trackEvent('pregnancy_edited');
 };
 
-/** Undo "baby has arrived": the pregnancy becomes the active one again. */
-export const reopenPregnancy = async (userId: string, pregnancyId: string): Promise<void> => {
+/**
+ * Undo "baby has arrived" (QA F-01). Fully unlinks both sides in one batch, so
+ * the two documents can never end up half-linked:
+ * - the pregnancy becomes active again (completedAt, birthDate and
+ *   transitionedToBabyId are cleared);
+ * - every baby made from it loses `fromPregnancyId` and becomes a standalone
+ *   baby. Baby profiles are kept, never deleted.
+ * Marking the birth again later creates a new baby, as before.
+ */
+export const undoArrival = async (userId: string, pregnancyId: string, babyIds: string[]): Promise<void> => {
   try {
-    await updateDoc(doc(db, 'users', userId, 'pregnancies', pregnancyId), {
+    const now = Timestamp.now();
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', userId, 'pregnancies', pregnancyId), {
       status: 'active',
       completedAt: deleteField(),
       birthDate: deleteField(),
       transitionedToBabyId: deleteField(),
-      updatedAt: Timestamp.now(),
+      updatedAt: now,
     });
+    for (const babyId of new Set(babyIds)) {
+      batch.update(doc(db, 'users', userId, 'babies', babyId), { fromPregnancyId: deleteField(), updatedAt: now });
+    }
+    await settle(batch.commit(), 'commit');
     trackEvent('pregnancy_reopened');
   } catch (error) {
-    logError(error, { screen: 'pregnancyService', action: 'reopenPregnancy' });
+    logError(error, { screen: 'pregnancyService', action: 'undoArrival' });
     throw error;
   }
 };

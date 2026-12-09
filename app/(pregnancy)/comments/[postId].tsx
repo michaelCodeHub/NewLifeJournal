@@ -23,6 +23,8 @@ import { MoreMenuButton, type ModerationAction } from '../../../components/commu
 import { ModerationSheets, type ModerationRequest } from '../../../components/community/ModerationSheets';
 import { hiddenKey, useCommunitySafety } from '../../../components/community/useCommunitySafety';
 import { useCommentThread } from '../../../components/community/useCommentThread';
+import { communityCopy } from '../../../components/community/copy';
+import { useBabyMode } from '../../../hooks/useBabyMode';
 import {
   addComment,
   COMMENT_MAX_LENGTH,
@@ -41,6 +43,7 @@ export default function CommentsScreen() {
   const { postId } = useLocalSearchParams<{ postId: string }>();
   const router = useRouter();
   const { user, userProfile } = useAuth();
+  const copy = communityCopy(useBabyMode());
   const { isPremium } = useSubscription();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -141,9 +144,9 @@ export default function CommentsScreen() {
     return (
       <PremiumGate
         title="Community"
-        description="Post updates and comment with other expecting parents with Plus."
+        description={copy.gate}
         icon="people"
-        preview="community"
+        preview={copy.preview}
       >
         {null}
       </PremiumGate>

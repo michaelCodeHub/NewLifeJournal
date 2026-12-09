@@ -70,8 +70,8 @@ Record pass/fail, device and build number for each. The **E2E** column points to
 | B6 | P0 | Baby Timeline filters | Feeds / Diapers / Sleep / Health show the right entries | |
 | B7 | P1 | Growth: add weight twice | Chart from the birth weight; delta pill | |
 | B8 | P1 | Health: vaccine with next dose | Appears under "Coming up" | |
-| B9 | P1 | You → switch to pregnancy journal / Add another baby / switch babies | Correct journal each time | |
-| B10 | P1 | Undo "Baby has arrived" from the pregnancy profile | Pregnancy active again; baby profile kept | |
+| B9 | P1 | Profile → switch to pregnancy journal / Add another baby / switch babies | Correct journal each time | |
+| B10 | P1 | Undo "Baby has arrived" from the Profile tab: once from the pregnancy profile, once from the baby profile (Journals) | Pregnancy active again; baby profile kept, both ways | |
 
 ### AI assistant
 

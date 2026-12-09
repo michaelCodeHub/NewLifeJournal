@@ -8,10 +8,11 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore';
 import { Platform } from 'react-native';
-import { getStorage } from 'firebase/storage';
+import { getStorage, connectStorageEmulator } from 'firebase/storage';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { emulatorPorts } from './emulators';
 
 // Firebase configuration from environment variables
 const firebaseConfig = {
@@ -84,9 +85,17 @@ const storage = getStorage(app);
 // functions/src/index.ts.
 const functionsInstance = getFunctions(app);
 
-// Dev-only: route auth + firestore to local emulators when EXPO_PUBLIC_USE_EMULATOR=1.
-// This keeps production data untouched while testing the authenticated flow.
+// Dev-only: route Auth, Firestore, Storage and Functions to local emulators when
+// EXPO_PUBLIC_USE_EMULATOR=1, so testing never touches production data or the
+// production bucket (QA F-18). Ports default to firebase.json; see config/emulators.ts.
 if (process.env.EXPO_PUBLIC_USE_EMULATOR === '1') {
+  // Each env var is read by its full name: Expo only inlines EXPO_PUBLIC_* written out.
+  const ports = emulatorPorts({
+    auth: process.env.EXPO_PUBLIC_EMULATOR_AUTH_PORT,
+    firestore: process.env.EXPO_PUBLIC_EMULATOR_FIRESTORE_PORT,
+    storage: process.env.EXPO_PUBLIC_EMULATOR_STORAGE_PORT,
+    functions: process.env.EXPO_PUBLIC_EMULATOR_FUNCTIONS_PORT,
+  });
   // Web: same host the page came from. Phone (Expo Go / dev build): the computer
   // running Metro, taken from the dev server address (e.g. 192.168.1.8:8081).
   const host =
@@ -94,9 +103,10 @@ if (process.env.EXPO_PUBLIC_USE_EMULATOR === '1') {
       ? window.location.hostname
       : Constants.expoConfig?.hostUri?.split(':')[0] || 'localhost';
   try {
-    connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
-    connectFirestoreEmulator(db, host, 8080);
-    connectFunctionsEmulator(functionsInstance, host, 5001);
+    connectAuthEmulator(auth, `http://${host}:${ports.auth}`, { disableWarnings: true });
+    connectFirestoreEmulator(db, host, ports.firestore);
+    connectStorageEmulator(storage, host, ports.storage);
+    connectFunctionsEmulator(functionsInstance, host, ports.functions);
     // eslint-disable-next-line no-console
     console.log('🔧 Firebase emulators connected at', host);
   } catch (e) {

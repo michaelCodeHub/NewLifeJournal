@@ -4,6 +4,7 @@ import { settle } from './settle';
 import { ContractionSession } from '../../types/pregnancy';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
+import { apartIntervals, apartSeconds, averageApartSeconds } from '../../lib/contractions';
 
 const getSessionsRef = (userId: string, pregnancyId: string) =>
   collection(db, 'users', userId, 'pregnancies', pregnancyId, 'contractionSessions');
@@ -69,8 +70,7 @@ export const check511Rule = (contractions: TimedContraction[]): boolean => {
   let first = n - 1;
   while (first > 0) {
     const prev = contractions[first - 1];
-    const apart = contractions[first].start - prev.start;
-    if (prev.durationSeconds < 60 || apart > 5 * 60 * 1000) break;
+    if (prev.durationSeconds < 60 || apartSeconds(prev.start, contractions[first].start) > 5 * 60) break;
     first -= 1;
   }
   const span = last.start + last.durationSeconds * 1000 - contractions[first].start;
@@ -93,8 +93,9 @@ export const contractionSummary = (contractions: TimedContraction[], take = 10):
   if (!contractions.length) return 'No contractions timed yet.';
   const recent = contractions.slice(-take);
   const avgLen = recent.reduce((a, c) => a + c.durationSeconds, 0) / recent.length;
-  const gaps = recent.slice(1).map((c, i) => (c.start - recent[i].start) / 1000);
-  const avgGap = gaps.length ? gaps.reduce((a, g) => a + g, 0) / gaps.length : 0;
+  const starts = recent.map((c) => c.start);
+  const gaps = apartIntervals(starts);
+  const avgGap = averageApartSeconds(starts);
   const first = new Date(contractions[0].start);
   const time = first.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   const lines = [

@@ -1,11 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
 import { Theme, useThemedStyles, SPACE, GUTTER } from '../../context/ThemeContext';
 import { Button, Card, IconTile, SectionHeader, Text } from '../ui';
 import { AssistantAvatar } from './MessageBubble';
 import { IconName } from '../ui/Icon';
 import type { Tone } from '../ui';
-import { LEGAL } from '../../constants/legal';
+import { LegalLinks } from '../shared/LegalLinks';
 
 const POINTS: { icon: IconName; tone: Tone; title: string; text: string }[] = [
   {
@@ -68,14 +67,7 @@ export function AiConsent({ onAgree }: { onAgree: () => void }) {
 
       <View style={styles.footer}>
         <Button title="Agree and continue" size="lg" fullWidth onPress={onAgree} />
-        {LEGAL.privacyUrl ? (
-          <Button
-            title="Read the privacy policy"
-            variant="ghost"
-            fullWidth
-            onPress={() => WebBrowser.openBrowserAsync(LEGAL.privacyUrl!)}
-          />
-        ) : null}
+        <LegalLinks lead="By agreeing you accept" style={styles.legal} />
       </View>
     </View>
   );
@@ -89,5 +81,6 @@ const makeStyles = ({ colors }: Theme) =>
     heroBody: { maxWidth: 320 },
     point: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md, padding: SPACE.lg },
     pointDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-    footer: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.lg, gap: SPACE.xs },
+    footer: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.lg, gap: SPACE.md },
+    legal: { paddingHorizontal: SPACE.lg },
   });

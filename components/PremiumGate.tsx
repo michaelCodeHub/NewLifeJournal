@@ -1,11 +1,11 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconName } from './ui/Icon';
 import { useRouter } from 'expo-router';
 import { useSubscription } from '../context/SubscriptionContext';
 import { GUTTER, SPACE, useTheme } from '../context/ThemeContext';
-import { Button, EmptyState, IconTile, Screen, Text } from './ui';
+import { Button, EmptyState, IconTile, Pill, Screen, Text } from './ui';
 import { PremiumPreview, PremiumPreviewKind } from './PremiumPreview';
 
 interface PremiumGateProps {
@@ -61,7 +61,8 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
   }
 
   // A faded sample of the real feature, dissolving into the page, with the
-  // pitch underneath. The sample is decorative: no touches, hidden from screen readers.
+  // pitch underneath. The sample is decorative: no touches, hidden from screen
+  // readers. The "Sample" pill on top (QA F-19) says so, to eyes and to VoiceOver.
   const body = (
     <View>
       <View
@@ -78,6 +79,12 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
           locations={[0, 0.55, 1]}
           style={styles.fade}
         />
+      </View>
+      <View style={styles.sampleTag} pointerEvents="none">
+        {/* The kit's Pill pins itself left (alignSelf: flex-start); this box centres it (F-19b). */}
+        <View testID="sample-pill" style={styles.sampleBox} accessible accessibilityLabel={SAMPLE_A11Y_LABEL} {...sampleRole()}>
+          <Pill label="Sample" tone="plum" icon="eye-outline" />
+        </View>
       </View>
       <View style={styles.pitch}>
         <IconTile name={icon} tone="plum" size={44} />
@@ -99,12 +106,21 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
 }
 
 const PREVIEW_HEIGHT = 300;
+/** What VoiceOver / TalkBack reads for the "Sample" pill over a faded preview. */
+export const SAMPLE_A11Y_LABEL = 'Sample preview. Available with Plus';
+/**
+ * VoiceOver / TalkBack read it as text. On the web a div with only aria-label has
+ * no role, and some screen readers skip it: role="img" makes the label announced.
+ */
+export const sampleRole = () => (Platform.OS === 'web' ? ({ role: 'img' } as const) : ({ accessibilityRole: 'text' } as const));
 
 const styles = StyleSheet.create({
   centered: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingBottom: SPACE.huge },
   withPreview: { paddingHorizontal: GUTTER, paddingTop: SPACE.md },
   previewWrap: { height: PREVIEW_HEIGHT, overflow: 'hidden' },
   previewInner: { opacity: 0.7 },
+  sampleTag: { position: 'absolute', top: SPACE.sm, left: 0, right: 0, alignItems: 'center' },
+  sampleBox: { alignSelf: 'center' },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: PREVIEW_HEIGHT * 0.7 },
   pitch: { alignItems: 'center', gap: SPACE.sm, marginTop: -SPACE.xxxl, paddingHorizontal: SPACE.sm },
   pitchBody: { maxWidth: 320, marginBottom: SPACE.md },

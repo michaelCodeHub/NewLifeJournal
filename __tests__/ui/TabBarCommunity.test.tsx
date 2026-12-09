@@ -4,7 +4,7 @@ import { ThemeProvider } from '../../context/ThemeContext';
 import TabBar from '../../components/TabBar';
 
 /**
- * Five icon-only tabs: Home, Timeline, Community, Tools, You. Ask isn't in the bar
+ * Five icon-only tabs: Home, Timeline, Community, Tools, Profile. Ask isn't in the bar
  * (it opens from the ✨ button at the top of every tab); its route still exists.
  */
 
@@ -18,7 +18,7 @@ it('shows five tabs in order, Community included and Ask left out', async () => 
     </ThemeProvider>
   );
   const tabs = screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel);
-  expect(tabs).toEqual(['Home', 'Timeline', 'Community', 'Tools', 'You']);
+  expect(tabs).toEqual(['Home', 'Timeline', 'Community', 'Tools', 'Profile']);
   // Icons only: names are spoken, not shown.
   expect(screen.queryByText('Home')).toBeNull();
 });
@@ -53,7 +53,7 @@ it('both journals go back to the previous tab', () => {
 let mockAuth: unknown = null;
 jest.mock('../../context/AuthContext', () => ({ useOptionalAuth: () => mockAuth }));
 
-describe('"You" tab', () => {
+describe('Profile tab', () => {
   const renderBar = (index: number) =>
     render(
       <ThemeProvider>
@@ -83,6 +83,6 @@ describe('"You" tab', () => {
     mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: {} };
     await renderBar(0);
     expect(photos()).toHaveLength(0);
-    expect(screen.getByLabelText('You')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Profile')).toBeOnTheScreen();
   });
 });

@@ -21,6 +21,8 @@ export interface UserProfile {
   createdAt: Timestamp;
   lastLogin: Timestamp;
   currentMode: 'pregnancy' | 'baby' | null;
+  /** Bottom-bar slots per mode (QA F-05). Read through resolveTabBar: may be missing or stale. */
+  tabBar?: { pregnancy?: unknown; baby?: unknown };
   // Optional so existing user docs without these fields keep working —
   // absence is treated as free tier / zero usage. See MONETIZATION_PLAN.md.
   subscription?: SubscriptionInfo;

@@ -26,6 +26,17 @@ export function getSeverityLabel(severity: number): string {
   return labels[severity] ?? 'Unknown';
 }
 
+/**
+ * File name for the shared PDF (QA F-09): "Bloom & Bump report - 2026-12-07.pdf"
+ * instead of the random UUID expo-print gives it. No personal name on purpose:
+ * file names show up in notification previews, mail and cloud folders. The
+ * mother's name stays inside the PDF.
+ */
+export function reportFileName(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `Bloom & Bump report - ${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.pdf`;
+}
+
 export function generateReportHTML(
   pregnancy: Pregnancy,
   hospitalVisits: HospitalVisit[],

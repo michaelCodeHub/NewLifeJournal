@@ -3,6 +3,8 @@ import { FlatList, ListRenderItem, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
+import { useBabyMode } from '../../hooks/useBabyMode';
+import { communityCopy } from './copy';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { Theme, useThemedStyles, SPACE, GUTTER } from '../../context/ThemeContext';
@@ -60,7 +62,10 @@ export default function CommunityScreen() {
   const currentUserId = user?.uid ?? '';
   const currentUserName = userProfile?.name ?? user?.displayName ?? 'Anonymous';
   const currentUserPhoto = userProfile?.picture ?? user?.photoURL ?? null;
-  const week = pregnancy ? getCurrentWeek() : 0;
+  const babyMode = useBabyMode();
+  const copy = communityCopy(babyMode);
+  // Baby mode: no pregnancy week to tag (QA F-13).
+  const week = pregnancy && !babyMode ? getCurrentWeek() : 0;
   const { blocked, hidden, hide } = useCommunitySafety(currentUserId, isPremium);
 
   // Read the latest like set inside a stable handler (keeps PostCard memo intact).
@@ -181,9 +186,9 @@ export default function CommunityScreen() {
       <Screen header={{ title: 'Community', right: <AskButton /> }}>
         <PremiumGate
           title="Community"
-          description="Post updates and comment with other expecting parents with Plus."
+          description={copy.gate}
           icon="people"
-          preview="community"
+          preview={copy.preview}
           header={false}
         >
           {null}
@@ -238,7 +243,7 @@ export default function CommunityScreen() {
         <EmptyState
           icon="chatbubbles-outline"
           title="Be the first to share"
-          body="Ask a question or share how this week is going — other parents are here to help."
+          body={copy.emptyBody}
           action={<Button title="Write a post" icon="create-outline" onPress={() => setComposeOpen(true)} />}
         />
       )}

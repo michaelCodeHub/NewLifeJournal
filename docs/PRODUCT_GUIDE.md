@@ -29,10 +29,11 @@ Bloom & Bump is a private journal that goes from pregnancy into the first years 
 | PDF report for your care team | – | ✓ |
 | Share timeline | – | ✓ |
 | Community | – | ✓ |
+| Choose your bottom-bar tabs | – | ✓ |
 
 \* Everyone has fair-use limits: 6 questions per minute and 150 per day.
 
-Plus is sold as an in-app subscription (plans set up in the App Store / Google Play and RevenueCat). Free users see a faded preview of each Plus feature with a "See Plus" button.
+Plus is sold as an in-app subscription (plans set up in the App Store / Google Play and RevenueCat). Free users see a faded sample of each Plus feature, marked "Sample", with a "See Plus" button.
 
 ## Getting started
 
@@ -44,6 +45,8 @@ Plus is sold as an in-app subscription (plans set up in the App Store / Google P
 The current week is always worked out from the due date, so it updates by itself.
 
 ## The five tabs
+
+The bottom bar is icons only: **Home · Timeline · Community · Tools · Profile**. Plus members can swap the second and third tabs (see "Bottom bar" under Profile).
 
 ### Home
 - Greeting and a **week card**: "Week N of 40", trimester, days to go, baby illustration, and baby's size, length and weight. Tap it for the **growth gallery**, which lets you browse every week.
@@ -59,6 +62,7 @@ The current week is always worked out from the due date, so it updates by itself
 
 ### Tools
 All features in one place:
+- **Views** (only when you've taken them off the bottom bar): Timeline and/or Community. While one of them is open, the Tools tab is highlighted.
 - **Track:** Symptoms, Hospital visits, Kick counter, Contraction timer, Health charts (Plus)
 - **Prepare:** Baby checklist, Birth plan (Plus), Reminders
 - **Share:** Export report (Plus), Share timeline (Plus), Community (Plus)
@@ -71,12 +75,13 @@ All features in one place:
 - Free users see how many of their 15 monthly questions are left. The count resets on the 1st of each month.
 - The bin icon clears the chat history. This does not give back used questions.
 
-### You (Profile)
+### Profile
 - Name, email, and a Free or Plus badge, with an upgrade card for free users.
 - **Pregnancy:** current week, due date, days to go, baby, doctor and hospital, with **Edit**. If you change the due date, all entries move to their correct weeks.
 - **Baby has arrived:** see below.
 - **Your babies** (open a baby's journal) and **Past pregnancies** (read-only journals).
 - **Appearance:** System, Light or Dark.
+- **Bottom bar (Plus):** choose the second and third tabs for the journal you're in. Pregnancy offers Timeline, Community, Symptoms, Hospital visits, Kick counter, Contraction timer, Baby checklist, Health charts and Birth plan; baby mode offers Timeline, Community, Growth and Health & vaccines. Picking the item already in the other tab swaps the two. **Reset to default** brings back Timeline and Community. A tool in the bar opens just as it does from Tools, and Back returns to the tab you were on. The choice is saved to your account, so it follows you to other devices. Free users see a sample of the screen; if Plus ends, the bar goes back to the default and your choice returns if you subscribe again.
 - Reminders, Export my data, Contact support.
 - **Privacy:** "Share anonymous usage" and "Send crash reports" (both off by default), Blocked accounts, Privacy policy, Terms.
 - **Sign out** and **Delete account** (type DELETE to confirm).
@@ -111,7 +116,7 @@ All features in one place:
 
 ## Preparing for birth
 
-**Baby checklist.** It starts with 29 suggested items across six categories: Nursery, Clothing, Feeding, Health & Safety, Travel and Hospital Bag. Tick items off to see your overall progress. You can add your own items; the suggested items can't be removed.
+**Baby checklist.** It starts with 30 suggested items across six categories: Nursery, Clothing, Feeding, Health & Safety, Travel and Hospital Bag. Tick items off to see your overall progress. You can add your own items; the suggested items can't be removed.
 
 **Birth plan (Plus).** Choose your preferences in five sections:
 - Pain management
@@ -141,12 +146,12 @@ Reminders are set up on the phone itself, as soon as an appointment is saved. Th
 - **Safety:**
   - **Report** a post or comment as spam, harassment, medical misinformation or other. It disappears for you straight away.
   - **Block** a person to hide all their posts and comments from you. They aren't told.
-  - Manage your blocks in You → Blocked accounts.
+  - Manage your blocks in Profile → Blocked accounts.
 - **Moderators** (staff accounts set up by the team) see a Moderation screen with the open reports. For each report they can **Keep** it or **Remove** the post or comment for everyone.
 
 ## Baby has arrived
 
-From week 37, Home asks **"Has your baby arrived?"**. You can also go to **You → Baby has arrived** at any time.
+From week 37, Home asks **"Has your baby arrived?"**. You can also go to **Profile → Baby has arrived** at any time.
 
 1. A celebration screen opens: **Congratulations!**
 2. Confirm the baby's name (it's pre-filled if you chose one), birth date, and optionally weight, length and gender.
@@ -194,7 +199,7 @@ Baby mode has the same five tabs as pregnancy mode.
 - It can also help with your own recovery.
 - If you describe newborn warning signs, the answer always starts by telling you to get urgent help. These include fever under 3 months, blue lips, breathing trouble, floppiness, no wet diapers and refusing feeds.
 
-**You**
+**Profile**
 - The baby's details (Edit).
 - Your other babies.
 - A switch back to an active pregnancy, starting a new pregnancy, and adding another baby.
@@ -206,8 +211,8 @@ Removing a baby profile (Edit → Remove) deletes everything logged for that bab
 - **Who can see your data:** only you can read your journal. Community posts are visible to other signed-in members.
 - **Where it's stored:** in Google Firebase (Cloud Firestore). Chat photos are stored in Firebase Storage.
 - **What goes to the AI:** the AI provider receives your question, plus your pregnancy week and recent journal entries (or, in baby mode, your baby's age and recent feeds, diapers, sleep and health entries), but only when you use Ask.
-- **Analytics and crash reports:** both are opt-in (You → Privacy: "Share anonymous usage", "Send crash reports") and both are off by default. Neither includes health details or journal content. Nothing is used for advertising.
-- **Delete account:** You → Delete account, then type DELETE to confirm. This permanently removes your pregnancy and baby journals, chats, photos, community posts, comments and likes, and your login, then confirms it's done. For security you must have signed in within the last 15 minutes.
+- **Analytics and crash reports:** both are opt-in (Profile → Privacy: "Share anonymous usage", "Send crash reports") and both are off by default. Neither includes health details or journal content. Nothing is used for advertising.
+- **Delete account:** Profile → Delete account, then type DELETE to confirm. This permanently removes your pregnancy and baby journals, chats, photos, community posts, comments and likes, and your login, then confirms it's done. For security you must have signed in within the last 15 minutes.
 
 ## Known limitations in v1
 
@@ -216,8 +221,8 @@ These are known and recorded for follow-up:
 - **Offline:** on phones, the app works offline while it's open, and changes sync when you're back online. A "You're offline" strip shows under the screen title. Data saved while offline doesn't survive closing the app before you're back online.
 - **PDF attachments** in Ask are stored but not read by the AI.
 - **The PDF report** doesn't include kick and contraction sessions or the birth plan.
-- **Export for free users:** "Export my data" in You is a Plus feature, so free users can't export their data.
-- **Past pregnancies** can be read (You → Past pregnancies) but not edited.
+- **Export for free users:** "Export my data" in Profile is a Plus feature, so free users can't export their data.
+- **Past pregnancies** can be read (Profile → Past pregnancies) but not edited.
 - **Baby mode** has no reminders (e.g. feed reminders) and no PDF report yet.
 - **Email sign-ups** appear as "User" in Community (there's no display-name setting yet).
 - **Tools wording:** "Share timeline" says "Invite your partner to follow along", but it is a one-time share.

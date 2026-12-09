@@ -70,6 +70,12 @@ const BASE = `You are a supportive, knowledgeable assistant inside Bloom & Bump,
 ${SAFETY_RULES}`;
 
 /**
+ * The prompt for Ask. Pregnancy mode sends what the AI-journal toggle in Profile
+ * says (AI_JOURNAL_SUBTITLE.pregnancy in lib/aiConsentCopy.ts, app side); baby
+ * mode is buildBabyPrompt below. If you add, drop or rename a field read here,
+ * update that text too: __tests__/unit/pregnancyPromptFields.test.ts (root
+ * `npm test`) pins the fields read and fails until both are updated.
+ *
  * @param babyId baby mode: build the context from this baby (looked up under
  *   the caller's own users/{uid}); otherwise from the pregnancy.
  */
@@ -246,6 +252,13 @@ export function summarize24h(activities: FirebaseFirestore.DocumentData[], now =
   return out;
 }
 
+/**
+ * Baby-mode context. The person consents to exactly what this sends through the
+ * AI-journal toggle in Profile, whose text is AI_JOURNAL_SUBTITLE.baby in
+ * lib/aiConsentCopy.ts (app side). If you add, drop or rename a field read here,
+ * update that text too: __tests__/unit/babyPromptFields.test.ts (root `npm test`)
+ * pins the fields read and fails until both are updated.
+ */
 async function buildBabyPrompt(babySnap: FirebaseFirestore.DocumentSnapshot): Promise<string> {
   const b = babySnap.data()!;
   const birth = toDate(b.birthDate);

@@ -2517,7 +2517,7 @@ exports[`kit look (web) — dark components 1`] = `
       </View>
     </View>
     <View
-      accessibilityLabel="Two lines"
+      accessibilityLabel="Two lines, Value, Subtitle text"
       accessibilityRole="button"
       accessibilityState={
         {
@@ -2951,6 +2951,7 @@ exports[`kit look (web) — dark components 1`] = `
     </Text>
   </View>
   <View
+    accessibilityLabel="Chip"
     accessibilityRole="button"
     accessibilityState={
       {
@@ -3018,6 +3019,7 @@ exports[`kit look (web) — dark components 1`] = `
     </Text>
   </View>
   <View
+    accessibilityLabel="Selected"
     accessibilityRole="button"
     accessibilityState={
       {
@@ -4322,7 +4324,7 @@ exports[`kit look (web) — dark tab bar 1`] = `
     </View>
   </View>
   <View
-    accessibilityLabel="You"
+    accessibilityLabel="Profile"
     accessibilityRole="tab"
     accessibilityState={
       {
@@ -6983,7 +6985,7 @@ exports[`kit look (web) — light components 1`] = `
       </View>
     </View>
     <View
-      accessibilityLabel="Two lines"
+      accessibilityLabel="Two lines, Value, Subtitle text"
       accessibilityRole="button"
       accessibilityState={
         {
@@ -7417,6 +7419,7 @@ exports[`kit look (web) — light components 1`] = `
     </Text>
   </View>
   <View
+    accessibilityLabel="Chip"
     accessibilityRole="button"
     accessibilityState={
       {
@@ -7484,6 +7487,7 @@ exports[`kit look (web) — light components 1`] = `
     </Text>
   </View>
   <View
+    accessibilityLabel="Selected"
     accessibilityRole="button"
     accessibilityState={
       {
@@ -8788,7 +8792,7 @@ exports[`kit look (web) — light tab bar 1`] = `
     </View>
   </View>
   <View
-    accessibilityLabel="You"
+    accessibilityLabel="Profile"
     accessibilityRole="tab"
     accessibilityState={
       {

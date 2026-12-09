@@ -25,7 +25,7 @@ import {
   updateEntry,
   updatePregnancyDetails as updatePregnancyDetailsService,
   recalculateEntryWeeks,
-  reopenPregnancy,
+  undoArrival,
   calculatePregnancyWeek,
   daysUntilDueDate,
 } from '../services/firebase/pregnancyService';
@@ -57,7 +57,11 @@ interface PregnancyContextType {
   updateMilestone: (milestoneId: string, milestone: MilestoneFormData) => Promise<void>;
   /** True once "Baby has arrived" is set; the journal stays readable. */
   isCompleted: boolean;
-  undoBabyArrived: () => Promise<void>;
+  /**
+   * Undo "baby has arrived" for `pregnancyId`: reopens it and unlinks the given
+   * babies (see linkedBabyIds in lib/arrival.ts). Babies are kept.
+   */
+  undoBabyArrived: (pregnancyId: string, babyIds: string[]) => Promise<void>;
   getCurrentWeek: () => number;
   getDaysUntilDue: () => number;
 }
@@ -279,10 +283,13 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
     [uid, pregnancyId, dueMillis]
   );
 
-  const undoBabyArrived = useCallback(async () => {
-    if (!uid || !pregnancyId) throw new Error('No pregnancy');
-    await reopenPregnancy(uid, pregnancyId);
-  }, [uid, pregnancyId]);
+  const undoBabyArrived = useCallback(
+    async (id: string, babyIds: string[]) => {
+      if (!uid) throw new Error('Not signed in');
+      await undoArrival(uid, id, babyIds);
+    },
+    [uid]
+  );
 
   const addHospitalVisit = useCallback(
     async (visit: HospitalVisitFormData) => {

@@ -8,7 +8,7 @@ For what each variable means see [ENVIRONMENT.md](ENVIRONMENT.md). For how the p
 |---|---|---|
 | Node.js | **22.13+** (Expo SDK 58) | app and Cloud Functions (`functions/` targets Node 22) |
 | npm | comes with Node | |
-| Java | 21 (Temurin) | Firebase emulators, `npm run test:rules` |
+| Java | **21+** (Temurin) | Firebase emulators, `npm run test:rules` (the Firestore emulator won't start on Java 17 or older) |
 | Firebase CLI | installed as a dev dependency (`npx firebase …`) | deploy rules/functions, emulators |
 | EAS CLI | `npm i -g eas-cli` (≥ 20) | cloud builds & store submission |
 | Android Studio / Xcode | latest | only for local native builds / simulators |
@@ -64,7 +64,13 @@ Native modules that are missing are detected at runtime and skipped, so the jour
 ```bash
 npx tsc --noEmit -p .   # type check
 npm test                # unit + UI tests (Jest)
-npm run test:rules      # Firestore rules tests in the emulator (needs Java)
+npm run test:rules      # Firestore rules tests in the emulator (needs Java 21+)
+```
+
+`npm run test:rules` needs **Java 21 or newer** on the path (`java -version`). If your default Java is older, point this one command at a newer JDK without changing the system default, e.g. with Homebrew's OpenJDK:
+
+```bash
+JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home" npm run test:rules
 ```
 
 CI (`.github/workflows/ci.yml`) runs all three on every push/PR to `main` and `dev`.

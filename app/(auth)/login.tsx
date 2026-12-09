@@ -17,8 +17,7 @@ import {
   TextField,
   useToast,
 } from '../../components/ui';
-import * as WebBrowser from 'expo-web-browser';
-import { LEGAL } from '../../constants/legal';
+import { LegalLinks } from '../../components/shared/LegalLinks';
 import { Icon } from '../../components/ui/Icon';
 
 type AuthMode = 'signin' | 'signup';
@@ -285,29 +284,7 @@ export default function LoginScreen() {
             </PressableScale>
           </View>
 
-          <Text variant="caption" color="textMuted" align="center" style={styles.legal}>
-            By continuing you agree to our{' '}
-            <Text
-              variant="caption"
-              color="textSecondary"
-              accessibilityRole="link"
-              style={styles.link}
-              onPress={LEGAL.termsUrl ? () => WebBrowser.openBrowserAsync(LEGAL.termsUrl!) : undefined}
-            >
-              Terms
-            </Text>{' '}
-            and{' '}
-            <Text
-              variant="caption"
-              color="textSecondary"
-              accessibilityRole="link"
-              style={styles.link}
-              onPress={LEGAL.privacyUrl ? () => WebBrowser.openBrowserAsync(LEGAL.privacyUrl!) : undefined}
-            >
-              Privacy Policy
-            </Text>
-            .
-          </Text>
+          <LegalLinks lead="By continuing you agree to" style={styles.legal} />
 
         </View>
         </Animated.View>
@@ -400,6 +377,5 @@ const styles = StyleSheet.create({
   bottom: { marginTop: 'auto', paddingTop: SPACE.lg, alignItems: 'center', gap: SPACE.md },
   switch: { flexDirection: 'row', gap: SPACE.xs, alignItems: 'center', paddingVertical: SPACE.xs },
   legal: { paddingHorizontal: SPACE.xl },
-  link: { textDecorationLine: 'underline' },
   verify: { gap: SPACE.xxl, alignItems: 'center', maxWidth: 400, width: '100%' },
 });

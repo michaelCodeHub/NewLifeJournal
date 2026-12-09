@@ -8,22 +8,40 @@ import { haptics } from '../lib/haptics';
 import { Image } from 'expo-image';
 import { Icon, IconName } from './ui/Icon';
 import { useOptionalAuth } from '../context/AuthContext';
+import { useRouter } from 'expo-router';
+import type { TabBarMode } from '../constants/tabBar';
+import { useTabBarConfig } from '../hooks/useTabBarConfig';
 import { Text } from './ui';
 
 /**
- * Five tabs, icons only, always in this order. Linear-style line icons; the selected
- * tab only changes colour. `label` is what screen readers say. Ask isn't here: it
- * opens from the ✨ button at the top of every tab (components/chat/AskEntry.tsx).
+ * Five tabs, icons only: Home · slot A · slot B · Tools · Profile (QA F-05). The two
+ * slots are the person's choice (constants/tabBar.ts; Timeline and Community by
+ * default). Linear-style line icons; the selected tab only changes colour. `label`
+ * is what screen readers say. Ask isn't here: it opens from the ✨ button at the top
+ * of every tab (components/chat/AskEntry.tsx).
+ *
+ * Every tab route stays registered in the layouts; this bar only draws the 5
+ * configured items. Don't hide tabs with `href: null` (Expo Router then bounces an
+ * unpinned tab, opened from Tools → Views or a link, to Home).
  */
-const TABS: Record<string, { label: string; icon: IconName }> = {
+const FIXED: Record<'home' | 'tools' | 'profile', { label: string; icon: IconName }> = {
   home: { label: 'Home', icon: 'home-outline' },
-  timeline: { label: 'Timeline', icon: 'calendar-clear-outline' },
-  community: { label: 'Community', icon: 'people-outline' },
   tools: { label: 'Tools', icon: 'grid-outline' },
-  profile: { label: 'You', icon: 'person-circle-outline' },
+  profile: { label: 'Profile', icon: 'person-circle-outline' },
 };
 
-/** Photo shown on the "You" tab: the icon's size, a ring in the active colour when selected. */
+/** One drawn item: a tab route to switch to, or a tool screen to push. */
+interface BarItem {
+  key: string;
+  label: string;
+  icon: IconName;
+  /** The tab route this item switches to (absent for pushed tools). */
+  routeName?: string;
+  /** Path to push (pinned tools). */
+  push?: string;
+}
+
+/** Photo shown on the Profile tab: the icon's size, a ring in the active colour when selected. */
 const PHOTO = { size: 24, ring: 2 };
 
 function TabIcon({
@@ -90,7 +108,14 @@ function ActiveIndicator({ focused, color }: { focused: boolean; color: string }
  * only the icon fill and colour change, like Instagram. Every slot is a fixed
  * box, so swapping line → filled glyphs can't nudge the layout.
  */
-export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+export default function TabBar({
+  state,
+  emitter,
+  navigateToTab,
+  mode = 'pregnancy',
+}: BottomTabBarProps & { mode?: TabBarMode }) {
+  const router = useRouter();
+  const { slots: slotItems } = useTabBarConfig(mode);
   const { colors } = useTheme();
   const k = kit();
   // Fixed bar height (above the home-indicator inset): 52 (iOS / web), Material's 80dp on Android.
@@ -99,12 +124,26 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const auth = useOptionalAuth();
-  // Your profile photo stands in for the "You" icon once you have one.
+  // Your profile photo stands in for the Profile icon once you have one.
   const photo = auth?.userProfile?.picture ?? auth?.user?.photoURL ?? null;
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  // Six tabs on a 360dp phone leave 60dp each: narrow the Material pill so neighbours never touch.
-  const slots = state.routes.filter((r) => TABS[r.name]).length || 1;
-  const pillWidth = Math.min(INDICATOR.width, Math.floor(width / slots) - 8);
+  const items: BarItem[] = [
+    { key: 'home', ...FIXED.home, routeName: 'home' },
+    ...slotItems.map((i) =>
+      i.kind === 'tab'
+        ? { key: i.id, label: i.title, icon: i.icon, routeName: i.route }
+        : { key: i.id, label: i.title, icon: i.icon, push: i.route }
+    ),
+    { key: 'tools', ...FIXED.tools, routeName: 'tools' },
+    { key: 'profile', ...FIXED.profile, routeName: 'profile' },
+  ];
+  const current = state.routes[state.index]?.name;
+  // An unpinned Timeline / Community (opened from Tools → Views or a link) lights up
+  // Tools, where it's listed. Pushed tools cover the bar, so they never need a state.
+  const pinnedTabs = new Set(items.map((i) => i.routeName));
+  const selectedRoute = current && !pinnedTabs.has(current) && (current === 'timeline' || current === 'community') ? 'tools' : current;
+  // Five tabs on a 360dp phone leave 72dp each: narrow the Material pill so neighbours never touch.
+  const pillWidth = Math.min(INDICATOR.width, Math.floor(width / items.length) - 8);
 
   // Android: hide the bar while typing so it doesn't sit on top of the keyboard.
   useEffect(() => {
@@ -133,35 +172,44 @@ export default function TabBar({ state, emitter, navigateToTab }: BottomTabBarPr
         },
       ]}
     >
-      {state.routes.map((route, index) => {
-        const meta = TABS[route.name];
-        if (!meta) return null;
-        const focused = state.index === index;
+      {items.map((item) => {
+        const route = item.routeName ? state.routes.find((r) => r.name === item.routeName) : undefined;
+        // A tab item whose route isn't registered (shouldn't happen) isn't drawn.
+        if (item.routeName && !route) return null;
+        const focused = !!item.routeName && item.routeName === selectedRoute;
         const color = focused ? colors.primaryDark : colors.textMuted;
         return (
           <Pressable
-            key={route.key}
+            key={item.key}
             onPress={() => {
-              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) {
+              if (item.push) {
+                // A pinned tool: push it exactly as Tools does; Back returns here.
                 haptics.selection();
-                navigateToTab(route.key);
+                router.push(item.push as any);
+                return;
+              }
+              const event = emitter.emit({ type: 'tabPress', target: route!.key, canPreventDefault: true });
+              // Tools lit up for an unpinned Timeline / Community still switches to Tools.
+              if (current !== item.routeName && !event.defaultPrevented) {
+                haptics.selection();
+                navigateToTab(route!.key);
               }
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={meta.label}
+            aria-selected={focused}
+            accessibilityLabel={item.label}
             android_ripple={k.touch === 'ripple' ? { color: colors.ripple, borderless: true, radius: pillWidth / 2 } : undefined}
             style={styles.item}
           >
             {indicator ? (
               <View style={[styles.indicator, { width: pillWidth }]}>
                 <ActiveIndicator focused={focused} color={colors.primaryLight} />
-                <TabIcon route={route.name} icon={meta.icon} color={color} focused={focused} photo={photo} />
+                <TabIcon route={item.key} icon={item.icon} color={color} focused={focused} photo={photo} />
               </View>
             ) : (
               <View style={styles.iconBox}>
-                <TabIcon route={route.name} icon={meta.icon} color={color} focused={focused} photo={photo} />
+                <TabIcon route={item.key} icon={item.icon} color={color} focused={focused} photo={photo} />
               </View>
             )}
           </Pressable>

@@ -241,3 +241,18 @@ describe('generateReportHTML', () => {
     expect(html).toContain('Emma');
   });
 });
+
+// ─── reportFileName (QA F-09) ─────────────────────────────────────────────────
+
+describe('reportFileName', () => {
+  const { reportFileName } = jest.requireActual('../../utils/exportUtils') as typeof import('../../utils/exportUtils');
+
+  it('is the app and the local date, with no personal name', () => {
+    expect(reportFileName(new Date(2026, 11, 7))).toBe('Bloom & Bump report - 2026-12-07.pdf');
+    expect(reportFileName(new Date(2027, 0, 3, 23, 59))).toBe('Bloom & Bump report - 2027-01-03.pdf');
+  });
+
+  it("defaults to today", () => {
+    expect(reportFileName()).toMatch(/^Bloom & Bump report - \d{4}-\d{2}-\d{2}\.pdf$/);
+  });
+});

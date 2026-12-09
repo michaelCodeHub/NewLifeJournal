@@ -14,6 +14,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -23,6 +24,7 @@ import {
   setLogLevel,
   Timestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 // Denied writes are the point of most tests; don't log each one as a warning.
@@ -132,6 +134,71 @@ describe('users/{uid}', () => {
     await seed('users/alice', { ...profile, subscription: { tier: 'free' } });
     await assertFails(updateDoc(doc(asUser('alice'), 'users/alice'), { 'subscription.tier': 'premium' }));
   });
+
+  // QA F-05: bottom-bar slots. The rules check the shape only, not Plus (the app
+  // resolves non-Plus users to the default bar).
+  describe('tabBar', () => {
+    it('lets the owner save a valid config per mode, or both, on create and update', async () => {
+      const db = asUser('alice');
+      await assertSucceeds(setDoc(doc(db, 'users/alice'), { ...profile, tabBar: { pregnancy: ['symptoms', 'charts'] } }));
+      await assertSucceeds(updateDoc(doc(db, 'users/alice'), { 'tabBar.baby': ['growth', 'timeline'] }));
+      await assertSucceeds(updateDoc(doc(db, 'users/alice'), { 'tabBar.pregnancy': ['community', 'timeline'] }));
+      await assertSucceeds(
+        updateDoc(doc(db, 'users/alice'), { tabBar: { pregnancy: ['timeline', 'community'], baby: ['health', 'community'] } })
+      );
+    });
+
+    it.each([
+      ['too short', { 'tabBar.pregnancy': ['symptoms'] }],
+      ['too long', { 'tabBar.pregnancy': ['symptoms', 'visits', 'charts'] }],
+      ['empty', { 'tabBar.pregnancy': [] }],
+      ['unknown id', { 'tabBar.pregnancy': ['symptoms', 'reminders'] }],
+      ["Ask isn't offered", { 'tabBar.pregnancy': ['chat', 'timeline'] }],
+      ["the other mode's id", { 'tabBar.baby': ['symptoms', 'timeline'] }],
+      ['duplicate', { 'tabBar.pregnancy': ['visits', 'visits'] }],
+      ['not a list', { 'tabBar.pregnancy': 'symptoms,visits' }],
+      ['unknown mode', { 'tabBar.toddler': ['timeline', 'community'] }],
+      ['not a map', { tabBar: ['timeline', 'community'] }],
+      ['non-string ids', { 'tabBar.pregnancy': [1, 2] }],
+    ])('rejects %s', async (_label, patch) => {
+      await seed('users/alice', profile);
+      await assertFails(updateDoc(doc(asUser('alice'), 'users/alice'), patch));
+    });
+
+    it('rejects an invalid config on create too', async () => {
+      await assertFails(setDoc(doc(asUser('alice'), 'users/alice'), { ...profile, tabBar: { pregnancy: ['visits', 'visits'] } }));
+    });
+
+    it("rejects writing another user's tabBar", async () => {
+      await seed('users/alice', profile);
+      await assertFails(updateDoc(doc(asUser('bob'), 'users/alice'), { 'tabBar.pregnancy': ['symptoms', 'visits'] }));
+    });
+
+    it("an invalid stored value for one mode doesn't block saving the other mode (QA)", async () => {
+      await seed('users/alice', { ...profile, tabBar: { baby: ['timeline', 'oldid'] } });
+      const db = asUser('alice');
+      await assertSucceeds(updateDoc(doc(db, 'users/alice'), { 'tabBar.pregnancy': ['symptoms', 'visits'] }));
+      // The mode being changed is still checked.
+      await assertFails(updateDoc(doc(db, 'users/alice'), { 'tabBar.pregnancy': ['symptoms', 'oldid'] }));
+      await assertFails(updateDoc(doc(db, 'users/alice'), { 'tabBar.baby': ['timeline', 'stillbad'] }));
+      // Fixing the bad mode works.
+      await assertSucceeds(updateDoc(doc(db, 'users/alice'), { 'tabBar.baby': ['growth', 'timeline'] }));
+    });
+
+    it('a whole-map write keeps an unchanged stored mode, but checks a changed one', async () => {
+      await seed('users/alice', { ...profile, tabBar: { baby: ['timeline', 'oldid'], pregnancy: ['timeline', 'community'] } });
+      const db = asUser('alice');
+      await assertSucceeds(
+        updateDoc(doc(db, 'users/alice'), { tabBar: { baby: ['timeline', 'oldid'], pregnancy: ['visits', 'timeline'] } })
+      );
+      await assertFails(updateDoc(doc(db, 'users/alice'), { tabBar: { baby: ['timeline', 'newbad'], pregnancy: ['visits', 'timeline'] } }));
+    });
+
+    it('an old stored value never blocks saving other fields', async () => {
+      await seed('users/alice', { ...profile, tabBar: { pregnancy: ['removedfeature', 'timeline'] } });
+      await assertSucceeds(updateDoc(doc(asUser('alice'), 'users/alice'), { currentMode: 'baby', lastLogin: Timestamp.now() }));
+    });
+  });
 });
 
 describe('users/{uid}/pregnancies and subcollections', () => {
@@ -223,6 +290,41 @@ describe('babies', () => {
     await assertFails(getDocs(collection(bob, 'users/alice/babies/b1/activities')));
     await assertFails(setDoc(doc(bob, 'users/alice/babies/b1/activities/a2'), { type: 'diaper' }));
     await assertFails(getDoc(doc(asGuest(), 'users/alice/babies/b1')));
+  });
+
+  // QA F-01: undo "Baby has arrived" unlinks both sides in one batch
+  // (services/firebase/pregnancyService.ts undoArrival).
+  it('lets the owner undo "Baby has arrived": reopen the pregnancy and clear fromPregnancyId, together', async () => {
+    await seed('users/alice/pregnancies/p1', {
+      status: 'completed',
+      completedAt: Timestamp.now(),
+      birthDate: Timestamp.now(),
+      transitionedToBabyId: 'b1',
+    });
+    await seed('users/alice/babies/b1', { ...baby, fromPregnancyId: 'p1' });
+    const unlink = (db: ReturnType<typeof asUser>) => {
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'users/alice/pregnancies/p1'), {
+        status: 'active',
+        completedAt: deleteField(),
+        birthDate: deleteField(),
+        transitionedToBabyId: deleteField(),
+        updatedAt: Timestamp.now(),
+      });
+      batch.update(doc(db, 'users/alice/babies/b1'), { fromPregnancyId: deleteField(), updatedAt: Timestamp.now() });
+      return batch.commit();
+    };
+
+    await assertFails(unlink(asUser('bob')));
+    await assertSucceeds(unlink(asUser('alice')));
+
+    const alice = asUser('alice');
+    const preg = (await getDoc(doc(alice, 'users/alice/pregnancies/p1'))).data()!;
+    const kept = (await getDoc(doc(alice, 'users/alice/babies/b1'))).data()!;
+    expect(preg.status).toBe('active');
+    expect(preg).not.toHaveProperty('transitionedToBabyId');
+    expect(kept).not.toHaveProperty('fromPregnancyId');
+    expect(kept.name).toBe('Aria'); // the profile is kept
   });
 
   it("lets the owner switch currentMode to 'baby' on their profile", async () => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { haptics } from '../../lib/haptics';
+import { ariaFromState } from '../../lib/a11y';
 import { kit, useTheme } from '../../context/ThemeContext';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -43,6 +44,7 @@ export function PressableScale({
   const ripple = touch === 'ripple';
   const highlight = touch === 'highlight';
   const pressed = useSharedValue(0);
+  const a11yState = { disabled: !!disabled, ...(rest.accessibilityState ?? {}) };
 
   const animatedStyle = useAnimatedStyle(() =>
     highlight
@@ -58,7 +60,8 @@ export function PressableScale({
       {...rest}
       disabled={disabled}
       accessibilityRole={rest.accessibilityRole ?? 'button'}
-      accessibilityState={{ disabled: !!disabled, ...(rest.accessibilityState ?? {}) }}
+      accessibilityState={a11yState}
+      {...ariaFromState(a11yState)}
       android_ripple={ripple ? (android_ripple ?? { color: colors.ripple }) : android_ripple}
       onPressIn={(e) => {
         // iOS highlights at once; scale eases in.

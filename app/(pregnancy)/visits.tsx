@@ -26,10 +26,9 @@ import {
   TextField,
   useToast,
 } from '../../components/ui';
-import { longDate, VISIT_TYPES, visitIcon, visitTitle } from '../../lib/journal';
+import { longDate, validateBloodPressure, VISIT_TYPES, visitIcon, visitTitle } from '../../lib/journal';
 import type { HospitalVisit } from '../../types';
 
-const BP_PATTERN = /^\d{2,3}\s*\/\s*\d{2,3}$/;
 
 const VISIT_TYPE_OPTIONS = VISIT_TYPES.map((t) => ({ value: t.label, label: t.label, icon: t.icon }));
 
@@ -141,7 +140,8 @@ export default function VisitsScreen() {
     if (!label) next.type = 'Describe the visit type';
     const w = weight.trim() ? Number(weight.replace(',', '.')) : undefined;
     if (weight.trim() && (!Number.isFinite(w) || w! < 25 || w! > 250)) next.weight = 'Enter a weight in kg (25–250)';
-    if (bp.trim() && !BP_PATTERN.test(bp.trim())) next.bp = 'Use the format 120/80';
+    const bpError = validateBloodPressure(bp);
+    if (bpError) next.bp = bpError;
     setErrors(next);
     if (Object.keys(next).length) return;
 

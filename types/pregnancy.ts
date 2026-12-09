@@ -87,7 +87,7 @@ export interface Contraction {
   startTime: Timestamp;
   endTime: Timestamp;
   durationSeconds: number;   // endTime - startTime in seconds
-  intervalSeconds?: number;  // seconds since previous contraction ended
+  intervalSeconds?: number;  // seconds since previous contraction STARTED (start to start); sessions saved before Dec 2026 hold end→start — derive from startTime instead
 }
 
 export interface ContractionSession {
@@ -98,7 +98,7 @@ export interface ContractionSession {
   contractions: Contraction[];
   durationMinutes: number;   // total session length
   averageDurationSeconds: number;
-  averageIntervalSeconds: number;
+  averageIntervalSeconds: number; // start to start; older docs hold end→start — screens derive it from contractions[].startTime
   notes?: string;
   createdAt: Timestamp;
 }

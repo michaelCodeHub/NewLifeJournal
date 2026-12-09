@@ -8,8 +8,8 @@ import { Theme, useTheme, useThemedStyles, GUTTER, RADIUS, SPACE } from '../../c
 import { FREE_AI_MESSAGE_LIMIT } from '../../types/subscription';
 import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Screen, SectionHeader, Text, useToast } from '../../components/ui';
 import { FooterBar } from '../../components/insights/FooterBar';
-import * as WebBrowser from 'expo-web-browser';
-import { LEGAL } from '../../constants/legal';
+import { LegalLink } from '../../components/shared/LegalLinks';
+import { noPlansCopy } from '../../lib/paywallCopy';
 
 /* ------------------------------------------------------------ comparison */
 
@@ -137,13 +137,17 @@ export default function PaywallScreen() {
     }
   }, [restore, toast]);
 
+  const noPlans = noPlansCopy(Platform.OS, __DEV__);
+  // Web can't sell subscriptions (QA F-08b): no purchase or restore buttons, no store
+  // terms. It shows the features and where to subscribe; the close button stays.
+  const sellsHere = Platform.OS !== 'web';
   const store = Platform.OS === 'ios' ? 'Apple ID' : Platform.OS === 'android' ? 'Google Play account' : 'store account';
 
   const footer = isPremium ? (
     <FooterBar>
       <Button title="Done" size="lg" fullWidth onPress={close} />
     </FooterBar>
-  ) : (
+  ) : !sellsHere ? undefined : (
     <FooterBar>
       <Button
         title={selected ? `Continue with ${selected.title}` : 'Plans unavailable'}
@@ -198,13 +202,11 @@ export default function PaywallScreen() {
             </View>
           ) : (
             <Card style={styles.noPlans}>
-              <IconTile name="cloud-offline-outline" tone="neutral" size={36} />
+              <IconTile name={noPlans.icon} tone="neutral" size={36} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="bodyMedium">Plans aren’t available yet</Text>
+                <Text variant="bodyMedium">{noPlans.title}</Text>
                 <Text variant="footnote" color="textSecondary">
-                  {__DEV__
-                    ? 'RevenueCat/store products haven’t been configured for this build. See MONETIZATION_PLAN.md for setup steps.'
-                    : 'Please check your connection and try again in a moment.'}
+                  {noPlans.body}
                 </Text>
               </View>
             </Card>
@@ -244,33 +246,13 @@ export default function PaywallScreen() {
 
       {!isPremium ? (
         <Text variant="caption" color="textMuted" align="center" style={styles.legal}>
-          Payment is charged to your {store}. Subscriptions renew automatically unless cancelled at least 24 hours before
-          the end of the period. Manage or cancel any time in your account settings.
-          {LEGAL.termsUrl || LEGAL.privacyUrl ? ' See our ' : null}
-          {LEGAL.termsUrl ? (
-            <Text
-              variant="caption"
-              color="textSecondary"
-              accessibilityRole="link"
-              style={styles.link}
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.termsUrl!)}
-            >
-              Terms
-            </Text>
-          ) : null}
-          {LEGAL.termsUrl && LEGAL.privacyUrl ? ' and ' : null}
-          {LEGAL.privacyUrl ? (
-            <Text
-              variant="caption"
-              color="textSecondary"
-              accessibilityRole="link"
-              style={styles.link}
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.privacyUrl!)}
-            >
-              Privacy Policy
-            </Text>
-          ) : null}
-          {LEGAL.termsUrl || LEGAL.privacyUrl ? '.' : null}
+          {/* Store-charge terms only where the app sells (F-08b); the legal links everywhere. */}
+          {sellsHere
+            ? `Payment is charged to your ${store}. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel any time in your account settings. `
+            : null}
+          {/* App Store review needs both named on the paywall (F-06b). */}
+          {'See our '}
+          <LegalLink doc="terms" /> and <LegalLink doc="privacy" />.
         </Text>
       ) : null}
     </Screen>
@@ -382,5 +364,4 @@ const makeStyles = ({ colors }: Theme) =>
     planTitleRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
     noPlans: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     legal: { paddingHorizontal: SPACE.sm },
-    link: { textDecorationLine: 'underline' },
   });

@@ -24,6 +24,10 @@ import {
   useToast,
 } from '../ui';
 import { LEGAL } from '../../constants/legal';
+import { LegalRow } from '../shared/LegalLinks';
+import { useTabBarConfig } from '../../hooks/useTabBarConfig';
+import { useBabyMode } from '../../hooks/useBabyMode';
+import { AI_JOURNAL_SUBTITLE } from '../../lib/aiConsentCopy';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
 import { applyAnalyticsConsent } from '../../services/monitoring/analytics';
 import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
@@ -43,36 +47,36 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
   const { colors } = useTheme();
   return (
     <>
-      <PressableScale
-        onPress={openEdit}
-        accessibilityLabel={`${name}. Edit profile`}
-        style={[styles.profileHead, { paddingTop: SPACE.md }]}
-      >
-        <LinearGradient
-          colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.avatarRing}
-        >
-          <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
-            <PersonAvatar photo={photo} name={name} size={80} />
+      {/* One pressable for the photo and name, the button beside it: a button
+          inside a pressable nests <button>s on web (QA F-14). */}
+      <View style={[styles.profileHead, { paddingTop: SPACE.md }]}>
+        <PressableScale onPress={openEdit} accessibilityLabel={`${name}. Edit profile`} style={styles.profileHead}>
+          <LinearGradient
+            colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.avatarRing}
+          >
+            <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
+              <PersonAvatar photo={photo} name={name} size={80} />
+            </View>
+          </LinearGradient>
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <View style={styles.nameRow}>
+              <Text variant="title2" numberOfLines={1}>
+                {name}
+              </Text>
+              <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
+            </View>
+            {user?.email ? (
+              <Text variant="footnote" color="textMuted" numberOfLines={1}>
+                {user.email}
+              </Text>
+            ) : null}
           </View>
-        </LinearGradient>
-        <View style={{ alignItems: 'center', gap: 4 }}>
-          <View style={styles.nameRow}>
-            <Text variant="title2" numberOfLines={1}>
-              {name}
-            </Text>
-            <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
-          </View>
-          {user?.email ? (
-            <Text variant="footnote" color="textMuted" numberOfLines={1}>
-              {user.email}
-            </Text>
-          ) : null}
-        </View>
+        </PressableScale>
         <Button title="Edit profile" icon="create-outline" size="sm" variant="secondary" onPress={openEdit} />
-      </PressableScale>
+      </View>
 
       {!isPremium ? (
         <Card tone="tinted" tint="plumTint" style={styles.upsell}>
@@ -128,18 +132,21 @@ export function PastPregnancies({ exclude = [] }: { exclude?: (string | undefine
 export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const babyMode = useBabyMode();
   const { themeMode, setThemeMode } = useTheme();
   const consent = useConsent();
   const isModerator = useIsModerator(user?.uid);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const version = Constants.expoConfig?.version ?? '1.0.0';
+  const tabBarLocked = !useTabBarConfig(babyMode ? 'baby' : 'pregnancy').canCustomise;
 
   return (
     <>
       <View>
         <SectionHeader title="Appearance" />
         <SegmentedControl<ThemeMode>
+          accessibilityLabel="Appearance"
           value={themeMode}
           onChange={setThemeMode}
           options={[
@@ -148,6 +155,18 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             { value: 'dark', label: 'Dark' },
           ]}
         />
+        <Card padded={false} style={{ marginTop: SPACE.md }}>
+          {/* QA F-05: Plus only; free users get the gated preview, so the row carries the Plus tag. */}
+          <ListRow
+            icon="swap-horizontal-outline"
+            tone="neutral"
+            title="Bottom bar"
+            subtitle="Choose your second and third tabs"
+            value={tabBarLocked ? 'Plus' : undefined}
+            onPress={() => router.push('/(pregnancy)/bottombar')}
+            last
+          />
+        </Card>
       </View>
 
       {appRows || isModerator || LEGAL.supportEmail ? (
@@ -212,7 +231,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             icon="chatbubble-ellipses-outline"
             tone="neutral"
             title="AI assistant uses my journal"
-            subtitle="Ask personalises answers with your week, symptoms and visits. Turn off to stop sharing them."
+            subtitle={babyMode ? AI_JOURNAL_SUBTITLE.baby : AI_JOURNAL_SUBTITLE.pregnancy}
             chevron={false}
             right={
               <Switch
@@ -224,22 +243,8 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
             }
           />
           <ListRow icon="ban-outline" tone="neutral" title="Blocked accounts" onPress={() => router.push('/(pregnancy)/blocked')} />
-          {LEGAL.privacyUrl ? (
-            <ListRow
-              icon="shield-checkmark-outline"
-              tone="neutral"
-              title="Privacy policy"
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.privacyUrl!)}
-            />
-          ) : null}
-          {LEGAL.termsUrl ? (
-            <ListRow
-              icon="document-text-outline"
-              tone="neutral"
-              title="Terms of service"
-              onPress={() => WebBrowser.openBrowserAsync(LEGAL.termsUrl!)}
-            />
-          ) : null}
+          <LegalRow doc="privacy" />
+          <LegalRow doc="terms" />
           <ListRow icon="lock-closed-outline" tone="neutral" title="Your data" value="Never sold or shared" chevron={false} last />
         </Card>
       </View>
