@@ -3,6 +3,7 @@ import { StyleProp, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme, BRAND_GRADIENT } from '../../context/ThemeContext';
+import { Text } from './Text';
 
 const MARK_TEAL = require('../../assets/brand/mark-teal.png');
 const MARK_WHITE = require('../../assets/brand/mark-white.png');
@@ -76,20 +77,22 @@ export function BrandGradient({ style, children }: { style?: StyleProp<ViewStyle
   );
 }
 
-const WORDMARK_TEAL = require('../../assets/brand/wordmark-teal.png');
-const WORDMARK_WHITE = require('../../assets/brand/wordmark-white.png');
-const WORDMARK_RATIO = 749 / 110;
-
-/** Serif "Zamevi" logotype only (cropped from the official horizontal logo). For top bars. */
+/**
+ * The Zamevi wordmark for top bars. Until the Zamevi artwork arrives this is the
+ * name set in the kit's type (the old wordmark images show the previous name).
+ * When it lands, render the new image here at `height` (keep the label).
+ */
 export function BrandWordmark({ height = 20, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
-  const { isDark } = useTheme();
-  const white = tone === 'white' || (tone === 'auto' && isDark);
+  const white = tone === 'white';
   return (
-    <Image
-      source={white ? WORDMARK_WHITE : WORDMARK_TEAL}
-      style={{ height, width: height * WORDMARK_RATIO }}
-      contentFit="contain"
+    <Text
+      variant="largeTitle"
+      color="primary"
       accessibilityLabel="Zamevi"
-    />
+      numberOfLines={1}
+      style={[{ fontSize: height, lineHeight: Math.round(height * 1.25) }, white ? { color: '#FFFFFF' } : null]}
+    >
+      Zamevi
+    </Text>
   );
 }
