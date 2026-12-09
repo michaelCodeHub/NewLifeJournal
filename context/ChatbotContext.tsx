@@ -25,7 +25,7 @@ import {
 import { trackEvent } from '../services/monitoring/analytics';
 import { logError } from '../services/monitoring/errorLogger';
 import { withNetworkTrace } from '../services/monitoring/networkTrace';
-import { AI_ERROR_COPY, friendlyAiError } from '../services/ai/errors';
+import { AI_ERROR_COPY, codeOf, friendlyAiError } from '../services/ai/errors';
 
 export interface PickedAttachment {
   uri: string;
@@ -301,6 +301,8 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       logError(err, { screen: 'chat', action: 'sendMessage' });
       setError(friendlyAiError(err));
       trackEvent('chat_message_sent', { success: false });
+      // The aiChat function answers 'resource-exhausted' when the free or fair-use limit is hit.
+      if (codeOf(err) === 'resource-exhausted') trackEvent('ai_limit_reached', { plan: isPremium ? 'plus' : 'free' });
 
       // Save error message to show in chat
       if (user && scope) {

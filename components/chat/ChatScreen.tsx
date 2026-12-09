@@ -280,7 +280,12 @@ export default function ChatScreen() {
   if (!consent.ai) {
     return (
       <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
-        <AiConsent onAgree={() => setConsent({ ai: true })} />
+        <AiConsent
+          onAgree={() => {
+            setConsent({ ai: true });
+            trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
+          }}
+        />
       </Screen>
     );
   }
