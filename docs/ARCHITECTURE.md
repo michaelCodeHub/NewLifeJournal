@@ -1,4 +1,4 @@
-# Architecture — how Bloom & Bump works "without a backend"
+# Architecture — how Zamevi works "without a backend"
 
 ## Short answer
 

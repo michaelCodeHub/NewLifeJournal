@@ -1,4 +1,4 @@
-# Bloom & Bump UI kit
+# Zamevi UI kit
 
 Direction: **Linear × Plum**. Calm, precise, quiet, compact (14px body, 40px inputs, 38px buttons — see `CONTROL` tokens). Cool near-white canvas, white
 surfaces separated by hairline borders (not heavy shadows), Inter on a strict

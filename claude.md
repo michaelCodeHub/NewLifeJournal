@@ -1,4 +1,4 @@
-# Bloom & Bump — project guide for Claude
+# Zamevi — project guide for Claude
 
 Pregnancy + baby journal app (Expo / React Native) on Firebase. Two modes, chosen by `users/{uid}.currentMode`: pregnancy and baby (baby mode can be switched off with `constants/features.ts` → `BABY_MODE_ENABLED`).
 

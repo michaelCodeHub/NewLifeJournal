@@ -60,7 +60,7 @@ const spokenMine = (content: string, attachments: number) =>
 
 /* -------------------------------------------------------- AssistantAvatar */
 
-/** The assistant's face in the conversation: the Bloom & Bump mark, round. */
+/** The assistant's face in the conversation: the Zamevi mark, round. */
 export function AssistantAvatar({ size = 28 }: { size?: number }) {
   return <BrandTile size={size} style={{ borderRadius: size / 2 }} />;
 }

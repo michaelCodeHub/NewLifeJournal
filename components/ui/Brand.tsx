@@ -14,7 +14,7 @@ const MARK_RATIO = 693 / 1000;
 const LOGO_RATIO = 1126 / 440;
 
 /**
- * The official Bloom & Bump artwork. Always use these instead of re-drawing the
+ * The official Zamevi artwork. Always use these instead of re-drawing the
  * logo, so the brand stays exact. Variants pick teal or white for the theme.
  */
 
@@ -27,7 +27,7 @@ export function BrandMark({ height = 32, tone = 'auto' }: { height?: number; ton
       source={white ? MARK_WHITE : MARK_TEAL}
       style={{ height, width: height * MARK_RATIO }}
       contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
+      accessibilityLabel="Zamevi"
     />
   );
 }
@@ -41,7 +41,7 @@ export function BrandLogo({ height = 40, tone = 'auto' }: { height?: number; ton
       source={white ? LOGO_WHITE : LOGO_TEAL}
       style={{ height, width: height * LOGO_RATIO }}
       contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
+      accessibilityLabel="Zamevi"
     />
   );
 }
@@ -80,7 +80,7 @@ const WORDMARK_TEAL = require('../../assets/brand/wordmark-teal.png');
 const WORDMARK_WHITE = require('../../assets/brand/wordmark-white.png');
 const WORDMARK_RATIO = 749 / 110;
 
-/** Serif "Bloom & Bump" logotype only (cropped from the official horizontal logo). For top bars. */
+/** Serif "Zamevi" logotype only (cropped from the official horizontal logo). For top bars. */
 export function BrandWordmark({ height = 20, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
   const { isDark } = useTheme();
   const white = tone === 'white' || (tone === 'auto' && isDark);
@@ -89,7 +89,7 @@ export function BrandWordmark({ height = 20, tone = 'auto' }: { height?: number;
       source={white ? WORDMARK_WHITE : WORDMARK_TEAL}
       style={{ height, width: height * WORDMARK_RATIO }}
       contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
+      accessibilityLabel="Zamevi"
     />
   );
 }

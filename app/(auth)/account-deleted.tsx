@@ -18,7 +18,7 @@ export default function AccountDeletedScreen() {
           Your account and all data have been deleted.
         </Text>
         <Text variant="callout" color="textSecondary" align="center">
-          Thank you for using Bloom & Bump. We wish you and your family all the best.
+          Thank you for using Zamevi. We wish you and your family all the best.
         </Text>
       </Animated.View>
       <Button title="Done" size="lg" fullWidth onPress={() => router.replace('/(auth)/login')} />

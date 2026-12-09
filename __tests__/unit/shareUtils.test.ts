@@ -170,9 +170,9 @@ describe('generateTimelineText', () => {
     expect(text).toContain('Hospital visits: 2');
   });
 
-  it('contains "Shared from Bloom & Bump"', () => {
+  it('contains "Shared from Zamevi"', () => {
     const text = generateTimelineText(makePregnancy(), [], [], [], 20);
-    expect(text).toContain('Shared from Bloom & Bump');
+    expect(text).toContain('Shared from Zamevi');
   });
 
   it('shows milestones section when milestones exist', () => {
@@ -293,8 +293,8 @@ describe('generateTimelineHTML', () => {
     expect(html).toContain('Heard the heartbeat!');
   });
 
-  it('contains "Shared from Bloom & Bump" in the footer', () => {
+  it('contains "Shared from Zamevi" in the footer', () => {
     const html = generateTimelineHTML(makePregnancy(), [], [], [], 20);
-    expect(html).toContain('Shared from Bloom & Bump');
+    expect(html).toContain('Shared from Zamevi');
   });
 });

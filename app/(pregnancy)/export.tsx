@@ -65,7 +65,7 @@ export default function ExportScreen() {
           trackEvent('data_exported', { action: 'pdf' });
           toast.show('Choose “Save as PDF” in the print dialog to keep a copy');
         } else {
-          toast.show('PDF export is available in the Bloom & Bump app', 'info');
+          toast.show('PDF export is available in the Zamevi app', 'info');
         }
         return;
       }

@@ -3,7 +3,7 @@ import { useColorScheme, Platform, TextStyle, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * Bloom & Bump design system.
+ * Zamevi design system.
  *
  * Direction: "Linear x Plum" — calm, precise, quiet. Cool near-white canvas,
  * white surfaces separated by hairline borders (not heavy shadows), Inter on a

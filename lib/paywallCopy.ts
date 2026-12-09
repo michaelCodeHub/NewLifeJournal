@@ -8,7 +8,7 @@ export function noPlansCopy(os: string, isDev: boolean): { title: string; body: 
   if (os === 'web') {
     return {
       title: 'Subscribe in the app',
-      body: 'Subscriptions are available in the Bloom & Bump app for iPhone and Android.',
+      body: 'Subscriptions are available in the Zamevi app for iPhone and Android.',
       icon: 'download-outline',
     };
   }

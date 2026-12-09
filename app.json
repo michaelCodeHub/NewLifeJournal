@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Bloom & Bump",
+    "name": "Zamevi",
     "slug": "newlifejournal",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -172,9 +172,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Bloom & Bump to access your photos to share with the AI assistant.",
+          "photosPermission": "Allow Zamevi to access your photos to share with the AI assistant.",
           "microphonePermission": false,
-          "cameraPermission": "Allow Bloom & Bump to use the camera to take photos for the AI assistant."
+          "cameraPermission": "Allow Zamevi to use the camera to take photos for the AI assistant."
         }
       ],
       "expo-document-picker",
