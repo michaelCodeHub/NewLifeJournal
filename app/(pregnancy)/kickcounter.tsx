@@ -37,7 +37,6 @@ import {
 import { haptics } from '../../lib/haptics';
 import { perDay } from '../../lib/journal';
 import { useStoredSession } from '../../hooks/useStoredSession';
-import { trackEvent } from '../../services/monitoring/analytics';
 
 interface LiveKicks {
   startedAt: number;
@@ -123,7 +122,6 @@ export default function KickCounterScreen() {
     kicksRef.current = next;
     setKicks(next);
     saveLive({ startedAt: startedAtRef.current, kicks: next });
-    trackEvent('kick_counted');
     if (next.length === GOAL) toast.show(`${GOAL} movements — goal reached`);
   }, [toast, saveLive]);
 
