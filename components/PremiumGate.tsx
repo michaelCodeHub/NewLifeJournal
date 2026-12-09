@@ -2,7 +2,9 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconName } from './ui/Icon';
-import { useRouter } from 'expo-router';
+import { useSegments } from 'expo-router';
+import { useOpenPaywall } from '../hooks/useOpenPaywall';
+import { paywallSourceFromSegments } from '../lib/paywallSource';
 import { useSubscription } from '../context/SubscriptionContext';
 import { GUTTER, SPACE, useTheme } from '../context/ThemeContext';
 import { Button, EmptyState, IconTile, Pill, Screen, Text } from './ui';
@@ -36,11 +38,9 @@ interface PremiumGateProps {
 export default function PremiumGate({ title, description, icon = 'sparkles', preview, header = true, children }: PremiumGateProps) {
   const { isPremium } = useSubscription();
   const { colors } = useTheme();
-  const router = useRouter();
+  const openPaywall = useOpenPaywall(paywallSourceFromSegments(useSegments()));
 
   if (isPremium) return <>{children}</>;
-
-  const openPaywall = () => router.push('/(pregnancy)/paywall');
 
   if (!preview) {
     const card = (
