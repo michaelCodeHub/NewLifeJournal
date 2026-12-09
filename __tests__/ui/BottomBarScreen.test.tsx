@@ -1,6 +1,7 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { ThemeProvider } from '../../context/ThemeContext';
+import { SPACE, ThemeProvider } from '../../context/ThemeContext';
 import BottomBarScreen, { GATE_COPY } from '../../app/(pregnancy)/bottombar';
 import { AccountSections } from '../../components/profile/ProfileParts';
 import { SAMPLE_A11Y_LABEL } from '../../components/PremiumGate';
@@ -84,6 +85,15 @@ describe('Plus', () => {
     await waitFor(() => expect(mockSetTabBar).toHaveBeenCalledWith('me', 'pregnancy', ['timeline', 'community']));
   });
 
+  it('reset on the default bar asks nothing and saves nothing (QA F-05 nit)', async () => {
+    mockProfile = { name: 'Me', tabBar: { pregnancy: ['timeline', 'community'] } };
+    await wrap(<BottomBarScreen />);
+    expect(screen.getByText('Already the default')).toBeOnTheScreen();
+    await fireEvent.press(row('Reset to default'));
+    expect(screen.queryByText('Reset the bottom bar?')).toBeNull();
+    expect(mockSetTabBar).not.toHaveBeenCalled();
+  });
+
   it('baby journal: baby tools only', async () => {
     mockMode = 'baby';
     await wrap(<BottomBarScreen />);
@@ -120,6 +130,13 @@ describe('free (or lapsed)', () => {
     // The faded sample shows baby tools, not pregnancy ones.
     expect(screen.getAllByText('Growth', { includeHiddenElements: true }).length).toBeGreaterThan(0);
     expect(screen.queryByText('Kick counter', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("the sample bar sits below the Sample pill, so the pill doesn't cover the third tab (QA F-05 nit)", async () => {
+    await wrap(<BottomBarScreen />);
+    const pad = StyleSheet.flatten(screen.getByTestId('tabbar-sample', { includeHiddenElements: true }).props.style).paddingTop as number;
+    // Pill: top SPACE.sm + ~22pt tall; the bar's icons start below that.
+    expect(pad).toBeGreaterThanOrEqual(SPACE.sm + 22);
   });
 
   it('the saved choice is untouched while locked', async () => {

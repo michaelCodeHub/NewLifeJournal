@@ -245,10 +245,16 @@ const makeStyles = ({ colors }: Theme) =>
 const SAMPLE_BAR = resolveTabBar(['symptoms', 'kickcounter'], 'pregnancy', true);
 const SAMPLE_BAR_BABY = resolveTabBar(['growth', 'health'], 'baby', true);
 
+/**
+ * Room above the sample bar for PremiumGate's "Sample" pill (top SPACE.sm, about
+ * 22pt tall), so the pill doesn't cover the bar's middle (third tab) icon (QA F-05).
+ */
+export const SAMPLE_PILL_CLEARANCE = SPACE.xxxl;
+
 function TabBarSample({ bar }: { bar: ReturnType<typeof resolveTabBar> }) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <View style={styles.stack}>
+    <View testID="tabbar-sample" style={[styles.stack, { paddingTop: SAMPLE_PILL_CLEARANCE }]}>
       <TabBarPreview slots={bar} />
       <Card>
         {bar.map((s, i) => (
