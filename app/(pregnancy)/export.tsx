@@ -23,6 +23,7 @@ import { FooterBar } from '../../components/insights/FooterBar';
 import type { ListRowProps } from '../../components/ui/Surfaces';
 import { generateReportHTML, reportFileName } from '../../utils/exportUtils';
 import { withReadableName } from '../../utils/exportFile';
+import { printReportOnWeb } from '../../utils/printWeb';
 import { longDate, trimesterLabel } from '../../lib/journal';
 
 const SHARE_OPTIONS = {
@@ -57,14 +58,26 @@ export default function ExportScreen() {
     setGenerating(true);
     try {
       const html = generateReportHTML(pregnancy, hospitalVisits, symptoms, milestones, getCurrentWeek());
+      if (Platform.OS === 'web') {
+        // expo-print on web prints the app page, not the report (QA F-09): print the report itself.
+        const opened = await printReportOnWeb(html, reportFileName().replace(/\.pdf$/, ''));
+        if (opened) {
+          trackEvent('data_exported', { action: 'pdf' });
+          toast.show('Choose “Save as PDF” in the print dialog to keep a copy');
+        } else {
+          toast.show('PDF export is available in the Bloom & Bump app', 'info');
+        }
+        return;
+      }
       const printed = await Print.printToFileAsync({ html, base64: false });
-      // A readable name instead of expo-print's UUID (F-09). Web prints instead of writing a file.
-      const uri = Platform.OS === 'web' ? printed.uri : await withReadableName(printed.uri, reportFileName());
+      // A readable name instead of expo-print's UUID (F-09).
+      const uri = await withReadableName(printed.uri, reportFileName());
       setPdfUri(uri);
       trackEvent('data_exported', { action: 'pdf' });
       if (await shareFile(uri)) toast.show('Report ready');
-    } catch (err: any) {
-      toast.show(err?.message || 'Export failed — please try again', 'error');
+    } catch {
+      // Never show a raw error (QA F-09).
+      toast.show('Couldn’t create the report. Please try again.', 'error');
     } finally {
       setGenerating(false);
     }
@@ -75,8 +88,8 @@ export default function ExportScreen() {
     setGenerating(true);
     try {
       await shareFile(pdfUri);
-    } catch (err: any) {
-      toast.show(err?.message || 'Share failed — please try again', 'error');
+    } catch {
+      toast.show('Couldn’t share the report. Please try again.', 'error');
     } finally {
       setGenerating(false);
     }

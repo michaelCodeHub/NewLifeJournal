@@ -115,8 +115,14 @@ export interface ListRowProps {
   tone?: Tone;
   /** Text shown on the right (a value). */
   value?: string;
-  /** Custom right element (switch, pill...). */
+  /** Custom right element (switch, pill...). Not a button: on a pressable row it would nest one button in another. */
   right?: React.ReactNode;
+  /**
+   * A separate button at the end of the row (e.g. Delete). On a pressable row it
+   * sits beside the row's button, never inside it (QA a11y: nested buttons are
+   * invalid HTML on web and confuse screen readers).
+   */
+  action?: React.ReactNode;
   onPress?: () => void;
   /** Show the chevron. Defaults to true when `onPress` is set. */
   chevron?: boolean;
@@ -140,6 +146,7 @@ export function ListRow({
   tone = 'teal',
   value,
   right,
+  action,
   onPress,
   chevron,
   destructive,
@@ -150,6 +157,8 @@ export function ListRow({
   const { colors } = useTheme();
   const k = kit().row;
   const showChevron = chevron ?? !!onPress;
+  const splitAction = !!action && !!onPress;
+  const divider = { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.border };
   // VoiceOver/TalkBack read what's on the row, in order: "Charts, Plus",
   // "Bottom bar, Plus, Choose your second and third tabs" (QA F-20).
   const a11yLabel = accessibilityLabel ?? rowA11yLabel(title, value, subtitle);
@@ -167,7 +176,8 @@ export function ListRow({
         style={[
           styles.rowBody,
           { minHeight: subtitle ? k.twoLineMinHeight : k.minHeight, paddingVertical: k.paddingVertical },
-          !last && { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.border },
+          !last && divider,
+          splitAction && { paddingRight: SPACE.sm },
         ]}
       >
         <View style={styles.rowText}>
@@ -186,14 +196,25 @@ export function ListRow({
           </Text>
         ) : null}
         {right}
+        {action && !splitAction ? action : null}
         {showChevron ? <Icon name="chevron-forward" size={14} color={colors.textMuted} /> : null}
       </View>
     </View>
   );
   if (!onPress) return content;
+  // The action button goes beside the pressable row, with the divider carried under it.
+  const withAction = (pressable: React.ReactElement) =>
+    splitAction ? (
+      <View style={styles.actionRow}>
+        <View style={styles.actionMain}>{pressable}</View>
+        <View style={[styles.actionSlot, !last && divider]}>{action}</View>
+      </View>
+    ) : (
+      pressable
+    );
   if (kit().touch === 'highlight') {
     // iOS table cells: the row greys out while pressed (no shrink, no dim).
-    return (
+    return withAction(
       <Pressable
         onPress={() => {
           haptics.light();
@@ -207,7 +228,7 @@ export function ListRow({
       </Pressable>
     );
   }
-  return (
+  return withAction(
     <PressableScale onPress={onPress} scaleTo={0.985} accessibilityLabel={a11yLabel}>
       {content}
     </PressableScale>
@@ -350,6 +371,9 @@ const styles = StyleSheet.create({
     paddingRight: SPACE.lg,
   },
   rowText: { flex: 1, gap: 1 },
+  actionRow: { flexDirection: 'row', alignItems: 'stretch' },
+  actionMain: { flex: 1 },
+  actionSlot: { justifyContent: 'center', paddingRight: SPACE.md },
   section: {
     flexDirection: 'row',
     alignItems: 'center',

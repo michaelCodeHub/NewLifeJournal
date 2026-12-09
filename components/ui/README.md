@@ -36,6 +36,7 @@ Reference screens (copy their structure):
 |---|---|
 | Screen scaffold | `<Screen header={{ title, right }}>` for tabs (a fixed 64px block, identical on every tab so nothing jumps: bold 26px title, optional `eyebrow` line above it, and plain `<HeaderAction>` icons on the right), `header={{ variant: 'bar', title }}` for pushed screens (adds back button). `scroll={false}` when you render your own list; `footer` for a pinned bar. |
 | Group of settings/rows | `<Card padded={false}>` + `<ListRow icon tone title subtitle value right onPress last />` Screen readers hear "title, value, subtitle"; pass `accessibilityLabel` only to say something different. |
+| A button at the end of a pressable row (e.g. Delete) | `<ListRow onPress action={<IconButton … />} />`: never put a button in `right` on a pressable row; `action` keeps it beside the row's button, not inside it |
 | Section label | `<SectionHeader title="..." action="See all" onAction={...} />` |
 | Category marker | `<IconTile name="..." tone="teal|green|orange|red|gold|plum|blue|neutral" />` |
 | Status | `<Pill label tone icon />` |

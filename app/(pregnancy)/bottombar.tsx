@@ -84,7 +84,8 @@ export default function BottomBarScreen() {
           subtitle={isDefault ? 'Already the default' : undefined}
           chevron={false}
           last
-          onPress={() => setConfirmReset(true)}
+          // Nothing to reset: say so instead of asking to confirm (QA F-05).
+          onPress={() => (isDefault ? toast.show('Your bottom bar is already the default', 'info') : setConfirmReset(true))}
         />
       </Card>
 
