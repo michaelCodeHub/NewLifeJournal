@@ -190,4 +190,4 @@ State flows one way: Firestore real-time listeners (`onSnapshot`) in `PregnancyC
 - Email verification is sent on sign-up but never enforced.
 - **Native offline** survives connectivity loss but not an app restart (Firebase JS SDK has no on-disk cache on React Native). Needs `@react-native-firebase/firestore` — planned for v1.1.
 - **Reminders are local**; there is no server push (FCM) — reminders aren't sent if the app is uninstalled or the device is replaced.
-- **App Check** is wired but off (`ENFORCE_APP_CHECK=false`) until Play Integrity / App Attest are configured.
+- **App Check**: the app sends tokens (App Attest / Play Integrity, `config/appCheck.ts`), but `aiChat` only rejects calls without one once `ENFORCE_APP_CHECK=true` — after the apps are registered in the console (steps in `docs/ENVIRONMENT.md`).
