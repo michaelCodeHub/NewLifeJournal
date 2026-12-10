@@ -30,6 +30,7 @@ import {
 } from '../../components/ui';
 import { longDate, SEVERITY, SYMPTOM_TYPES, symptomDbType, symptomIcon, symptomTitle } from '../../lib/journal';
 import type { Symptom } from '../../types';
+import { HEALTH_DISCLAIMER } from '../../constants/legal';
 
 type Severity = 1 | 2 | 3 | 4 | 5;
 
@@ -252,6 +253,10 @@ export default function SymptomsScreen() {
           </Card>
         </View>
       )}
+
+      <Text variant="footnote" color="textMuted" align="center">
+        {HEALTH_DISCLAIMER}
+      </Text>
 
       <Sheet
         visible={formOpen}
