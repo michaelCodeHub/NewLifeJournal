@@ -7,12 +7,9 @@ import { Text } from './Text';
 
 const MARK_TEAL = require('../../assets/brand/mark-teal.png');
 const MARK_WHITE = require('../../assets/brand/mark-white.png');
-const LOGO_TEAL = require('../../assets/brand/logo-horizontal-teal.png');
-const LOGO_WHITE = require('../../assets/brand/logo-horizontal-white.png');
 
-/** Source artwork ratios (from /BloomAndBump/logo). */
+/** Source artwork ratio (from /BloomAndBump/logo). */
 const MARK_RATIO = 693 / 1000;
-const LOGO_RATIO = 1126 / 440;
 
 /**
  * The official Zamevi artwork. Always use these instead of re-drawing the
@@ -33,17 +30,23 @@ export function BrandMark({ height = 32, tone = 'auto' }: { height?: number; ton
   );
 }
 
-/** Mark + serif wordmark, side by side. */
+/**
+ * Mark + the Zamevi name, side by side. The old logo image had the previous
+ * name baked in, so the name is set in the kit's title type next to the mark.
+ */
 export function BrandLogo({ height = 40, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
   const { isDark } = useTheme();
   const white = tone === 'white' || (tone === 'auto' && isDark);
   return (
-    <Image
-      source={white ? LOGO_WHITE : LOGO_TEAL}
-      style={{ height, width: height * LOGO_RATIO }}
-      contentFit="contain"
+    <View
+      accessible
+      accessibilityRole="image"
       accessibilityLabel="Zamevi"
-    />
+      style={{ flexDirection: 'row', alignItems: 'center', gap: height * 0.22 }}
+    >
+      <BrandMark height={height} tone={white ? 'white' : 'teal'} />
+      <BrandWordmark height={Math.round(height * 0.6)} tone={white ? 'white' : 'teal'} />
+    </View>
   );
 }
 

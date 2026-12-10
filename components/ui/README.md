@@ -139,7 +139,7 @@ Never redraw the logo — use the components:
 
 | Component | Use |
 |---|---|
-| `<BrandLogo height />` | Mark + serif wordmark (login, footers). Teal on light, white on dark. |
+| `<BrandLogo height />` | Mark + the name "Zamevi" in the kit's title type (login, footers). Teal on light, white on dark. |
 | `<BrandMark height />` | Silhouette only. |
 | `<BrandTile size />` | App-icon look: white mark on the brand gradient (Home header, splash route, onboarding). |
 | `<BrandGradient />` | The logo's gradient for hero surfaces (Home week card). Text on it is white. |
