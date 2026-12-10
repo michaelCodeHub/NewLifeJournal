@@ -80,7 +80,7 @@ Each platform gets its own look, in our colours and Inter; web keeps the kit's o
 - Keyboard in sheets (Android): the app is edge-to-edge, so `Sheet` pads for the keyboard itself and lets the
   sheet and its body shrink; the body scrolls to the focused field. Keep `scroll` on (the default) for any sheet
   with text fields.
-- Showcase: `newlifejournal://dev-controls` → "Kit components".
+- Showcase: `zamevi://dev-controls` → "Kit components".
 
 ## Native vs custom controls
 
@@ -125,7 +125,7 @@ Rules for native controls:
 - **Tests:** `@expo/ui` is mocked in `jest.setup.js` (native views become `ExpoUI.<Name>` host
   elements). Jest resolves the `.ios.tsx` file; require the `.android.tsx` / `.tsx` files explicitly to
   test them (see `__tests__/ui/Switch.test.tsx`).
-- **Device check:** open `newlifejournal://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
+- **Device check:** open `zamevi://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
 
 Semantic tones: visits = green, symptoms = orange, milestones = gold, kicks = plum, contractions = red, AI = teal.
 

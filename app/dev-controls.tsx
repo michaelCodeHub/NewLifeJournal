@@ -20,7 +20,7 @@ import { KitGallery } from '../components/dev/KitGallery';
 /**
  * DEV ONLY — native controls showcase for the @expo/ui pilot (kit Switch and
  * SegmentedControl). Nothing links here; open it on a dev build with
- *   newlifejournal://dev-controls
+ *   zamevi://dev-controls
  * (type it into Safari / Chrome on the phone, or `npx uri-scheme open … --ios|--android`).
  * Release builds redirect straight back to the app.
  *
