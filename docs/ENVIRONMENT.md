@@ -77,6 +77,13 @@ RevenueCat dashboard → Project settings → API keys → **public** SDK keys (
 
 RevenueCat is a native module, so purchases also need a dev-client/EAS build (not Expo Go).
 
+### App Check (protects the AI budget)
+
+| Variable | Effect |
+|---|---|
+| `EXPO_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` | Web only. reCAPTCHA Enterprise site key registered for the web app in Firebase App Check. Without it the web build sends no App Check token, so web Ask stops working once `ENFORCE_APP_CHECK=true`. iOS and Android need no variable (App Attest / Play Integrity). |
+| `EXPO_PUBLIC_APPCHECK_DEBUG_TOKEN` | Dev builds only (ignored in release). A debug token registered in Firebase App Check → Manage debug tokens. Without it the native SDK prints a new one in the device log on first run. Never put one in an EAS production profile. |
+
 ### Development only
 
 | Variable | Effect |
@@ -111,6 +118,14 @@ Read by `functions/src/aiChat.ts` via `defineString` / `defineBoolean`. Deployed
 | `AI_MODEL` | provider default (`claude-sonnet-5-5`, `gpt-4o`, `gemini-1.5-pro`) | Model name sent to the provider |
 | `CUSTOM_AI_URL` | empty | Base URL when `AI_PROVIDER=custom` (it POSTs to `<url>/chat`) |
 | `ENFORCE_APP_CHECK` | `false` | Reject AI calls without a Firebase App Check token. Turn on only after App Check (Play Integrity / App Attest) is configured. |
+
+**Turning App Check on** (the app side is in `config/appCheck.ts`):
+
+1. Firebase console → App Check → register the iOS app with **App Attest** (Team ID) and the Android app with **Play Integrity** (link the Play Console project; add the app signing SHA-256).
+2. Web, if web Ask must keep working: create a reCAPTCHA Enterprise key and set `EXPO_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY`.
+3. Ship a build that includes `@react-native-firebase/app-check` (new native module: needs a new EAS build, not an OTA update).
+4. Watch App Check → APIs → Cloud Functions metrics until almost all requests are verified (older installs send none).
+5. Set `ENFORCE_APP_CHECK=true` in `functions/.env` and deploy functions. Unverified calls then get "Please update the app to keep using the assistant."
 
 ---
 
