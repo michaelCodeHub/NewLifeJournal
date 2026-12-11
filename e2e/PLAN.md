@@ -1,6 +1,6 @@
 # Agentic E2E Testing Library — Plan
 
-AI-driven end-to-end testing for Bloom & Bump on the Android emulator. A Claude agent is given a goal in plain English ("log a Nausea symptom with severity 3 and verify it appears in the timeline"), then drives the app itself: screenshot → decide → tap/type/swipe → repeat → declare PASS/FAIL with evidence.
+AI-driven end-to-end testing for Zamevi on the Android emulator. A Claude agent is given a goal in plain English ("log a Nausea symptom with severity 3 and verify it appears in the timeline"), then drives the app itself: screenshot → decide → tap/type/swipe → repeat → declare PASS/FAIL with evidence.
 
 ## Why this approach
 

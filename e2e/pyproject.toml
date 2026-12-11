@@ -1,7 +1,7 @@
 [project]
 name = "bloom-e2e"
 version = "0.1.0"
-description = "Agentic AI end-to-end testing for Bloom & Bump (Android emulator)"
+description = "Agentic AI end-to-end testing for Zamevi (Android emulator)"
 requires-python = ">=3.10"
 dependencies = [
     "anthropic>=0.40",

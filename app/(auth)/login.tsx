@@ -269,7 +269,7 @@ export default function LoginScreen() {
         <View style={styles.bottom}>
           <View style={styles.switch}>
             <Text variant="callout" color="textSecondary">
-              {isSignIn ? 'New to Bloom & Bump?' : 'Already have an account?'}
+              {isSignIn ? 'New to Zamevi?' : 'Already have an account?'}
             </Text>
             {/* Only the link words are tappable; the slop adds height, not width into the question. */}
             <PressableScale

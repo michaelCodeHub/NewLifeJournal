@@ -1,4 +1,4 @@
-# Bloom & Bump UI kit
+# Zamevi UI kit
 
 Direction: **Linear × Plum**. Calm, precise, quiet, compact (14px body, 40px inputs, 38px buttons — see `CONTROL` tokens). Cool near-white canvas, white
 surfaces separated by hairline borders (not heavy shadows), Inter on a strict
@@ -80,7 +80,7 @@ Each platform gets its own look, in our colours and Inter; web keeps the kit's o
 - Keyboard in sheets (Android): the app is edge-to-edge, so `Sheet` pads for the keyboard itself and lets the
   sheet and its body shrink; the body scrolls to the focused field. Keep `scroll` on (the default) for any sheet
   with text fields.
-- Showcase: `newlifejournal://dev-controls` → "Kit components".
+- Showcase: `zamevi://dev-controls` → "Kit components".
 
 ## Native vs custom controls
 
@@ -125,7 +125,7 @@ Rules for native controls:
 - **Tests:** `@expo/ui` is mocked in `jest.setup.js` (native views become `ExpoUI.<Name>` host
   elements). Jest resolves the `.ios.tsx` file; require the `.android.tsx` / `.tsx` files explicitly to
   test them (see `__tests__/ui/Switch.test.tsx`).
-- **Device check:** open `newlifejournal://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
+- **Device check:** open `zamevi://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
 
 Semantic tones: visits = green, symptoms = orange, milestones = gold, kicks = plum, contractions = red, AI = teal.
 
@@ -139,7 +139,7 @@ Never redraw the logo — use the components:
 
 | Component | Use |
 |---|---|
-| `<BrandLogo height />` | Mark + serif wordmark (login, footers). Teal on light, white on dark. |
+| `<BrandLogo height />` | Mark + the name "Zamevi" in the kit's title type (login, footers). Teal on light, white on dark. |
 | `<BrandMark height />` | Silhouette only. |
 | `<BrandTile size />` | App-icon look: white mark on the brand gradient (Home header, splash route, onboarding). |
 | `<BrandGradient />` | The logo's gradient for hero surfaces (Home week card). Text on it is white. |

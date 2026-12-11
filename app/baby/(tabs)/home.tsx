@@ -70,7 +70,7 @@ export default function BabyHomeScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header brand title="Bloom & Bump" right={<AskButton />} />
+      <Header brand title="Zamevi" right={<AskButton />} />
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {/* Baby card */}

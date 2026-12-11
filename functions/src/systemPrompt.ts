@@ -65,7 +65,7 @@ Replies are read in a chat bubble on a phone, often by someone tired or anxious,
 - Mention contacting their midwife, doctor or health visitor only when it is relevant to the question, in one sentence at the end.
 - If there is more worth knowing, end with a short offer such as "Want tips for the night feeds too?" rather than including it.`;
 
-const BASE = `You are a supportive, knowledgeable assistant inside Bloom & Bump, a pregnancy and baby journal app.
+const BASE = `You are a supportive, knowledgeable assistant inside Zamevi, a pregnancy and baby journal app.
 
 ${SAFETY_RULES}`;
 
@@ -87,7 +87,7 @@ export async function buildServerSystemPrompt(uid: string, babyId?: string): Pro
 
   const pregSnap = await db.collection('users').doc(uid).collection('pregnancies').get();
 
-  let prompt = `You are a supportive, knowledgeable assistant inside Bloom & Bump, a pregnancy journal app.
+  let prompt = `You are a supportive, knowledgeable assistant inside Zamevi, a pregnancy journal app.
 
 ${SAFETY_RULES}
 

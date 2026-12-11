@@ -43,7 +43,7 @@ Google Cloud Console → APIs & Services → Credentials (same GCP project as Fi
 | Variable | Used in | Notes |
 |---|---|---|
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | `services/googleAuth.ts` | **The important one.** Native Google Sign-In uses it to mint the ID token Firebase accepts. |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `services/googleAuth.ts` | iOS OAuth client for bundle id `com.newlifejournal.app`. |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `services/googleAuth.ts` | iOS OAuth client for bundle id `com.zamevi.app`. |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | `app.config.js` only | Not read by code; Android identifies itself via package name + SHA-1 registered in Firebase. Keep it for completeness. |
 
 Also required outside `.env`:
@@ -101,8 +101,8 @@ Needed for the native-only Firebase modules: **Analytics, Crashlytics, Performan
 
 | File | Get it from | Put it |
 |---|---|---|
-| `google-services.json` | Firebase → Project settings → Android app `com.newlifejournal.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_JSON` |
-| `GoogleService-Info.plist` | Firebase → Project settings → iOS app `com.newlifejournal.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_INFO_PLIST` |
+| `google-services.json` | Firebase → Project settings → Android app `com.zamevi.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_JSON` |
+| `GoogleService-Info.plist` | Firebase → Project settings → iOS app `com.zamevi.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_INFO_PLIST` |
 
 `app.config.js` only references a file that actually exists, so a missing file won't break `expo start` (JS / web). **A native build does need them:** the `@react-native-firebase/app` config plugin stops `expo prebuild` / `expo run:android` / EAS builds with "Path to google-services.json is not defined" (iOS: the plist) if the file is missing. So every Android build needs `google-services.json` (repo root locally, or the `GOOGLE_SERVICES_JSON` file variable on EAS), and every iOS build needs `GoogleService-Info.plist`. In a JS-only run without the native module, the monitoring code detects it and silently does nothing (`services/monitoring/nativeModules.ts`).
 
@@ -183,7 +183,7 @@ EAS project id (`app.json` → `extra.eas.projectId`): `40995e87-5d67-42d7-ab62-
 If you can't get access to `newlifejournal-e6826`:
 
 1. Create a Firebase project, upgrade to Blaze, enable Authentication (Google + Email/Password), Firestore, Storage.
-2. Register Web, Android (`com.newlifejournal.app`) and iOS (`com.newlifejournal.app`) apps; fill `.env` and download the native files.
+2. Register Web, Android (`com.zamevi.app`) and iOS (`com.zamevi.app`) apps; fill `.env` and download the native files.
 3. Change `.firebaserc` → `default` to your project id.
 4. Deploy rules, indexes and functions (see [SETUP_AND_DEPLOY.md](SETUP_AND_DEPLOY.md)), set the secrets.
 5. Seed the weekly content (`pregnancyWeeks`) — see [SETUP_AND_DEPLOY.md](SETUP_AND_DEPLOY.md#seed-weekly-content).

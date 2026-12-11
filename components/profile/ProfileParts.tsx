@@ -83,7 +83,7 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
       {!isPremium ? (
         <Card tone="tinted" tint="plumTint" style={styles.upsell}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="headline">Bloom & Bump Plus</Text>
+            <Text variant="headline">Zamevi Plus</Text>
             <Text variant="footnote" color="textSecondary">
               Unlimited AI answers, charts, birth plan and PDF export.
             </Text>

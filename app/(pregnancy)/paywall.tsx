@@ -195,11 +195,11 @@ export default function PaywallScreen() {
         <IconTile name="sparkles" tone="plum" size={56} />
         <View style={{ gap: SPACE.xs, alignItems: 'center' }}>
           <Text variant="title1" align="center">
-            {isPremium ? 'You’re on Plus' : 'Bloom & Bump Plus'}
+            {isPremium ? 'You’re on Plus' : 'Zamevi Plus'}
           </Text>
           <Text variant="callout" color="textSecondary" align="center" style={{ maxWidth: 300 }}>
             {isPremium
-              ? 'Thank you for supporting Bloom & Bump. Everything is unlocked.'
+              ? 'Thank you for supporting Zamevi. Everything is unlocked.'
               : 'Unlimited answers, health charts, your birth plan and a PDF report for your care team.'}
           </Text>
         </View>

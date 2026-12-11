@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Bloom & Bump",
+    "name": "Zamevi",
     "slug": "newlifejournal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "newlifejournal",
+    "scheme": "zamevi",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.newlifejournal.app",
+      "bundleIdentifier": "com.zamevi.app",
       "entitlements": {
         "com.apple.developer.devicecheck.appattest-environment": "production"
       },
@@ -19,7 +19,7 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLSchemes": [
-              "com.googleusercontent.apps.821548594099-9eghjqilb53r57n0e95iurlj31v4n47b"
+              "com.googleusercontent.apps.821548594099-n72i8a1l94osh7p71skvcalujm4dotl3"
             ]
           }
         ]
@@ -145,7 +145,7 @@
         "backgroundImage": "./assets/adaptive-icon-background.png",
         "backgroundColor": "#3AA3A9"
       },
-      "package": "com.newlifejournal.app",
+      "package": "com.zamevi.app",
       "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": false
     },
@@ -176,9 +176,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Bloom & Bump to access your photos to share with the AI assistant.",
+          "photosPermission": "Allow Zamevi to access your photos to share with the AI assistant.",
           "microphonePermission": false,
-          "cameraPermission": "Allow Bloom & Bump to use the camera to take photos for the AI assistant."
+          "cameraPermission": "Allow Zamevi to use the camera to take photos for the AI assistant."
         }
       ],
       "expo-document-picker",
@@ -198,9 +198,9 @@
       "revenueCatNote": "Set EXPO_PUBLIC_REVENUECAT_IOS_KEY and EXPO_PUBLIC_REVENUECAT_ANDROID_KEY in .env — see MONETIZATION_PLAN.md",
       "router": {},
       "eas": {
-        "projectId": "47efaf0f-c7b6-4a37-ba5d-b15db0765d5e"
+        "projectId": "40995e87-5d67-42d7-ab62-c01cc7227cca"
       }
     },
-    "owner": "batrickswaistan"
+    "owner": "michaeljaison"
   }
 }

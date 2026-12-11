@@ -36,7 +36,7 @@ S&O's preliminary screen on 2026-12-09 found nothing blocking. That screen cover
 
 It is not legal clearance.
 
-Bundle IDs (`com.newlifejournal.app`), the Expo slug and the Firebase project stay as they are.
+App IDs changed to `com.zamevi.app` (iOS and Android) with URL scheme `zamevi`; the Expo slug (`newlifejournal`) and the Firebase project stay as they are.
 
 | # | Gate | Owner | Status | Evidence / next step |
 |---|---|---|---|---|

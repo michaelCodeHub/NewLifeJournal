@@ -92,7 +92,7 @@ export default function PregnancyHomeScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header
         brand
-        title="Bloom & Bump"
+        title="Zamevi"
         right={
           <>
             <AskButton />

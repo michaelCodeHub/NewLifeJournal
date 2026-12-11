@@ -106,6 +106,6 @@ export const contractionSummary = (contractions: TimedContraction[], take = 10):
     `${contractions.length} timed since ${time}.`,
   ];
   if (check511Rule(contractions)) lines.push('This meets the 5-1-1 rule (every 5 min, 1 min long, for 1 hour).');
-  lines.push('Timed with Bloom & Bump.');
+  lines.push('Timed with Zamevi.');
   return lines.join('\n');
 };

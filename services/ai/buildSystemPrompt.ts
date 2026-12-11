@@ -21,7 +21,7 @@ export function buildSystemPrompt(context: PregnancyContext): string {
     3: 'The user is in their third trimester and approaching delivery. Focus on birth preparation, hospital readiness, and managing late-pregnancy discomfort. Be encouraging about the home stretch.',
   };
 
-  let prompt = `You are a supportive, knowledgeable AI assistant for a pregnancy tracking app called Bloom & Bump.
+  let prompt = `You are a supportive, knowledgeable AI assistant for a pregnancy tracking app called Zamevi.
 
 IMPORTANT GUIDELINES:
 - Provide helpful, evidence-based information about pregnancy

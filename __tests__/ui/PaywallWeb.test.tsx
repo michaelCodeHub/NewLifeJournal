@@ -30,7 +30,7 @@ const renderOn = async (os: 'web' | 'ios') => {
 it('web: features and "available in the app", nothing to buy or restore, no store terms', async () => {
   await renderOn('web');
   expect(screen.getByText('Compare plans')).toBeOnTheScreen();
-  expect(screen.getByText('Subscriptions are available in the Bloom & Bump app for iPhone and Android.')).toBeOnTheScreen();
+  expect(screen.getByText('Subscriptions are available in the Zamevi app for iPhone and Android.')).toBeOnTheScreen();
   expect(screen.queryByText('Plans unavailable')).toBeNull();
   expect(screen.queryByText('Restore purchases')).toBeNull();
   expect(screen.queryByText(/Payment is charged/)).toBeNull();

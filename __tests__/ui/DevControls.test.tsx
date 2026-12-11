@@ -16,7 +16,7 @@ jest.mock('expo-router', () => {
 const redirects = () => screen.container.queryAll((n) => n.type === 'Redirect');
 
 /**
- * The route file exists in every build, so newlifejournal://dev-controls always
+ * The route file exists in every build, so zamevi://dev-controls always
  * resolves to this component. Safety comes from the __DEV__ guard: in a release
  * build (__DEV__ === false) it only renders <Redirect href="/" />, and the
  * AuthGate in app/_layout.tsx sends "/" to the user's home (or login).

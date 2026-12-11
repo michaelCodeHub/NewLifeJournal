@@ -1,4 +1,4 @@
-# Bloom & Bump
+# Zamevi
 
 A private pregnancy journal for iOS and Android, built with Expo / React Native and Firebase. It shows week-by-week growth, tracks visits, symptoms, kicks and contractions, and helps you prepare with a checklist and a birth plan. It also has an AI assistant that answers using the user's own journal, and a moderated community.
 

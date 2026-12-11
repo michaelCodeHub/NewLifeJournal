@@ -39,7 +39,7 @@ class MockDevice(AdbDevice):
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, 390, 90], fill="#81bec1")
         label = SCREENS[min(self.frame, len(SCREENS) - 1)]
-        d.text((20, 40), f"Bloom & Bump — {label}", fill="white")
+        d.text((20, 40), f"Zamevi — {label}", fill="white")
         d.text((20, 400), f"(mock frame {self.frame})", fill="#555")
         d.ellipse([320, 740, 375, 795], fill="#81bec1")  # FAB
         d.text((340, 758), "+", fill="white")
