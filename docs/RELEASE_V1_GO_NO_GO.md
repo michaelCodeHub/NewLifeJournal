@@ -1,6 +1,6 @@
 # v1.0 go / no-go tracker
 
-Owner: Release Manager (RM). Last updated: 2026-12-08.
+Owner: Release Manager (RM). Last updated: 2026-12-11.
 Release candidate: `origin/dev` @ `9b6794b`, app version 1.0.0. EAS bumps the build number for production builds.
 
 **Verdict: NO-GO.** The code is ready. The backend, the builds, device QA, the legal pages and store setup are not. The launch also waits for the Zamevi rename (section 1A).
@@ -42,8 +42,8 @@ Bundle IDs (`com.newlifejournal.app`), the Expo slug and the Firebase project st
 |---|---|---|---|---|
 | 1A.1 | "Zamevi" cleared: trademarks in the UK, EU, India and US, the company name and the language checks | You | 🟡 | Still open: a UKIPO search and an IP India search (both have CAPTCHAs, so you run them); the India MCA company search (needs a login); TMview for EU/UK/IN; a Hindi and an Arabic speaker hearing it read aloud. A lawyer is optional (your call). Counsel is advised before an EU or US trademark filing |
 | 1A.2 | Company "Zamevi Ltd" registered | You | ⬜ | Free on the Companies House search (2026-12-09). Register after 1A.1 |
-| 1A.3 | zamevi.com, zamevi.app and zamevi.co bought; Instagram/TikTok/X handles claimed | You | 🟡 | **zamevi.com bought at Namecheap (2026-12-09).** Still to do: .app and .co, and the handles. On the Namecheap account: turn on auto-renew, registrar lock and 2FA. Move the domain to the company once Zamevi Ltd exists. The handles weren't checked (that needs a login) |
-| 1A.4 | Support email on the new domain | You | ⬜ | Feeds `EXPO_PUBLIC_SUPPORT_EMAIL` and the legal pages (2.1) |
+| 1A.3 | zamevi.com, zamevi.app and zamevi.co bought; Instagram/TikTok/X handles claimed | You | 🟡 | **zamevi.com bought at Namecheap (2026-12-09).** Still to do: .app and .co, and the handles. Auto-renew and WithheldForPrivacy are on for zamevi.com (2026-12-11); registrar lock and 2FA on the Namecheap account aren't checked yet. Move the domain to the company once Zamevi Ltd exists. The handles weren't checked (that needs a login) |
+| 1A.4 | Support email on the new domain | You | ✅ | support@, privacy@ and hello@zamevi.com forward to the owner's Gmail through Namecheap's free email forwarding (2026-12-11); Namecheap set SPF. Use support@zamevi.com for `EXPO_PUBLIC_SUPPORT_EMAIL` and the store listings, and privacy@zamevi.com in the privacy policy (2.1). Not set up yet: sending as @zamevi.com (Gmail "Send mail as" over SMTP) |
 | 1A.5 | In-app rename to Zamevi: display name, copy, PDF report name, tests (about 79 hits in 51 files) | Dev (via EM) | ⬜ | Can start now. It ships only once 1A.1 has cleared. Done when nothing user-facing still says "Bloom & Bump", and tsc, Jest and rules pass |
 | 1A.6 | New app icon and splash, if the brand changes | Client / You | ⬜ | |
 | 1A.7 | QA retest of the renamed screens, the export, the paywall and the legal links | QA | ⬜ | After 1A.5 |
@@ -133,7 +133,7 @@ Rows 2.6–2.12 are checks for the client's lawyer and accountant. This list is 
 
 ## Critical path
 
-1. **Buy the Zamevi domains now (1A.3), finish the open checks (1A.1), then register the company and set up the support email (1A.2, 1A.4).** This is now the longest lead item: the legal pages (2.1), the store listings (7.2) and the final build all carry the name.
+1. **Buy the Zamevi domains now (1A.3), finish the open checks (1A.1), then register the company (1A.2). The support email is done (1A.4).** This is now the longest lead item: the legal pages (2.1), the store listings (7.2) and the final build all carry the name.
 2. **Client:** 2.1–2.5, written with the new name and company. Once the company exists (1A.2), start 2.6–2.9 straight away: the D-U-N-S number and Apple's agreement can take days to weeks, and purchases (section 4) can't be tested without them. The lawyer and accountant cover 2.10–2.12 alongside 2.1.
 3. **Dev:** the rename to Zamevi (1A.5), which can start now, then a QA retest (1A.7). It ships once 1A.1 has cleared.
 4. **You:** set the secrets and deploy the backend (3.1–3.5). These can start now; they don't wait on the legal pages, because Hosting can be deployed again later.
@@ -148,3 +148,4 @@ Rows 2.6–2.12 are checks for the client's lawyer and accountant. This list is 
 - 2026-12-09: Section 2 widened to legal, tax and store business setup (2.6–2.12): company-owned developer accounts, Apple Paid Apps Agreement, Play payments profile, EU trader status, sales tax, GDPR health data, medical-device check. 4.1 now waits on 2.7 and 2.8.
 - 2026-12-09: You renamed the app to **Zamevi** (za-MEH-vee), replacing Littlewell. S&O's preliminary screen was clean; UKIPO, IP India, MCA, TMview, the social handles and a native-speaker read-aloud are still open (1A.1).
 - 2026-12-09: zamevi.com bought (Namecheap). 1A.3 in progress.
+- 2026-12-11: support email forwarding live (1A.4). zamevi.com has auto-renew and privacy on; registrar lock and 2FA still to check (1A.3).
