@@ -21,10 +21,23 @@ export type AnalyticsParams = Record<string, string | number | boolean | undefin
  * health data to a third party. Add a key only if it can never describe the
  * user's body, pregnancy or care.
  */
-const ALLOWED_PARAMS = new Set(['method', 'success', 'response_time_ms', 'screen', 'action', 'fatal', 'source']);
+const ALLOWED_PARAMS = new Set([
+  'method',
+  'success',
+  'response_time_ms',
+  'screen',
+  'action',
+  'fatal',
+  'source',
+  // Bounded enums only (docs/specs/ANALYTICS_EVENTS_V1.md, rule 4):
+  'mode', // 'pregnancy' | 'baby'
+  'plan', // 'free' | 'plus'
+  'item', // a fixed id: tool id, RevenueCat package id ('monthly' | 'annual')
+  'error_code', // a code from a fixed list (Functions / Auth / RevenueCat), never a message
+]);
 
 // Keep allowlisted keys, strip undefined values (Firebase Analytics rejects them).
-const cleanParams = (params?: AnalyticsParams) => {
+export const cleanParams = (params?: AnalyticsParams) => {
   if (!params) return undefined;
   const cleaned: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(params)) {

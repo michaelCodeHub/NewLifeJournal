@@ -1,6 +1,7 @@
 import { httpsCallable, FunctionsError } from 'firebase/functions';
 import { functions } from '../../config/firebase';
 import { resetPrivacyChoices } from '../monitoring/privacy';
+import { trackEvent } from '../monitoring/analytics';
 
 const deleteAccountCallable = httpsCallable<void, { ok: boolean }>(functions, 'deleteAccount');
 
@@ -25,5 +26,7 @@ export async function deleteMyAccount(): Promise<void> {
     }
     throw err;
   }
+  // Before resetPrivacyChoices: it clears the analytics consent this event needs.
+  trackEvent('account_deleted', { success: true });
   await resetPrivacyChoices();
 }

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Icon, IconName } from '../../components/ui/Icon';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { Theme, useTheme, useThemedStyles, GUTTER, RADIUS, SPACE } from '../../context/ThemeContext';
@@ -10,6 +10,8 @@ import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Scre
 import { FooterBar } from '../../components/insights/FooterBar';
 import { LegalLink } from '../../components/shared/LegalLinks';
 import { noPlansCopy } from '../../lib/paywallCopy';
+import { paywallSource, purchaseErrorCode, purchaseItem } from '../../lib/paywallSource';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 /* ------------------------------------------------------------ comparison */
 
@@ -94,6 +96,11 @@ export default function PaywallScreen() {
   const styles = useThemedStyles(makeStyles);
   const { isPremium, offerings, purchase, restore } = useSubscription();
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
+  const source = paywallSource(useLocalSearchParams<{ source?: string }>().source);
+
+  useEffect(() => {
+    trackEvent('paywall_viewed', { source });
+  }, [source]);
 
   const plans = useMemo(() => toPlans(offerings?.availablePackages ?? []), [offerings]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -113,17 +120,25 @@ export default function PaywallScreen() {
   const handlePurchase = useCallback(async () => {
     if (!selected) return;
     setBusy('purchase');
+    const item = purchaseItem(selected.pkg?.packageType);
+    trackEvent('purchase_started', { item, source });
     try {
       await purchase(selected.pkg);
+      trackEvent('purchase_completed', { item, source });
       toast.show('Welcome to Plus — enjoy the full app');
       close();
     } catch (err: any) {
       // Backing out of the store sheet isn't an error worth shouting about.
-      if (!err?.userCancelled) toast.show(err?.message || 'Purchase failed — please try again', 'error');
+      if (err?.userCancelled) {
+        trackEvent('purchase_cancelled', { item });
+      } else {
+        trackEvent('purchase_failed', { item, error_code: purchaseErrorCode(err) });
+        toast.show(err?.message || 'Purchase failed — please try again', 'error');
+      }
     } finally {
       setBusy(null);
     }
-  }, [selected, purchase, toast, close]);
+  }, [selected, purchase, toast, close, source]);
 
   const handleRestore = useCallback(async () => {
     setBusy('restore');

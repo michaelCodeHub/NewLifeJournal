@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useOpenPaywall } from '../../hooks/useOpenPaywall';
 import {
   AccessibilityInfo,
   FlatList,
@@ -269,10 +270,9 @@ export default function ChatScreen() {
     [handleSend, sending]
   );
 
-  const openPaywall = useCallback(() => router.push('/(pregnancy)/paywall'), [router]);
-
   const canSend = (inputText.trim().length > 0 || attachments.length > 0) && !sending;
   const limitReached = !isPremium && aiMessagesRemaining <= 0;
+  const openPaywall = useOpenPaywall(limitReached ? 'ai_limit' : 'chat');
 
   /* ---------------------------------------------------------------- states */
 
@@ -280,7 +280,12 @@ export default function ChatScreen() {
   if (!consent.ai) {
     return (
       <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
-        <AiConsent onAgree={() => setConsent({ ai: true })} />
+        <AiConsent
+          onAgree={() => {
+            setConsent({ ai: true });
+            trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
+          }}
+        />
       </Screen>
     );
   }

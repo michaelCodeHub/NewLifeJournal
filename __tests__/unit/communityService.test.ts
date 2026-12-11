@@ -39,6 +39,10 @@ const mockGetDoc = getDoc as jest.Mock;
 const mockDeleteDoc = deleteDoc as jest.Mock;
 const mockSetDoc = setDoc as jest.Mock;
 const mockRunTransaction = runTransaction as jest.Mock;
+import { trackEvent } from '../../services/monitoring/analytics';
+
+jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn() }));
+
 const mockCollection = collection as jest.Mock;
 const mockDoc = doc as jest.Mock;
 const mockIncrement = increment as jest.Mock;
@@ -344,5 +348,22 @@ describe('moderation', () => {
     expect(mockDeleteDoc).toHaveBeenCalled();
     expect(mockDeleteDoc.mock.invocationCallOrder[0]).toBeLessThan(mockUpdateDoc.mock.invocationCallOrder[0]);
     expect(mockUpdateDoc.mock.calls[0][1]).toMatchObject({ status: 'removed' });
+  });
+});
+
+describe('community analytics', () => {
+  const events = () => (trackEvent as jest.Mock).mock.calls;
+
+  it('fires one event per post, comment and report, with no params', async () => {
+    await createPost('user-1', 'Ana', null, 'Hello', 20);
+    await addComment('post-1', 'user-1', 'Ana', null, 'Nice');
+    await reportContent('user-1', { type: 'post', postId: 'post-1' }, 'spam');
+    expect(events()).toEqual([['community_post_created'], ['community_comment_added'], ['community_post_reported']]);
+  });
+
+  it('fires nothing when the write fails', async () => {
+    mockAddDoc.mockRejectedValueOnce(new Error('denied'));
+    await expect(reportContent('user-1', { type: 'post', postId: 'post-1' }, 'spam')).rejects.toThrow('denied');
+    expect(events()).toEqual([]);
   });
 });

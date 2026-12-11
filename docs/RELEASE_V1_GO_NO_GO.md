@@ -1,0 +1,150 @@
+# v1.0 go / no-go tracker
+
+Owner: Release Manager (RM). Last updated: 2026-12-08.
+Release candidate: `origin/dev` @ `9b6794b`, app version 1.0.0. EAS bumps the build number for production builds.
+
+**Verdict: NO-GO.** The code is ready. The backend, the builds, device QA, the legal pages and store setup are not. The launch also waits for the Zamevi rename (section 1A).
+
+Status key: ✅ done · 🟡 in progress or partial · ⛔ blocked on someone · ⬜ not started
+
+Owners:
+- **You**: the user.
+- **Client**: the app's owner.
+- **Dev / QA**: the Dev and QA sessions, coordinated through the EM session.
+
+---
+
+## 1. Code readiness
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 1.1 | Every v1 QA fix merged into `dev` | Dev | ✅ | Merged into `dev` through PR #1 (9b6794b). Includes F-01…F-22 except the post-v1 items |
+| 1.2 | CI green on the release candidate | — | ✅ | GitHub Actions run 48217888063 (tsc, Jest, rules) passed on 9b6794b |
+| 1.3 | Type check, Jest and rules tests pass locally | Dev | ✅ | tsc clean (app + functions); Jest 85 suites / 756 tests; rules 55 |
+| 1.4 | Post-v1 items agreed as deferred | PM | ✅ | F-04, F-10, F-11, F-12, F-15, F-16, BP server rule, relink on re-arrival (see the PM's list) |
+| 1.5 | Open nits triaged, v1 or later | You | ⛔ | Undecided: Solids form units, Free/Plus context on paywall cells, calendar day labels, second-pregnancy name prefill, RN-web aria-selected, read-only rows taking 2 VoiceOver stops |
+| 1.6 | App name for v1 decided | You | ✅ | **"Zamevi"**, said za-MEH-vee (your decision, 2026-12-09; replaces Littlewell, chosen 2026-12-08). It won't ship as "Bloom & Bump". See section 1A |
+
+## 1A. Zamevi rename (blocks the launch)
+
+S&O's preliminary screen on 2026-12-09 found nothing blocking. That screen covered:
+- the .com, .app and .co domains, all free
+- the App Store and Google Play
+- the USPTO trademark register (exact match)
+- Companies House
+- WIPO's fuzzy search; the nearest hits are Zamehi (EU, class 21), ZAMERI (VN, 42) and ZAMELI (VN 35 / BR 21)
+
+It is not legal clearance.
+
+App IDs changed to `com.zamevi.app` (iOS and Android) with URL scheme `zamevi`; the Expo slug (`newlifejournal`) and the Firebase project stay as they are.
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 1A.1 | "Zamevi" cleared: trademarks in the UK, EU, India and US, the company name and the language checks | You | 🟡 | Still open: a UKIPO search and an IP India search (both have CAPTCHAs, so you run them); the India MCA company search (needs a login); TMview for EU/UK/IN; a Hindi and an Arabic speaker hearing it read aloud. A lawyer is optional (your call). Counsel is advised before an EU or US trademark filing |
+| 1A.2 | Company "Zamevi Ltd" registered | You | ⬜ | Free on the Companies House search (2026-12-09). Register after 1A.1 |
+| 1A.3 | zamevi.com, zamevi.app and zamevi.co bought; Instagram/TikTok/X handles claimed | You | 🟡 | **zamevi.com bought at Namecheap (2026-12-09).** Still to do: .app and .co, and the handles. On the Namecheap account: turn on auto-renew, registrar lock and 2FA. Move the domain to the company once Zamevi Ltd exists. The handles weren't checked (that needs a login) |
+| 1A.4 | Support email on the new domain | You | ⬜ | Feeds `EXPO_PUBLIC_SUPPORT_EMAIL` and the legal pages (2.1) |
+| 1A.5 | In-app rename to Zamevi: display name, copy, PDF report name, tests (about 79 hits in 51 files) | Dev (via EM) | ⬜ | Can start now. It ships only once 1A.1 has cleared. Done when nothing user-facing still says "Bloom & Bump", and tsc, Jest and rules pass |
+| 1A.6 | New app icon and splash, if the brand changes | Client / You | ⬜ | |
+| 1A.7 | QA retest of the renamed screens, the export, the paywall and the legal links | QA | ⬜ | After 1A.5 |
+| 1A.8 | Name available in App Store Connect and Play Console | You | ⬜ | Reserve it when you create the app record. App Store names must be unique |
+
+## 2. Legal, tax and store business setup
+
+Rows 2.6–2.12 are checks for the client's lawyer and accountant. This list is not legal or tax advice.
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 2.1 | Legal pages filled and reviewed by a lawyer | Client | ⛔ | `node legal-site/check-placeholders.js` still lists placeholders in all 4 pages: company name, address, contact, effective date, minimum age, AI provider, retention period, liability, governing law |
+| 2.2 | Minimum age: 16 or 18 | Client | ⛔ | Goes into the legal pages and the age rating |
+| 2.3 | AI provider, and whether it keeps or trains on data | Client | ⛔ | Decides the wording in privacy §4. Default is Anthropic `claude-sonnet-5-5` (`functions/src/aiChat.ts`) |
+| 2.4 | How long moderation reports are kept | Client | ⛔ | Goes into privacy.html and delete-account.html |
+| 2.5 | iPad support (`supportsTablet` is currently `true`) | Client | ⛔ | If no, set it to false and skip the iPad screenshots and iPad QA |
+| 2.6 | Developer accounts belong to the company, not a person: Apple Developer Program enrolled as an organisation (needs a D-U-N-S number), Play Console as an organisation account | Client | ⬜ | Waits on 1A.2. The legal entity is the seller name the stores show. Moving an existing app to a new account later is slow, so settle this before 7.4 |
+| 2.7 | Apple **Paid Apps Agreement** active in App Store Connect → Business: bank account and tax forms (a non-US company files a W-8BEN-E) | Client (Account Holder) | ⬜ | **Blocks 4.1 and 4.3**: in-app purchase products and sandbox purchases don't work until it's active |
+| 2.8 | Google Play **payments profile** (merchant account) linked in Play Console, with bank and tax details | Client | ⬜ | **Blocks 4.1**: Play won't let you create subscription products without it |
+| 2.9 | EU **trader status** (Digital Services Act) declared in App Store Connect and Play Console | Client | ⬜ | Required to be listed in the EU. A trader's address, phone and email are shown on the listing, so use the company's, not a home address |
+| 2.10 | Prices per region and tax on sales: the accountant confirms what the company still owes after Apple and Google collect and pay VAT/GST in most countries (e.g. VAT registration, income on the payouts) | Client + accountant | ⬜ | Price tiers feed 4.1 |
+| 2.11 | Health data under UK/EU GDPR (special category): DPIA written, ICO data protection fee paid if the company is UK-based, explicit-consent basis confirmed, data processing terms in place with Google/Firebase, the AI provider and RevenueCat, transfers outside the UK/EU covered | Client + lawyer | ⬜ | Feeds the privacy page (2.1). The app already asks for AI consent and keeps analytics free of health data |
+| 2.12 | Lawyer confirms the app stays outside medical-device rules (UK MHRA, EU MDR), given the AI assistant, the kick counter and the contraction timer | Client + lawyer | ⬜ | The "not a medical device" wording is already in terms.html and STORE_SUBMISSION.md |
+
+## 3. Backend (production project `newlifejournal-e6826`)
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 3.1 | Secrets set: AI key, `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET` | You + Client | ⬜ | `firebase functions:secrets:get ANTHROPIC_API_KEY` works |
+| 3.2 | AI model enabled on the account, or `AI_MODEL` set | You | ⬜ | Send one test chat after deploying |
+| 3.3 | Deploy rules, indexes, storage, functions and hosting **from `dev`** | You | ⬜ | **Must happen before the app ships.** The new app needs the new `aiChat`, the block and report rules and the Storage rules. Answer yes when asked to delete `devSetTier` |
+| 3.4 | Load the weekly AI content: `seedWeekData.js` | You | ⬜ | Done when it prints "Wrote 40 pregnancyWeeks documents" |
+| 3.5 | At least one moderator granted (`setModerator.js`) | You | ⬜ | |
+| 3.6 | Junk "Gsjsns" post removed (F-17) | You | ⛔ | Needs your go-ahead. It's a production data change |
+| 3.7 | Legal pages live on Hosting | You | ⛔ | Waits on 2.1. Done when https://newlifejournal-e6826.web.app/privacy loads with real content |
+
+## 4. Purchases (RevenueCat)
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 4.1 | Products in App Store Connect and Play Console, attached to entitlement `premium` in the current offering | Client + You | ⬜ | Waits on 2.7 (Apple) and 2.8 (Play) |
+| 4.2 | Webhook points at the `revenueCatWebhook` URL | You | ⬜ | Waits on 3.3 |
+| 4.3 | A sandbox purchase unlocks Plus; Restore works | QA | ⬜ | Steps in TESTING_AND_PLANS.md §4 |
+
+## 5. Builds
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 5.1 | EAS `production` env vars: every `EXPO_PUBLIC_*`, the legal URLs, the support email, and the `GOOGLE_SERVICES_*` files | You | ⬜ | `eas env:list --environment production`. The legal URLs wait on 2.1 |
+| 5.2 | Play App Signing SHA-1 added to the Firebase Android app | You + Client | ⬜ | Google Sign-In works in an internal-testing build |
+| 5.3 | `eas build --profile production --platform all` | You | ⬜ | Must be a new native build; SDK 58 and RN 0.88 can't ship as an over-the-air update |
+| 5.4 | Native modules work on RN 0.88 (`react-native-purchases` 8.12, `@react-native-firebase` 25.1) | QA | ⬜ | Checked on the 5.3 build |
+
+## 6. Device QA gate (QA_TEST_PLAN.md)
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 6.1 | Hands-on retest of the v1 fixes (web + iOS Simulator) | QA | ✅ | All passed on d8df043 plus F-09c, F-05b and F-22 |
+| 6.2 | **Real-device run.** The app has never run on a physical phone | QA | ⬜ | Waits on 5.3. Use the device matrix in QA_TEST_PLAN.md |
+| 6.3 | VoiceOver on a real iPhone (about 10 min) | QA / You | 🟡 | The Simulator accessibility tree passed 6 of 6. Still to check: the tab bar, the Reminders row frame, Edit-details text field labels |
+| 6.4 | AI chat end to end through `aiChat` | QA | ⬜ | Needs 3.1–3.3 (or approval to run the Functions emulator) |
+| 6.5 | Account deletion (`deleteAccount`) | QA | ⬜ | |
+| 6.6 | Offline and resilience cases | QA | ⬜ | |
+| 6.7 | Web print dialog: one real click in Chrome and Safari | You | ⬜ | The automated checks passed; the print dialog was stubbed |
+| 6.8 | iOS HEIC photos upload (the server accepts JPEG, PNG, WebP and GIF only) | QA | ⬜ | |
+| 6.9 | Performance targets on a Pixel 6 and an iPhone SE | QA | ⬜ | Measured on the 5.3 build |
+| 6.10 | Every P0 case passes; sign-off table filled | QA | ⬜ | |
+
+## 7. Store submission
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 7.1 | Reviewer account with Plus and a pregnancy at about week 30 | You | ⬜ | Waits on 3.3 |
+| 7.2 | Listings, screenshots, privacy answers, age rating | Client + You | ⬜ | The copy is drafted in STORE_SUBMISSION.md. Waits on 1.6 and 2.2 |
+| 7.3 | Category: Medical as secondary; Parenting or Health & Fitness on Play | Client | ⛔ | |
+| 7.4 | `eas submit` → TestFlight and internal testing → production | You | ⬜ | Last step |
+
+## 8. Promotion and tagging
+
+| # | Gate | Owner | Status | Evidence / next step |
+|---|---|---|---|---|
+| 8.1 | Release commit frozen; only blocker fixes land on `dev` afterwards | RM | ⬜ | At code freeze, cut `release/1.0` from `dev` |
+| 8.2 | `dev` merged into `main` (82 commits ahead) | You | ⬜ | Only after 6.10. Needs your go-ahead |
+| 8.3 | Tag `v1.0.0` on the shipped commit | You | ⬜ | Tag the exact commit that was built for the store |
+
+---
+
+## Critical path
+
+1. **Buy the Zamevi domains now (1A.3), finish the open checks (1A.1), then register the company and set up the support email (1A.2, 1A.4).** This is now the longest lead item: the legal pages (2.1), the store listings (7.2) and the final build all carry the name.
+2. **Client:** 2.1–2.5, written with the new name and company. Once the company exists (1A.2), start 2.6–2.9 straight away: the D-U-N-S number and Apple's agreement can take days to weeks, and purchases (section 4) can't be tested without them. The lawyer and accountant cover 2.10–2.12 alongside 2.1.
+3. **Dev:** the rename to Zamevi (1A.5), which can start now, then a QA retest (1A.7). It ships once 1A.1 has cleared.
+4. **You:** set the secrets and deploy the backend (3.1–3.5). These can start now; they don't wait on the legal pages, because Hosting can be deployed again later.
+5. **You:** set the EAS env vars and run a **preview** build on a real device (5.1, 5.3). This lets QA start 6.2–6.9 before the legal pages are done.
+6. **Client + You:** set up the RevenueCat products, then QA runs a sandbox purchase (section 4).
+7. **Once everything above is done:** production build → P0 sign-off → submit → merge into `main` and tag.
+
+## Change log
+
+- 2026-12-08: RM created the tracker.
+- 2026-12-08: You decided v1 waits for the Littlewell rename. Added section 1A; the critical path now starts with legal clearance.
+- 2026-12-09: Section 2 widened to legal, tax and store business setup (2.6–2.12): company-owned developer accounts, Apple Paid Apps Agreement, Play payments profile, EU trader status, sales tax, GDPR health data, medical-device check. 4.1 now waits on 2.7 and 2.8.
+- 2026-12-09: You renamed the app to **Zamevi** (za-MEH-vee), replacing Littlewell. S&O's preliminary screen was clean; UKIPO, IP India, MCA, TMview, the social handles and a native-speaker read-aloud are still open (1A.1).
+- 2026-12-09: zamevi.com bought (Namecheap). 1A.3 in progress.

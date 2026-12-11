@@ -125,3 +125,17 @@ export const loadPerf = () => {
   }
   return perfModule;
 };
+
+let appCheckModule: typeof import('@react-native-firebase/app-check') | null | undefined;
+/** App Check (Play Integrity / App Attest). Modular API; see config/appCheck.ts. */
+export const loadAppCheck = () => {
+  if (appCheckModule !== undefined) return appCheckModule;
+  if (!isNativeMonitoringAvailable()) return (appCheckModule = null);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    appCheckModule = require('@react-native-firebase/app-check');
+  } catch {
+    appCheckModule = null;
+  }
+  return appCheckModule;
+};

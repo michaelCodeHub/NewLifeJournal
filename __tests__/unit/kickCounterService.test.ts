@@ -14,6 +14,10 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 
+import { trackEvent } from '../../services/monitoring/analytics';
+
+jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn() }));
+
 // All Firebase methods are auto-mocked via jest.setup.js
 const mockAddDoc = addDoc as jest.Mock;
 const mockDeleteDoc = deleteDoc as jest.Mock;
@@ -39,6 +43,11 @@ beforeEach(() => {
 });
 
 describe('addKickSession', () => {
+  it('fires its analytics events once per saved session, with no params', async () => {
+    await addKickSession('user-1', 'preg-1', { pregnancyId: 'preg-1', date: {} as any, week: 24, kickCount: 10, durationMinutes: 5, targetReached: true });
+    expect((trackEvent as jest.Mock).mock.calls).toEqual([['kick_session_completed'], ['kick_counted']]);
+  });
+
   it('calls addDoc with the correct collection path and session data', async () => {
     const session = {
       pregnancyId: 'preg-1',
