@@ -27,6 +27,7 @@ import {
 import { SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle } from '../../../lib/journal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
+import { useLoadTrace } from '../../../services/monitoring/loadTrace';
 import type { Milestone } from '../../../types';
 import { AskButton } from '../../../components/chat/AskEntry';
 
@@ -113,8 +114,9 @@ export default function TimelineScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { pregnancy, hospitalVisits, symptoms, milestones, loading, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
+  const { pregnancy, hospitalVisits, symptoms, milestones, loading, error, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
     usePregnancy();
+  useLoadTrace('timeline_load', { mode: 'pregnancy' }, loading ? 'loading' : error ? 'error' : 'success');
 
   const [filter, setFilter] = useState<Filter>('all');
   const [addOpen, setAddOpen] = useState(false);

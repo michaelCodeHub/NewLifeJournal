@@ -266,10 +266,12 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       };
 
       const requestStartedAt = Date.now();
-      const aiResponse = await withNetworkTrace(
-        'ai_chat_request',
-        {},
-        () => aiService.sendMessage(aiRequest, (text) => setStream({ text }))
+      const aiResponse = await withNetworkTrace('ai_chat_request', {}, (trace) =>
+        aiService.sendMessage(aiRequest, (text) => {
+          // Time from send to the first streamed text (PRD target ≤ 3 s).
+          if (text) trace.putMetricOnce('first_token_ms', Date.now() - requestStartedAt);
+          setStream({ text });
+        })
       );
       // Keep showing the finished reply until its saved copy is in the list.
       setStream({ text: aiResponse.content, final: aiResponse.content });

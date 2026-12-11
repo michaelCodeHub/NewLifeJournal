@@ -131,9 +131,9 @@ Source of PRD names: PRD_v1.0.md §10.2.
 |---|---|---|---|---|---|
 | `_app_start` (automatic) | cold start | – | ≤ 2.5 s | P0 | exists (automatic once Perf is enabled) |
 | `ai_chat_request` | whole AI round trip | outcome | – | P0 | exists |
-| metric `first_token_ms` on `ai_chat_request` | time to first streamed token | – | ≤ 3 s | P0 | new |
+| metric `first_token_ms` on `ai_chat_request` | time to first streamed token | – | ≤ 3 s | P0 | **done** (PR #8) |
 | `chat_message_sent.response_time_ms` (analytics) | same round trip, for funnels | – | – | P0 | exists |
-| `timeline_load` | timeline mount → first list rendered with data | mode, outcome | ≤ 1.5 s | P0 | new |
+| `timeline_load` | timeline mount → first list rendered with data | mode, outcome | ≤ 1.5 s | P0 | **done** (PR #8) |
 | `pdf_export` | tap Generate → share sheet | outcome | – | P1 | new |
 | `community_feed_load` | open → first posts shown | outcome | – | P1 | new |
 | `paywall_offerings_load` | paywall open → RevenueCat offerings shown | outcome | – | P1 | new |
