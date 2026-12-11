@@ -21,6 +21,7 @@ import { useEntryOptions } from '../../../components/baby/useEntryOptions';
 import { dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/baby';
 import { useNow } from '../../../hooks/useNow';
 import { trackEvent } from '../../../services/monitoring/analytics';
+import { useLoadTrace } from '../../../services/monitoring/loadTrace';
 import { AskButton } from '../../../components/chat/AskEntry';
 
 type Filter = 'all' | 'feeding' | 'diaper' | 'sleep' | 'health';
@@ -50,7 +51,8 @@ export default function BabyTimelineScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { baby, activities, growth, health, loading } = useBaby();
+  const { baby, activities, growth, health, loading, error } = useBaby();
+  useLoadTrace('timeline_load', { mode: 'baby' }, loading ? 'loading' : error ? 'error' : 'success');
   const now = useNow();
   const { open, sheets } = useLogSheets();
   const options = useEntryOptions(open);
