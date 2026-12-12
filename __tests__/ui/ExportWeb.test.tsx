@@ -19,7 +19,7 @@ jest.mock('../../components/ui', () => ({ ...jest.requireActual('../../component
 jest.mock('../../utils/printWeb', () => ({ printReportOnWeb: (...a: unknown[]) => mockPrintWeb(...a) }));
 jest.mock('expo-print', () => ({ printToFileAsync: (...a: unknown[]) => mockPrintToFile(...a) }));
 jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => false, shareAsync: jest.fn() }));
-jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn() }));
+jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn(), errorCode: () => 'unknown' }));
 jest.mock('../../context/SubscriptionContext', () => ({ useSubscription: () => ({ isPremium: true }) }));
 jest.mock('../../context/PregnancyContext', () => {
   const { Timestamp: T } = jest.requireActual('firebase/firestore');

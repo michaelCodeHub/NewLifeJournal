@@ -114,6 +114,9 @@ export const addActivity = async (uid: string, babyId: string, data: ActivityInp
     const ref = doc(subRef(uid, babyId, 'activities'));
     await settle(setDoc(ref, compact({ ...data, id: ref.id, createdAt: Timestamp.now() }) as Record<string, unknown>), 'setDoc');
     trackEvent(data.type === 'feeding' ? 'feed_logged' : data.type === 'diaper' ? 'diaper_logged' : 'sleep_logged');
+    if (!data.endedAt && (data.type === 'feeding' || data.type === 'sleep')) {
+      trackEvent('baby_timer_started', { source: data.type === 'feeding' ? 'feed' : 'sleep' });
+    }
     return ref.id;
   } catch (error) {
     logError(error, { screen: 'babyService', action: 'addActivity' });

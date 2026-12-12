@@ -7,6 +7,7 @@ import {
   type ReportTarget,
 } from '../../services/firebase/communityService';
 import type { ModerationAction } from './MoreMenuButton.types';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 /** What the overflow (…) menu was opened on. */
 export interface ModerationRequest {
@@ -115,6 +116,7 @@ export function ModerationSheets({
     finish();
     try {
       await reportContent(userId, target, reason);
+      trackEvent('community_post_reported');
       onReported(target);
       toast.show("Thanks — we'll review this.");
     } catch {
@@ -160,6 +162,7 @@ export function ModerationSheets({
           if (!request) return;
           try {
             await blockUser(userId, request.authorId, request.authorName);
+            trackEvent('community_user_blocked');
             onBlocked?.(request.authorId);
             toast.show(`Blocked ${author}`);
           } catch {

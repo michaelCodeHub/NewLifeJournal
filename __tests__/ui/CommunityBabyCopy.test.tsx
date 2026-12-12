@@ -20,6 +20,7 @@ jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn(),
 jest.mock('../../services/monitoring/firebaseInit', () => ({ applyCrashConsent: jest.fn() }));
 jest.mock('../../services/monitoring/consent', () => ({
   useConsent: () => ({ analytics: false, crashReports: false, ai: true, loaded: true }),
+  getConsent: () => ({ analytics: false, crashReports: false, ai: true }),
   setConsent: jest.fn(),
 }));
 jest.mock('../../hooks/useIsModerator', () => ({ useIsModerator: () => false }));

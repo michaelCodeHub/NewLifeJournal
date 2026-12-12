@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { trackEvent } from '../../services/monitoring/analytics';
+import { errorCode, trackEvent } from '../../services/monitoring/analytics';
+import { startTrace } from '../../services/monitoring/networkTrace';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { SPACE } from '../../context/ThemeContext';
@@ -56,15 +57,18 @@ export default function ExportScreen() {
   const handleExport = useCallback(async () => {
     if (!pregnancy) return;
     setGenerating(true);
+    const trace = startTrace('pdf_export');
     try {
       const html = generateReportHTML(pregnancy, hospitalVisits, symptoms, milestones, getCurrentWeek());
       if (Platform.OS === 'web') {
         // expo-print on web prints the app page, not the report (QA F-09): print the report itself.
         const opened = await printReportOnWeb(html, reportFileName().replace(/\.pdf$/, ''));
         if (opened) {
+          trace.stop('success');
           trackEvent('data_exported', { action: 'pdf' });
           toast.show('Choose “Save as PDF” in the print dialog to keep a copy');
         } else {
+          trace.stop('error');
           toast.show('PDF export is available in the Bloom & Bump app', 'info');
         }
         return;
@@ -74,8 +78,12 @@ export default function ExportScreen() {
       const uri = await withReadableName(printed.uri, reportFileName());
       setPdfUri(uri);
       trackEvent('data_exported', { action: 'pdf' });
-      if (await shareFile(uri)) toast.show('Report ready');
-    } catch {
+      const shared = await shareFile(uri);
+      trace.stop('success');
+      if (shared) toast.show('Report ready');
+    } catch (err) {
+      trace.stop('error');
+      trackEvent('export_failed', { error_code: errorCode(err) });
       // Never show a raw error (QA F-09).
       toast.show('Couldn’t create the report. Please try again.', 'error');
     } finally {
@@ -88,7 +96,8 @@ export default function ExportScreen() {
     setGenerating(true);
     try {
       await shareFile(pdfUri);
-    } catch {
+    } catch (err) {
+      trackEvent('export_failed', { error_code: errorCode(err) });
       toast.show('Couldn’t share the report. Please try again.', 'error');
     } finally {
       setGenerating(false);

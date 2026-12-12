@@ -167,7 +167,6 @@ export default function ContractionTimerScreen() {
     if (prev) contraction.intervalSeconds = Math.round(apartSeconds(prev.startTime.toMillis(), start));
 
     const next = [...list, contraction];
-    trackEvent('contraction_timed');
     contractionsRef.current = next;
     activeStartRef.current = null;
     setContractions(next);

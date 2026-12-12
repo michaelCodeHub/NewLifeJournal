@@ -32,6 +32,7 @@ import { setConsent, useConsent } from '../../services/monitoring/consent';
 import { applyAnalyticsConsent } from '../../services/monitoring/analytics';
 import { applyCrashConsent } from '../../services/monitoring/firebaseInit';
 import { PersonAvatar } from '../community/shared';
+import { openPaywall } from '../../lib/plusFunnel';
 import { DeleteAccountSheet } from './DeleteAccountSheet';
 import { useIsModerator } from '../../hooks/useIsModerator';
 
@@ -86,7 +87,7 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
               Unlimited AI answers, charts, birth plan and PDF export.
             </Text>
           </View>
-          <Button title="See plans" size="sm" variant="secondary" onPress={() => router.push('/(pregnancy)/paywall')} />
+          <Button title="See plans" size="sm" variant="secondary" onPress={() => openPaywall(router, 'profile')} />
         </Card>
       ) : null}
     </>

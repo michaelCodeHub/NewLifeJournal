@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Icon, IconName } from '../../components/ui/Icon';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { Theme, useTheme, useThemedStyles, GUTTER, RADIUS, SPACE } from '../../context/ThemeContext';
@@ -10,6 +10,9 @@ import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Scre
 import { FooterBar } from '../../components/insights/FooterBar';
 import { LegalLink } from '../../components/shared/LegalLinks';
 import { noPlansCopy } from '../../lib/paywallCopy';
+import { packageItem, paywallSource } from '../../lib/plusFunnel';
+import { errorCode, trackEvent } from '../../services/monitoring/analytics';
+import { useLoadTrace } from '../../hooks/useLoadTrace';
 
 /* ------------------------------------------------------------ comparison */
 
@@ -94,8 +97,17 @@ export default function PaywallScreen() {
   const styles = useThemedStyles(makeStyles);
   const { isPremium, offerings, purchase, restore } = useSubscription();
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
+  // Where the paywall was opened from (a fixed id, see lib/plusFunnel.ts).
+  const source = paywallSource(useLocalSearchParams<{ source?: string }>().source);
 
   const plans = useMemo(() => toPlans(offerings?.availablePackages ?? []), [offerings]);
+
+  useEffect(() => {
+    trackEvent('paywall_viewed', { source });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Paywall open → RevenueCat offerings on screen.
+  useLoadTrace('paywall_offerings_load', plans.length > 0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -112,25 +124,36 @@ export default function PaywallScreen() {
 
   const handlePurchase = useCallback(async () => {
     if (!selected) return;
+    const item = packageItem(selected.pkg);
     setBusy('purchase');
+    trackEvent('purchase_started', { item, source });
     try {
       await purchase(selected.pkg);
+      // RevenueCat confirmed the entitlement. (No price / revenue: RevenueCat owns that.)
+      trackEvent('purchase_completed', { item, source });
       toast.show('Welcome to Plus — enjoy the full app');
       close();
     } catch (err: any) {
       // Backing out of the store sheet isn't an error worth shouting about.
-      if (!err?.userCancelled) toast.show(err?.message || 'Purchase failed — please try again', 'error');
+      if (err?.userCancelled) trackEvent('purchase_cancelled', { item });
+      else {
+        trackEvent('purchase_failed', { item, error_code: errorCode(err) });
+        toast.show(err?.message || 'Purchase failed — please try again', 'error');
+      }
     } finally {
       setBusy(null);
     }
-  }, [selected, purchase, toast, close]);
+  }, [selected, purchase, toast, close, source]);
 
   const handleRestore = useCallback(async () => {
     setBusy('restore');
+    trackEvent('restore_tapped');
     try {
       await restore();
+      trackEvent('restore_completed', { success: true });
       toast.show('Your purchases have been restored');
     } catch (err: any) {
+      trackEvent('restore_completed', { success: false });
       toast.show(err?.message || 'Restore failed — please try again', 'error');
     } finally {
       setBusy(null);

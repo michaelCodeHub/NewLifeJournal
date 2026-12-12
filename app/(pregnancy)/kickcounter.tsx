@@ -123,7 +123,6 @@ export default function KickCounterScreen() {
     kicksRef.current = next;
     setKicks(next);
     saveLive({ startedAt: startedAtRef.current, kicks: next });
-    trackEvent('kick_counted');
     if (next.length === GOAL) toast.show(`${GOAL} movements — goal reached`);
   }, [toast, saveLive]);
 

@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { markdownToPlainText } from '../../lib/markdown';
+import { openPaywall as openPaywallFrom } from '../../lib/plusFunnel';
 import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useRouter } from 'expo-router';
 import { Icon, IconName } from '../ui/Icon';
@@ -100,6 +101,14 @@ export default function ChatScreen() {
   // Inverted list: newest message first, so the conversation is anchored to the composer.
   const data = useMemo(() => [...messages].reverse(), [messages]);
 
+  // ai_consent_viewed: once per visit to the consent screen.
+  const consentSeen = useRef(false);
+  const consentViewed = (m: 'pregnancy' | 'baby') => {
+    if (consentSeen.current) return;
+    consentSeen.current = true;
+    trackEvent('ai_consent_viewed', { mode: m });
+  };
+
   // The list is inverted, so offset 0 is the newest message. Follow new messages and
   // the growing reply while you're at (or near) the bottom; if you've scrolled up to
   // read, leave you there — except right after you send, which always jumps down.
@@ -146,6 +155,7 @@ export default function ChatScreen() {
   /* ------------------------------------------------------------ attachments */
 
   const addAttachments = useCallback((next: PickedAttachment[]) => {
+    if (next.some((a) => a.type === 'image')) trackEvent('chat_photo_attached');
     setAttachments((prev) => [...prev, ...next].slice(0, MAX_ATTACHMENTS));
   }, []);
 
@@ -263,13 +273,13 @@ export default function ChatScreen() {
   const onSuggestion = useCallback(
     (text: string) => {
       if (sending) return;
-      trackEvent('suggested_prompt_tapped');
+      trackEvent('suggested_prompt_tapped', { mode: babyMode ? 'baby' : 'pregnancy' });
       handleSend(text);
     },
     [handleSend, sending]
   );
 
-  const openPaywall = useCallback(() => router.push('/(pregnancy)/paywall'), [router]);
+  const openPaywall = useCallback(() => openPaywallFrom(router, 'ai_limit'), [router]);
 
   const canSend = (inputText.trim().length > 0 || attachments.length > 0) && !sending;
   const limitReached = !isPremium && aiMessagesRemaining <= 0;
@@ -277,10 +287,16 @@ export default function ChatScreen() {
   /* ---------------------------------------------------------------- states */
 
   if (loading || !consent.loaded) return <ScreenState loading />;
+  if (!consent.ai) consentViewed(babyMode ? 'baby' : 'pregnancy');
   if (!consent.ai) {
     return (
       <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
-        <AiConsent onAgree={() => setConsent({ ai: true })} />
+        <AiConsent
+          onAgree={() => {
+            trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
+            setConsent({ ai: true });
+          }}
+        />
       </Screen>
     );
   }

@@ -136,12 +136,13 @@ describe('Community screen (iOS native menu)', () => {
     expect(screen.getByText('Delete this post?')).toBeOnTheScreen();
   });
 
-  it('fires no analytics event of its own (none existed in this flow before)', async () => {
+  it('reporting fires community_post_reported only, with no params (analytics spec v1)', async () => {
     await renderCommunity();
     await pick("More options for Ann's post", 'Report post');
     await fireEvent.press(screen.getByText('Spam'));
     await waitFor(() => expect(mockReport).toHaveBeenCalled());
-    expect(trackEvent).not.toHaveBeenCalled();
+    expect(trackEvent).toHaveBeenCalledWith('community_post_reported');
+    expect((trackEvent as jest.Mock).mock.calls.filter(([n]) => n !== 'community_post_reported')).toEqual([]);
   });
 });
 

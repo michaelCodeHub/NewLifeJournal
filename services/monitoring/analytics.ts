@@ -21,10 +21,49 @@ export type AnalyticsParams = Record<string, string | number | boolean | undefin
  * health data to a third party. Add a key only if it can never describe the
  * user's body, pregnancy or care.
  */
-const ALLOWED_PARAMS = new Set(['method', 'success', 'response_time_ms', 'screen', 'action', 'fatal', 'source']);
+export const ALLOWED_PARAMS = new Set([
+  'method',
+  'success',
+  'response_time_ms',
+  'screen',
+  'action',
+  'fatal',
+  'source',
+  // Analytics spec v1 (bounded enums, none describe the body):
+  'mode', // 'pregnancy' | 'baby'
+  'plan', // 'free' | 'plus'
+  'item', // a fixed id: tool id, RevenueCat package id ('monthly' | 'annual' | …), reminder id
+  'error_code', // a code (see errorCode), never the message
+]);
+
+/** Which journal the person is in, for `mode`. */
+export type AppMode = 'pregnancy' | 'baby';
+/** The plan, for `plan` ("premium" in code is "Plus" to people). */
+export const planOf = (isPremium: boolean): 'free' | 'plus' => (isPremium ? 'plus' : 'free');
+
+/** A code-shaped value: lowercase letters, digits, "/", "-", "_" (e.g. "auth/wrong-password"). */
+const CODE = /^[a-z0-9][a-z0-9/_-]{0,39}$/;
+
+/**
+ * The error's code for `error_code` — Firebase Functions ("resource-exhausted"),
+ * Auth ("auth/wrong-password") or RevenueCat ("purchase_not_allowed_error") —
+ * and never its message (messages can quote what the person typed). Anything
+ * that isn't a short code becomes "unknown".
+ */
+export function errorCode(err: unknown): string {
+  const e = err as { code?: unknown; message?: unknown } | null | undefined;
+  let raw: string | undefined;
+  if (typeof e?.code === 'string') raw = e.code;
+  else if (typeof e?.code === 'number') raw = String(e.code);
+  else if (typeof e?.message === 'string') raw = e.message.match(/\bauth\/[a-z-]+/)?.[0];
+  else if (typeof err === 'string') raw = err.match(/\bauth\/[a-z-]+/)?.[0];
+  if (!raw) return 'unknown';
+  const code = raw.replace(/^functions\//, '').toLowerCase();
+  return CODE.test(code) ? code : 'unknown';
+}
 
 // Keep allowlisted keys, strip undefined values (Firebase Analytics rejects them).
-const cleanParams = (params?: AnalyticsParams) => {
+export const cleanParams = (params?: AnalyticsParams) => {
   if (!params) return undefined;
   const cleaned: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(params)) {

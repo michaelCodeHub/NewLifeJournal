@@ -24,6 +24,9 @@ import { ToastProvider } from '../components/ui/Toast';
 import { applyCrashConsent, initMonitoring } from '../services/monitoring/firebaseInit';
 import { applyAnalyticsConsent, trackEvent, trackScreen } from '../services/monitoring/analytics';
 import { loadConsent } from '../services/monitoring/consent';
+import { logBreadcrumb } from '../services/monitoring/errorLogger';
+import { routePattern } from '../lib/routePattern';
+import { AnalyticsState } from '../components/AnalyticsState';
 import { BABY_MODE_ENABLED } from '../constants/features';
 
 // Keep the native splash up until the first real screen is ready, then fade it
@@ -42,11 +45,17 @@ function hideSplash() {
 
 // Fires a screen_view analytics event whenever the route changes. Lives here
 // (rather than in every screen file) so every route gets covered for free.
+// The screen is the route *pattern* ("/comments/[postId]"), never the real path,
+// so no ids leave the device; the same name is the crash-report breadcrumb.
 function ScreenViewTracker() {
-  const pathname = usePathname();
+  const segments = useSegments() as string[];
+  const screen = routePattern(segments);
   useEffect(() => {
-    if (pathname) trackScreen(pathname);
-  }, [pathname]);
+    if (segments.length === 0) return;
+    trackScreen(screen);
+    logBreadcrumb(`screen: ${screen}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
   return null;
 }
 
@@ -160,6 +169,7 @@ function ThemedShell() {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScreenViewTracker />
+      <AnalyticsState />
       <AuthGate />
       <NotificationRouter />
       <Stack

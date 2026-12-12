@@ -19,6 +19,7 @@ import {
 } from '../../components/ui';
 import { LegalLinks } from '../../components/shared/LegalLinks';
 import { Icon } from '../../components/ui/Icon';
+import { errorCode, trackEvent } from '../../services/monitoring/analytics';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -85,7 +86,11 @@ export default function LoginScreen() {
     setBusy('email');
     const result = isSignIn ? await signInEmail(email.trim(), password) : await signUpEmail(email.trim(), password);
     setBusy(null);
-    if (!result.success) return setFormError(friendlyError(result.error));
+    if (!result.success) {
+      // The code only (e.g. auth/wrong-password), never the message.
+      trackEvent('login_failed', { method: 'email', error_code: errorCode(result.error) });
+      return setFormError(friendlyError(result.error));
+    }
     // Firebase signs the new account in straight away and AuthGate moves on to
     // onboarding; the verification email is a courtesy, not a gate.
     if (!isSignIn) toast.show(`Account created. We sent a verification link to ${email.trim()}.`);
@@ -95,7 +100,10 @@ export default function LoginScreen() {
     setBusy('google');
     const result = await signIn();
     setBusy(null);
-    if (!result.success) toast.show(friendlyError(result.error), 'error');
+    if (!result.success) {
+      trackEvent('login_failed', { method: 'google', error_code: errorCode(result.error) });
+      toast.show(friendlyError(result.error), 'error');
+    }
   };
 
   const handleReset = async () => {
@@ -107,6 +115,7 @@ export default function LoginScreen() {
     const result = await resetPassword(address);
     setResetBusy(false);
     if (result.success) {
+      trackEvent('password_reset_requested');
       setForgotOpen(false);
       setResetEmail('');
       toast.show('Reset link sent. Check your inbox.');

@@ -9,13 +9,68 @@
 // dev-client build predating the config plugins).
 import { isNativeMonitoringAvailable, loadPerf } from './nativeModules';
 import { logHandledException } from './errorLogger';
+import { getConsent } from './consent';
+
+/** Performance data only with the "Send crash reports" consent (analytics spec v1). */
+const perfIfAllowed = () => (getConsent().crashReports && isNativeMonitoringAvailable() ? loadPerf() : null);
+
+/** Trace attributes are limited to these, with no health values. */
+export interface TraceAttributes {
+  mode?: 'pregnancy' | 'baby';
+}
+
+export interface TraceHandle {
+  /** A named number on the trace, e.g. first_token_ms. */
+  metric: (name: string, value: number) => void;
+  /** Ends the trace once (later calls do nothing). */
+  stop: (outcome: 'success' | 'error') => void;
+}
+
+/**
+ * A manual trace for things that aren't one awaited call (screen loads, the AI
+ * reply's first token). Records duration_ms and outcome; a no-op without consent.
+ */
+export function startTrace(name: string, attributes: TraceAttributes = {}): TraceHandle {
+  const perf = perfIfAllowed();
+  const startedAt = Date.now();
+  const metrics: Record<string, number> = {};
+  let stopped = false;
+  const trace = perf
+    ? perf()
+        .startTrace(name)
+        .then((t) => {
+          for (const [k, v] of Object.entries(attributes)) if (v) t.putAttribute(k, v);
+          return t;
+        })
+        .catch(() => null)
+    : Promise.resolve(null);
+  return {
+    metric: (metric, value) => {
+      if (!stopped) metrics[metric] = Math.round(value);
+    },
+    stop: (outcome) => {
+      if (stopped) return;
+      stopped = true;
+      const duration = Date.now() - startedAt;
+      trace
+        .then((t) => {
+          if (!t) return;
+          t.putAttribute('outcome', outcome);
+          t.putMetric('duration_ms', duration);
+          for (const [k, v] of Object.entries(metrics)) t.putMetric(k, v);
+          return t.stop();
+        })
+        .catch(() => undefined);
+    },
+  };
+}
 
 export const withNetworkTrace = async <T>(
   traceName: string,
   attributes: Record<string, string>,
   fn: () => Promise<T>
 ): Promise<T> => {
-  const perf = isNativeMonitoringAvailable() ? loadPerf() : null;
+  const perf = perfIfAllowed();
   if (!perf) {
     return fn();
   }

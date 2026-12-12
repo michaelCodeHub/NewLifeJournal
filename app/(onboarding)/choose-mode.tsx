@@ -17,7 +17,7 @@ export default function ChooseModeScreen() {
   }, []);
 
   const pick = (mode: 'pregnancy' | 'baby') => {
-    trackEvent('onboarding_mode_selected');
+    trackEvent('onboarding_mode_selected', { source: mode });
     router.push(mode === 'baby' ? '/(onboarding)/create-baby' : '/(onboarding)/create-pregnancy');
   };
 

@@ -32,6 +32,7 @@ import {
   addCustomChecklistItem,
   deleteChecklistItem,
 } from '../../services/firebase/checklistService';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 type Category = (typeof CHECKLIST_CATEGORIES)[number];
 type Filter = 'All' | Category;
@@ -151,6 +152,7 @@ export default function ChecklistScreen() {
     (item: ChecklistItem) => {
       if (!uid || !pid) return;
       const next = !item.checked;
+      if (next) trackEvent('checklist_item_checked');
       if (next) haptics.medium();
       else haptics.selection();
 

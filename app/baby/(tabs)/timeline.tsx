@@ -22,6 +22,7 @@ import { dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/b
 import { useNow } from '../../../hooks/useNow';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { AskButton } from '../../../components/chat/AskEntry';
+import { useLoadTrace } from '../../../hooks/useLoadTrace';
 
 type Filter = 'all' | 'feeding' | 'diaper' | 'sleep' | 'health';
 
@@ -51,6 +52,7 @@ export default function BabyTimelineScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { baby, activities, growth, health, loading } = useBaby();
+  useLoadTrace('timeline_load', !loading, { mode: 'baby' });
   const now = useNow();
   const { open, sheets } = useLogSheets();
   const options = useEntryOptions(open);

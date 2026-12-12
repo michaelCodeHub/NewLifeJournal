@@ -32,6 +32,30 @@ const toError = (error: unknown): Error => {
   }
 };
 
+/** Crashlytics only with the "Send crash reports" consent, and never throwing. */
+const withCrashlytics = (run: (crash: any) => void) => {
+  if (!getConsent().crashReports || !isNativeMonitoringAvailable()) return;
+  const crashlytics = loadCrashlytics();
+  if (!crashlytics) return;
+  try {
+    run(crashlytics());
+  } catch {
+    /* monitoring must never break the app */
+  }
+};
+
+/**
+ * Crash report context: `mode`, `plan` and the app version only — no user id,
+ * no health values (analytics spec v1).
+ */
+export const setCrashKeys = (keys: { mode?: string; plan?: string; app_version?: string }): void =>
+  withCrashlytics((crash) => {
+    for (const [k, v] of Object.entries(keys)) if (v !== undefined) crash.setAttribute(k, v);
+  });
+
+/** A breadcrumb before a crash: which screen (route pattern, never ids). */
+export const logBreadcrumb = (message: string): void => withCrashlytics((crash) => crash.log(message));
+
 // Log a caught exception. Never throws — safe to call from any catch block.
 export const logError = (error: unknown, context: ErrorContext = {}, fatal = false): void => {
   const err = toError(error);

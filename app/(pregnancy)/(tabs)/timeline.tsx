@@ -29,6 +29,7 @@ import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import type { Milestone } from '../../../types';
 import { AskButton } from '../../../components/chat/AskEntry';
+import { useLoadTrace } from '../../../hooks/useLoadTrace';
 
 type Filter = 'all' | 'visits' | 'symptoms';
 type Kind = 'visit' | 'symptom' | 'milestone';
@@ -115,6 +116,7 @@ export default function TimelineScreen() {
   const styles = useThemedStyles(makeStyles);
   const { pregnancy, hospitalVisits, symptoms, milestones, loading, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
     usePregnancy();
+  useLoadTrace('timeline_load', !loading, { mode: 'pregnancy' });
 
   const [filter, setFilter] = useState<Filter>('all');
   const [addOpen, setAddOpen] = useState(false);

@@ -33,6 +33,7 @@ import {
   type CommunityPost,
   type PostComment,
 } from '../../../services/firebase/communityService';
+import { trackEvent } from '../../../services/monitoring/analytics';
 
 /**
  * A post's comments on their own page (from Community → a post's comment
@@ -87,6 +88,7 @@ export default function CommentsScreen() {
     setSending(true);
     try {
       await addComment(postId, me.id, me.name, me.photo, body);
+      trackEvent('community_comment_added');
       setText('');
     } catch {
       toast.show('Could not post comment', 'error');

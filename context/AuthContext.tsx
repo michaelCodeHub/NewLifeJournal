@@ -111,7 +111,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // Create or update user profile in Firestore
-  const createOrUpdateUserProfile = async (firebaseUser: FirebaseUser) => {
+  /** Resolves true when this sign-in created the profile (a first sign-in). */
+  const createOrUpdateUserProfile = async (firebaseUser: FirebaseUser): Promise<boolean> => {
     try {
       const userRef = doc(db, 'users', firebaseUser.uid);
       const userDoc = await getDoc(userRef);
@@ -122,8 +123,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await setDoc(userRef, profileData, { merge: true });
       // Runs in the background after sign-in: keep a mode the user picked in the meantime.
       setUserProfile((prev) => ({ ...(existing ?? {}), ...profileData, currentMode: prev?.currentMode ?? profileData.currentMode }));
+      return !existing;
     } catch (err) {
       logError(err, { screen: 'auth', action: 'createOrUpdateUserProfile' });
+      return false;
     }
   };
 
@@ -137,7 +140,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (result.success && result.user) {
         // Records name / photo / last login in the background: the auth listener has
         // already started loading the profile, so the journal opens without waiting.
-        void createOrUpdateUserProfile(result.user);
+        // A first Google sign-in is a new account (analytics: sign_up method google).
+        void createOrUpdateUserProfile(result.user).then((isNew) => {
+          if (isNew) trackEvent('sign_up', { method: 'google' });
+        });
         trackEvent('login', { method: 'google' });
         return { success: true };
       } else {

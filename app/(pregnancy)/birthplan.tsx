@@ -28,6 +28,7 @@ import {
   exportBirthPlanText,
   buildBirthPlanHtml,
 } from '../../services/firebase/birthPlanService';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 const TITLE = 'Birth plan';
 
@@ -156,12 +157,18 @@ export default function BirthPlanScreen() {
   const idsRef = useRef({ uid, pid });
   idsRef.current = { uid, pid };
 
+  // birth_plan_saved fires once per visit, not on every autosave.
+  const savedThisVisit = useRef(false);
   const persist = useCallback(async () => {
     const { uid: u, pid: p } = idsRef.current;
     if (!u || !p || !dirtyRef.current) return;
     try {
       await saveBirthPlan(u, p, sectionsRef.current);
       setDirty(false);
+      if (!savedThisVisit.current) {
+        savedThisVisit.current = true;
+        trackEvent('birth_plan_saved');
+      }
     } catch (err: any) {
       console.error('Error saving birth plan:', err);
       toast.show('Could not save your birth plan', 'error');

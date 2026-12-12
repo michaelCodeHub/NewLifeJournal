@@ -36,6 +36,8 @@ import {
   toggleLike,
 } from '../../services/firebase/communityService';
 import { AskButton } from '../chat/AskEntry';
+import { trackEvent } from '../../services/monitoring/analytics';
+import { useLoadTrace } from '../../hooks/useLoadTrace';
 
 const keyExtractor = (p: CommunityPost) => p.id;
 
@@ -54,6 +56,8 @@ export default function CommunityScreen() {
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => new Set());
   const [loading, setLoading] = useState(true);
+  // Open → first posts shown (only for people who can see the feed).
+  useLoadTrace('community_feed_load', !loading, {}, isPremium);
   const [search, setSearch] = useState('');
   const [composeOpen, setComposeOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<CommunityPost | null>(null);
@@ -123,6 +127,7 @@ export default function CommunityScreen() {
       };
 
       apply(!wasLiked, wasLiked ? -1 : 1); // optimistic
+      if (!wasLiked) trackEvent('community_post_liked');
       try {
         await toggleLike(postId, currentUserId);
       } catch {
@@ -157,6 +162,7 @@ export default function CommunityScreen() {
       try {
         await createPost(currentUserId, currentUserName, currentUserPhoto, content, tagWeek);
         setComposeOpen(false);
+        trackEvent('community_post_created', { mode: babyMode ? 'baby' : 'pregnancy' });
         toast.show('Posted');
       } catch (e) {
         toast.show('Could not create post', 'error');
@@ -208,6 +214,8 @@ export default function CommunityScreen() {
         onChangeText={setSearch}
         clearButtonMode="while-editing"
         returnKeyType="search"
+        // Never the query text: only that a search was made.
+        onSubmitEditing={() => search.trim() && trackEvent('community_searched')}
         autoCorrect={false}
         accessibilityLabel="Search posts"
       />

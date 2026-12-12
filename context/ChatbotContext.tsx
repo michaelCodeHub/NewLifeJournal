@@ -22,9 +22,9 @@ import {
   PregnancyContext as AIPregnancyContext,
   WeekInfo,
 } from '../services/ai/types';
-import { trackEvent } from '../services/monitoring/analytics';
+import { errorCode, planOf, trackEvent } from '../services/monitoring/analytics';
 import { logError } from '../services/monitoring/errorLogger';
-import { withNetworkTrace } from '../services/monitoring/networkTrace';
+import { startTrace } from '../services/monitoring/networkTrace';
 import { AI_ERROR_COPY, friendlyAiError } from '../services/ai/errors';
 
 export interface PickedAttachment {
@@ -150,6 +150,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     }
 
     if (!canSendAiMessage) {
+      trackEvent('ai_limit_reached', { plan: planOf(isPremium) });
       setError(
         `You've used all ${aiMessageLimit} free AI messages this month. Upgrade to Plus for unlimited answers.`
       );
@@ -266,11 +267,23 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       };
 
       const requestStartedAt = Date.now();
-      const aiResponse = await withNetworkTrace(
-        'ai_chat_request',
-        {},
-        () => aiService.sendMessage(aiRequest, (text) => setStream({ text }))
-      );
+      // Whole round trip, plus the time to the first streamed word (target ≤ 3 s).
+      const trace = startTrace('ai_chat_request', mode ? { mode } : {});
+      let firstToken = false;
+      let aiResponse;
+      try {
+        aiResponse = await aiService.sendMessage(aiRequest, (text) => {
+          if (!firstToken && text) {
+            firstToken = true;
+            trace.metric('first_token_ms', Date.now() - requestStartedAt);
+          }
+          setStream({ text });
+        });
+        trace.stop('success');
+      } catch (e) {
+        trace.stop('error');
+        throw e;
+      }
       // Keep showing the finished reply until its saved copy is in the list.
       setStream({ text: aiResponse.content, final: aiResponse.content });
       const responseTimeMs = Date.now() - requestStartedAt;
@@ -289,6 +302,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       trackEvent('chat_message_sent', {
         response_time_ms: responseTimeMs,
         success: true,
+        mode: mode ?? undefined,
       });
 
       // The aiChat Cloud Function already enforced the free-tier cap and
@@ -300,7 +314,10 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     } catch (err: any) {
       logError(err, { screen: 'chat', action: 'sendMessage' });
       setError(friendlyAiError(err));
-      trackEvent('chat_message_sent', { success: false });
+      const code = errorCode(err);
+      trackEvent('chat_message_sent', { success: false, mode: mode ?? undefined, error_code: code });
+      // The server's free / fair-use limits all answer resource-exhausted.
+      if (code === 'resource-exhausted') trackEvent('ai_limit_reached', { plan: planOf(isPremium) });
 
       // Save error message to show in chat
       if (user && scope) {

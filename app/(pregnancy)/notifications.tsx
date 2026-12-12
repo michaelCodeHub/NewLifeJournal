@@ -28,6 +28,7 @@ import {
   saveNotificationSettings as saveSettings,
   syncReminders as syncDeviceReminders,
 } from '../../services/notificationService';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 const TITLE = 'Reminders';
 
@@ -94,6 +95,13 @@ const alertLook = (id: string): { icon: IconName; tone: Tone } => {
   if (id.startsWith('weekly-')) return { icon: 'star-outline', tone: 'gold' };
   if (id === 'kick-reminder') return { icon: 'footsteps-outline', tone: 'plum' };
   return { icon: 'notifications-outline', tone: 'teal' };
+};
+
+/** Fixed reminder ids for analytics. */
+const REMINDER_ITEM: Record<keyof NotificationSettings, string> = {
+  visitReminders: 'visit_reminders',
+  weeklyMilestone: 'weekly_milestone',
+  kickCountReminder: 'kick_count_reminder',
 };
 
 export default function NotificationsScreen() {
@@ -174,6 +182,7 @@ export default function NotificationsScreen() {
     async (key: keyof NotificationSettings, value: boolean) => {
       const updated = { ...settings, [key]: value };
       setSettings(updated);
+      if (value) trackEvent('reminders_enabled', { item: REMINDER_ITEM[key] });
       try {
         await saveSettings(updated);
         await syncReminders(updated);
