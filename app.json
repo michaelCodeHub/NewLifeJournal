@@ -186,7 +186,16 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "useFrameworks": "static",
+            "buildReactNativeFromSource": true,
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAnalytics",
+              "RNFBAppCheck",
+              "RNFBCrashlytics",
+              "RNFBPerf"
+            ]
           },
           "android": {
             "minSdkVersion": 26
