@@ -80,12 +80,14 @@ export default function ChatScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { messages, loading, sending, reply, error, sendMessage, clearError, clearHistory, isPremium, aiMessageLimit, aiMessagesRemaining } =
+  const { mode, messages, loading, sending, reply, error, sendMessage, clearError, clearHistory, isPremium, aiMessageLimit, aiMessagesRemaining } =
     useChatbot();
   const { pregnancy, symptoms, getCurrentWeek } = usePregnancy();
   const { baby } = useBaby();
   const { userProfile } = useAuth();
   const babyMode = BABY_MODE_ENABLED && userProfile?.currentMode === 'baby';
+  // Whose chat this is (ChatScope); until the scope resolves, use the profile's mode.
+  const scopeKind = (mode ?? (babyMode ? 'baby' : 'pregnancy')) === 'baby' ? 'babies' : 'pregnancies';
   const consent = useConsent();
 
   const [inputText, setInputText] = useState('');
@@ -281,6 +283,7 @@ export default function ChatScreen() {
     return (
       <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
         <AiConsent
+          kind={scopeKind}
           onAgree={() => {
             setConsent({ ai: true });
             trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
@@ -350,6 +353,7 @@ export default function ChatScreen() {
               attachments={attachments}
               sending={sending}
               canSend={canSend}
+              kind={scopeKind}
             />
           </View>
         }

@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "scheme": "zamevi",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.zamevi.app",
       "entitlements": {
         "com.apple.developer.devicecheck.appattest-environment": "production"
@@ -147,7 +147,12 @@
       },
       "package": "com.zamevi.app",
       "googleServicesFile": "./google-services.json",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.ACCESS_ADSERVICES_AD_ID"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -173,6 +178,7 @@
       "@react-native-firebase/crashlytics",
       "@react-native-firebase/perf",
       "@react-native-firebase/app-check",
+      "./plugins/withFirebaseConfigure",
       [
         "expo-image-picker",
         {

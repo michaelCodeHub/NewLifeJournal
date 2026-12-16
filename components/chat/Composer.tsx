@@ -8,6 +8,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER, TYPE } from '../../context/ThemeContext';
 import { IconButton, PressableScale, Text } from '../ui';
 import type { PickedAttachment } from '../../context/ChatbotContext';
+import type { ChatScope } from '../../services/firebase/chatbotService';
 
 export const MAX_ATTACHMENTS = 3;
 const MAX_LENGTH = 500;
@@ -21,7 +22,14 @@ export interface ComposerProps {
   attachments: PickedAttachment[];
   sending: boolean;
   canSend: boolean;
+  /** Whose chat it is; sets the placeholder. */
+  kind?: ChatScope['kind'];
 }
+
+export const COMPOSER_PLACEHOLDER: Record<ChatScope['kind'], string> = {
+  pregnancies: 'Ask about your pregnancy…',
+  babies: 'Ask about your baby…',
+};
 
 /* ------------------------------------------------------ AttachmentPreview */
 
@@ -76,6 +84,7 @@ export function Composer({
   attachments,
   sending,
   canSend,
+  kind = 'pregnancies',
 }: ComposerProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -115,7 +124,7 @@ export function Composer({
           <TextInput
             value={value}
             onChangeText={onChangeText}
-            placeholder="Ask about your pregnancy…"
+            placeholder={COMPOSER_PLACEHOLDER[kind]}
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.primaryDark}
             multiline

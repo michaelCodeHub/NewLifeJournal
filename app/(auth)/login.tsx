@@ -189,6 +189,7 @@ export default function LoginScreen() {
               label="Email"
               placeholder="you@example.com"
               autoCapitalize="none"
+              autoCorrect={false}
               autoComplete="email"
               keyboardType="email-address"
               textContentType="emailAddress"
@@ -301,6 +302,7 @@ export default function LoginScreen() {
           label="Email"
           placeholder="you@example.com"
           autoCapitalize="none"
+          autoCorrect={false}
           keyboardType="email-address"
           value={resetEmail}
           onChangeText={(v) => {

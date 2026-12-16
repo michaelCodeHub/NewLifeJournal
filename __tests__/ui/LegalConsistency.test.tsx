@@ -68,12 +68,20 @@ describe('LegalRow (Profile)', () => {
     expect(WebBrowser.openBrowserAsync).toHaveBeenLastCalledWith('https://legal.test/privacy');
   });
 
-  it('keeps the row, without an action, when its URL is not set', async () => {
+  // QA 2026-12-13: a row that does nothing reads as broken, so it's hidden.
+  it('hides a row whose URL is not set, keeps the other', async () => {
     mockLegal.termsUrl = undefined;
     await wrap(rows);
-    expect(screen.getByText('Terms of service')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText('Terms of service'));
-    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+    expect(screen.queryByText('Terms of service')).toBeNull();
+    expect(screen.getByText('Privacy policy')).toBeOnTheScreen();
+  });
+
+  it('hides both rows when neither URL is set', async () => {
+    mockLegal.termsUrl = undefined;
+    mockLegal.privacyUrl = undefined;
+    await wrap(rows);
+    expect(screen.queryByText('Terms of service')).toBeNull();
+    expect(screen.queryByText('Privacy policy')).toBeNull();
   });
 });
 

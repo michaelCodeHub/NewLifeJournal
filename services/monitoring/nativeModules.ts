@@ -41,7 +41,8 @@ export const isNativeMonitoringAvailable = (): boolean => {
     if (appModule && !availabilityCache && __DEV__) {
       // eslint-disable-next-line no-console
       console.warn(
-        '[monitoring] Firebase native config missing (google-services.json / GoogleService-Info.plist was not in this build): ' +
+        '[monitoring] No native default Firebase app (GoogleService-Info.plist / google-services.json missing from this build, ' +
+          'or on iOS FirebaseApp.configure() not called — see plugins/withFirebaseConfigure.js): ' +
           'Analytics, Crashlytics and Performance are off. See docs/ENVIRONMENT.md.'
       );
     }
