@@ -46,17 +46,18 @@ export function LegalLinks({ lead, style }: { lead: string; style?: object }) {
   );
 }
 
-/** A settings row for one document (Profile). Without a URL it's a plain row with no chevron. */
+/** A settings row for one document (Profile). Hidden when its URL isn't set: a row that does nothing reads as broken. */
 export function LegalRow({ doc, last }: { doc: Doc; last?: boolean }) {
   const { rowTitle, url, icon } = DOCS[doc];
   const href = url();
+  if (!href) return null;
   return (
     <ListRow
       icon={icon}
       tone="neutral"
       title={rowTitle}
       last={last}
-      onPress={href ? () => WebBrowser.openBrowserAsync(href) : undefined}
+      onPress={() => WebBrowser.openBrowserAsync(href)}
     />
   );
 }
