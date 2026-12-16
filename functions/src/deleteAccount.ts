@@ -17,7 +17,7 @@ import { db, admin } from './admin';
  */
 const RECENT_SIGN_IN_SECONDS = 15 * 60;
 
-export const deleteAccount = onCall({ timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
+export const deleteAccount = onCall({ timeoutSeconds: 300, memory: '512MiB', invoker: 'public' }, async (request) => {
   if (!request.auth) {
     throw new HttpsError('unauthenticated', 'Sign in required.');
   }
