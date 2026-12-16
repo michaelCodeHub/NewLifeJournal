@@ -11,7 +11,7 @@ Run on real devices with a **production-profile EAS build** pointed at a staging
 | iPhone SE (2nd/3rd gen) | iOS 16.4–17 (lowest supported is 16.4) | Small screen, oldest supported iOS |
 | iPhone 14 | latest iOS | Mainstream |
 | iPhone 15 Pro Max | latest iOS | Large screen, Dynamic Island |
-| iPad (any, 13″ if possible) | latest iPadOS | Only if `supportsTablet` stays true |
+| iPad (any) | latest iPadOS | Optional smoke test only: v1 is iPhone-only (`supportsTablet: false`) and runs on iPad in iPhone compatibility mode, where App Review may open it |
 | Pixel 6 | Android 14+ | Reference Android |
 | Samsung Galaxy S22 | Android 13+ | One UI quirks (keyboard, notifications) |
 | Any Android 8.0 (API 26) device or emulator | Android 8 | Lowest supported Android |

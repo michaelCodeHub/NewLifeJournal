@@ -101,7 +101,7 @@ Required sizes:
 
 - **iPhone 6.9″:** 1320×2868. Apple accepts it in place of the 6.5″ set.
 - **iPhone 6.5″:** 1284×2778.
-- **iPad 13″:** 2064×2752. Needed because `supportsTablet` is true; or set `supportsTablet: false` to skip it (client decision).
+- **iPad:** not needed. v1 is iPhone-only (`supportsTablet: false`, decided 2026-12-15).
 - **Play:** phone screenshots, 1080×1920 or larger, plus a 1024×500 feature graphic.
 
 Take them on a simulator or device, signed in with the reviewer account, in light mode:
@@ -209,7 +209,7 @@ Don't use `npm audit fix --force`: it downgrades Expo packages and breaks the SD
 ## Decisions still open for the client
 
 - Minimum age: 16 or 18? It goes in the legal pages and the store age rating.
-- Should the app support iPad? If not, set `ios.supportsTablet: false`; the iPad screenshot set and iPad QA then aren't needed.
+- ~~Should the app support iPad?~~ Decided 2026-12-15: no, iPhone-only for v1 (`ios.supportsTablet: false`).
 - Category: Medical as the secondary category, and Parenting vs Health & Fitness on Play.
 - Which AI provider, and does it retain or train on the data? This decides the wording in the privacy policy, section 4.
 - Moderation report retention period.

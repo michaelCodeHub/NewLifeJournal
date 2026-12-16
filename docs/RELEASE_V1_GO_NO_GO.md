@@ -60,7 +60,7 @@ Rows 2.6–2.12 are checks for the client's lawyer and accountant. This list is 
 | 2.2 | Minimum age: 16 or 18 | Client | ⛔ | Goes into the legal pages and the age rating |
 | 2.3 | AI provider, and whether it keeps or trains on data | Client | ⛔ | Decides the wording in privacy §4. Default is Anthropic `claude-sonnet-5-5` (`functions/src/aiChat.ts`) |
 | 2.4 | How long moderation reports are kept | Client | ⛔ | Goes into privacy.html and delete-account.html |
-| 2.5 | iPad support (`supportsTablet` is currently `true`) | Client | ⛔ | If no, set it to false and skip the iPad screenshots and iPad QA |
+| 2.5 | iPad support | Client | ✅ | Decided 2026-12-15: iPhone-only for v1. `ios.supportsTablet` is `false`, so no iPad screenshots and no iPad QA. iPads can still install it and run it in iPhone compatibility mode |
 | 2.6 | Developer accounts belong to the company, not a person: Apple Developer Program enrolled as an organisation (needs a D-U-N-S number), Play Console as an organisation account | Client | ⬜ | Waits on 1A.2. The accounts and the D-U-N-S number are in the name of Zamevi Inc. The legal entity is the seller name the stores show. Moving an existing app to a new account later is slow, so settle this before 7.4 |
 | 2.7 | Apple **Paid Apps Agreement** active in App Store Connect → Business: bank account and tax forms (a non-US company files a W-8BEN-E; the Canadian company claims the Canada–US tax treaty) | Client (Account Holder) | ⬜ | **Blocks 4.1 and 4.3**: in-app purchase products and sandbox purchases don't work until it's active |
 | 2.8 | Google Play **payments profile** (merchant account) linked in Play Console, with bank and tax details | Client | ⬜ | **Blocks 4.1**: Play won't let you create subscription products without it |
