@@ -80,7 +80,8 @@ jest.mock('../../functions/src/admin', () => {
 
 // Required after the mock helpers exist (an import would be hoisted above them).
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { deleteUserData } = require('../../functions/src/deleteUserData') as typeof import('../../functions/src/deleteUserData');
+// Typed locally: a type import would make the root tsc check functions/ (no functions/node_modules in CI).
+const { deleteUserData } = require('../../functions/src/deleteUserData') as { deleteUserData: (uid: string) => Promise<void> };
 
 const seed = () => {
   mockState.docs.clear();

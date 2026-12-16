@@ -1,3 +1,4 @@
+import type { DocumentReference, QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { db, admin } from './admin';
 
 /** Part of the data couldn't be deleted; nothing past that point was touched, so retrying is safe. */
@@ -17,15 +18,14 @@ export async function deleteUserData(uid: string): Promise<void> {
     db.collectionGroup('comments').where('userId', '==', uid).get(),
     db.collectionGroup('likes').where('userId', '==', uid).get(),
   ]);
-  const ownPosts = new Set(posts.docs.map((p) => p.ref.path));
+  const ownPosts = new Set(posts.docs.map((p: QueryDocumentSnapshot) => p.ref.path));
 
   // 2. Their comments and likes on other people's posts, with counters kept in step.
   //    Those under their own posts go with the post in step 3.
-  type Ref = FirebaseFirestore.DocumentReference;
-  const deleted: { post: Ref; counter: 'commentsCount' | 'likesCount' }[] = [];
+  const deleted: { post: DocumentReference; counter: 'commentsCount' | 'likesCount' }[] = [];
   let failed = 0;
   const writer = db.bulkWriter();
-  const remove = (docs: typeof comments.docs, counter: 'commentsCount' | 'likesCount') => {
+  const remove = (docs: QueryDocumentSnapshot[], counter: 'commentsCount' | 'likesCount') => {
     for (const d of docs) {
       const post = d.ref.parent.parent;
       if (post && ownPosts.has(post.path)) continue;
@@ -34,7 +34,7 @@ export async function deleteUserData(uid: string): Promise<void> {
         .then(() => {
           if (post) deleted.push({ post, counter });
         })
-        .catch((e) => {
+        .catch((e: Error) => {
           failed++;
           console.error(`[deleteAccount] ${counter}`, e?.message);
         });
