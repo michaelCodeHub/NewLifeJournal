@@ -44,7 +44,10 @@ const home = () =>
 it.each([
   [667, 1, 136, SPACE.md],
   [852, 1, 168, SPACE.lg],
-  [667, 1.3, 128, SPACE.md],
+  [852, 1.3, 128, SPACE.lg],
+  [667, 1.3, 112, SPACE.sm],
+  [640, 1.3, 112, SPACE.sm], // Rosa: 360×640 dp Android at font 1.3 cut off Length/Weight
+  [640, 1, 136, SPACE.md],
 ])('window %i pt, text ×%f: disc %i, gap %i', async (height, fontScale, disc, gap) => {
   Object.assign(mockDims, { height, fontScale });
   await home();

@@ -367,9 +367,21 @@ describe('Log today', () => {
   it('is hidden after the birth; the baby journal card stays (Priya, v1)', async () => {
     completed();
     await renderHome();
-    expect(screen.getByText(/journal/)).toBeOnTheScreen();
+    expect(screen.getByText("Your baby's journal")).toBeOnTheScreen();
     expect(screen.queryByText('Log today')).toBeNull();
     for (const label of ['Symptom', 'Visit', 'Kicks', 'Contractions', 'Milestone']) expect(screen.queryByText(label)).toBeNull();
+  });
+
+  it("the empty Recently logged card doesn't point at the hidden shortcuts", async () => {
+    withPregnancy(20, 140);
+    const { unmount } = await renderHome();
+    expect(screen.getByText(/Start with a shortcut above/)).toBeOnTheScreen();
+    await unmount();
+
+    completed();
+    await renderHome();
+    expect(screen.queryByText(/Start with a shortcut above/)).toBeNull();
+    expect(screen.getByText(/Your baby's journal above is where new entries go/)).toBeOnTheScreen();
   });
 });
 

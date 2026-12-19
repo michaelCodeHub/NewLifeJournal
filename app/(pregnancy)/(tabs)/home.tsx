@@ -69,8 +69,8 @@ export default function PregnancyHomeScreen() {
   const [milestoneOpen, setMilestoneOpen] = useState(false);
   const [chosenView, setChosenView] = useWeekHeroView();
   const isNewWeek = useIsNewWeek(week, !!pregnancy && !isCompleted);
-  // Short screens (iPhone SE): one SPACE step tighter so Length/Weight stay above the tab bar.
-  const heroGap = useHeroLayout().compact ? SPACE.md : SPACE.lg;
+  // Short screens tighten the gaps (twice with large text) so Length/Weight stay above the tab bar.
+  const heroGap = useHeroLayout().gap;
 
   useEffect(() => {
     if (!week) return;
@@ -344,6 +344,7 @@ export default function PregnancyHomeScreen() {
           visits={hospitalVisits}
           symptoms={symptoms}
           milestones={milestones}
+          afterBirth={isCompleted}
           onSeeAll={() => router.push('/(pregnancy)/(tabs)/timeline')}
           onOpen={(e) =>
             router.push(

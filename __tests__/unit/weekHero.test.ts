@@ -163,22 +163,28 @@ describe('remembered view (R3, R15)', () => {
   });
 });
 
-describe('hero layout by window (Priya, short screens)', () => {
+describe('hero layout by window (Priya, short screens; Rosa, PR #17)', () => {
   const { heroLayout, SIZES } = require('../../components/home/WeekPictures');
+  const { SPACE } = require('../../context/ThemeContext');
 
-  it('iPhone SE (667 pt): disc 136, tighter gaps', () => {
-    expect(heroLayout({ height: 667, fontScale: 1 })).toEqual({ size: { disc: 136 }, compact: true });
+  it('iPhone SE (667 pt): disc 136, one step tighter gaps', () => {
+    expect(heroLayout({ height: 667, fontScale: 1 })).toEqual({ size: { disc: 136 }, compact: true, gap: SPACE.md });
     expect(heroLayout({ height: 700, fontScale: 1 }).compact).toBe(true);
   });
 
-  it('taller phones keep 168', () => {
-    expect(heroLayout({ height: 701, fontScale: 1 })).toEqual({ size: SIZES.hero, compact: false });
+  it('taller phones keep 168 and the full gaps', () => {
+    expect(heroLayout({ height: 701, fontScale: 1 })).toEqual({ size: SIZES.hero, compact: false, gap: SPACE.lg });
     expect(heroLayout({ height: 852, fontScale: 1 }).size).toEqual({ disc: 168 });
   });
 
-  it('Dynamic Type XL and up wins on any screen (128)', () => {
-    expect(heroLayout({ height: 852, fontScale: 1.2 }).size).toEqual({ disc: 128 });
-    expect(heroLayout({ height: 667, fontScale: 1.2 })).toEqual({ size: { disc: 128 }, compact: true });
+  it('large text on a tall screen: 128', () => {
+    expect(heroLayout({ height: 852, fontScale: 1.2 })).toEqual({ size: { disc: 128 }, compact: false, gap: SPACE.lg });
+  });
+
+  it('large text on a short screen: 112 and two steps tighter (360×640 dp Android at 1.3)', () => {
+    expect(heroLayout({ height: 640, fontScale: 1.3 })).toEqual({ size: { disc: 112 }, compact: true, gap: SPACE.sm });
+    expect(heroLayout({ height: 667, fontScale: 1.1 }).size).toEqual({ disc: 112 });
+    expect(heroLayout({ height: 640, fontScale: 1 }).size).toEqual({ disc: 136 });
   });
 });
 

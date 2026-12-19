@@ -115,6 +115,7 @@ export const SIZES = {
   hero: { disc: 168 },
   heroShort: { disc: 136 }, // window ≤ 700 pt tall, e.g. iPhone SE (§6.1)
   heroLargeText: { disc: 128 }, // Dynamic Type XL and up (R10); wins over heroShort
+  heroShortLargeText: { disc: 112 }, // both: e.g. 360×640 dp Android at font 1.3 (Rosa, PR #17)
   sheet: { disc: 140 },
 } as const;
 
@@ -132,11 +133,17 @@ export const isTinyWeek = (week: number) => week >= 3 && week <= 6;
 /** iOS "XL" text size and up. */
 export const LARGE_TEXT_SCALE = 1.1;
 
-/** The hero's picture sizes and whether to use its tighter gaps, for this window and text size. */
+/**
+ * The hero's picture size and the gap between its parts, for this window and text size.
+ * Short screens step the gap down once (Length/Weight must clear the tab bar on an SE);
+ * short screens with large text step it down twice and shrink the disc to 112.
+ */
 export function heroLayout({ height, fontScale }: { height: number; fontScale: number }) {
   const short = height <= SHORT_SCREEN_HEIGHT;
-  const size = fontScale >= LARGE_TEXT_SCALE ? SIZES.heroLargeText : short ? SIZES.heroShort : SIZES.hero;
-  return { size, compact: short };
+  const large = fontScale >= LARGE_TEXT_SCALE;
+  if (short && large) return { size: SIZES.heroShortLargeText, compact: true, gap: SPACE.sm };
+  if (short) return { size: SIZES.heroShort, compact: true, gap: SPACE.md };
+  return { size: large ? SIZES.heroLargeText : SIZES.hero, compact: false, gap: SPACE.lg };
 }
 
 /** heroLayout for the current window. */
