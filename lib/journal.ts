@@ -187,3 +187,27 @@ export function validateBloodPressure(input: string): string | undefined {
   if (systolic <= diastolic) return 'Top number should be higher than the bottom one';
   return undefined;
 }
+
+/* ------------------------------------------------- size comparison wording */
+
+// Words that start with a vowel letter but a consonant sound ("a unicorn"), and the reverse ("an hour").
+const A_BEFORE = /^(uni|use|usu|eu|one|once)/;
+const AN_BEFORE = /^(hour|honest|honou?r|heir)/;
+
+/** "a" or "an" for a word, by how it sounds (approximately). */
+export const indefiniteArticle = (word: string): 'a' | 'an' => {
+  const w = word.trim().toLowerCase();
+  if (AN_BEFORE.test(w)) return 'an';
+  if (A_BEFORE.test(w)) return 'a';
+  return /^[aeiou]/.test(w) ? 'an' : 'a';
+};
+
+/**
+ * The size item as used in "About the size of a banana": lower-case, with the
+ * right article. `sizeOfPhrase('Avocado')` → `{ article: 'an', noun: 'avocado', text: 'an avocado' }`.
+ */
+export const sizeOfPhrase = (item: string): { article: 'a' | 'an'; noun: string; text: string } => {
+  const noun = item.trim().toLowerCase();
+  const article = indefiniteArticle(noun);
+  return { article, noun, text: `${article} ${noun}` };
+};

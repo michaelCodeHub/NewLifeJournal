@@ -34,6 +34,7 @@ const ALLOWED_PARAMS = new Set([
   'plan', // 'free' | 'plus'
   'item', // a fixed id: tool id, RevenueCat package id ('monthly' | 'annual')
   'error_code', // a code from a fixed list (Functions / Auth / RevenueCat), never a message
+  'view', // week hero picture: 'size' | 'baby'
 ]);
 
 // Keep allowlisted keys, strip undefined values (Firebase Analytics rejects them).

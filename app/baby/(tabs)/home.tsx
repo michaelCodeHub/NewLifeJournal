@@ -74,26 +74,30 @@ export default function BabyHomeScreen() {
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {/* Baby card */}
-        <BrandGradient style={[styles.hero, styles.heroShadow]}>
-          <View style={styles.heroChip}>
-            <Text variant="caption" style={{ color: HERO.ink }}>
-              {ageLabel(birth, now)}
+        {/* The shadow sits on a solid wrapper: on the gradient itself, overflow:hidden clipped it on
+            iOS and RN warned it "cannot calculate shadow efficiently". */}
+        <View style={styles.heroShadow} testID="baby-hero-shadow">
+          <BrandGradient style={styles.hero}>
+            <View style={styles.heroChip}>
+              <Text variant="caption" style={{ color: HERO.ink }}>
+                {ageLabel(birth, now)}
+              </Text>
+            </View>
+            <Text variant="display" numberOfLines={2} style={{ color: HERO.ink }}>
+              {day === 1 ? `Welcome, ${baby.name}!` : baby.name}
             </Text>
-          </View>
-          <Text variant="display" numberOfLines={2} style={{ color: HERO.ink }}>
-            {day === 1 ? `Welcome, ${baby.name}!` : baby.name}
-          </Text>
-          <Text variant="callout" style={{ color: HERO.soft }}>
-            Day {day} of your journey · Born {longDate(birth)}
-          </Text>
-          <View style={styles.heroStats}>
-            <HeroStat label="Feeds today" value={String(today.feeds)} />
-            <View style={styles.heroStatDivider} />
-            <HeroStat label="Diapers" value={String(today.diapers)} />
-            <View style={styles.heroStatDivider} />
-            <HeroStat label="Sleep" value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} />
-          </View>
-        </BrandGradient>
+            <Text variant="callout" style={{ color: HERO.soft }}>
+              Day {day} of your journey · Born {longDate(birth)}
+            </Text>
+            <View style={styles.heroStats}>
+              <HeroStat label="Feeds today" value={String(today.feeds)} />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="Diapers" value={String(today.diapers)} />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="Sleep" value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} />
+            </View>
+          </BrandGradient>
+        </View>
 
         {/* The assistant (not in the bottom bar: five tabs). */}
         <AskCard hint="Questions about feeds, sleep, nappies or your recovery." />
@@ -187,7 +191,7 @@ const makeStyles = ({ colors, isDark }: Theme) =>
   StyleSheet.create({
     root: { flex: 1 },
     body: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge, gap: SPACE.xxl },
-    heroShadow: { ...elevation(isDark, 2) },
+    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: colors.primary, ...elevation(isDark, 2) },
     hero: { gap: SPACE.sm, padding: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
     heroChip: {
       alignSelf: 'flex-start',

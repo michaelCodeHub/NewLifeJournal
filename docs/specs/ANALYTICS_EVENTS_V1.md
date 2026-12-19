@@ -29,6 +29,7 @@ Source of PRD names: PRD_v1.0.md §10.2.
    | `plan` | `free` \| `plus` |
    | `item` | a fixed id: tool id, RevenueCat package id (`monthly` \| `annual`), etc. |
    | `error_code` | a code from a fixed list (Firebase Functions / Auth / RevenueCat), **never** the message |
+   | `view` | `size` \| `baby` (week hero picture; added for the week hero spec) |
 
    Add them in `ALLOWED_PARAMS`, with a unit test.
 5. **Prices and revenue:** RevenueCat is the source of truth. Don't send price, currency or revenue to Analytics.
@@ -71,6 +72,7 @@ Source of PRD names: PRD_v1.0.md §10.2.
 | `contraction_timed` | **once per saved session** | – | P0 | **done** (PR #3): fires once, with `contraction_session_saved` |
 | `contraction_session_saved` | session saved | – | P0 | exists |
 | `week_selected`, `timeline_filtered` | timeline use | source; action = filter id | P1 | exists |
+| `week_hero_view_changed` | the Size / Baby switch or chip on Home or the Week sheet (docs/specs/WEEK_HERO_BABY_AND_SIZE.md R15) | view = `size` \| `baby` | P1 | **done** (branch feat/week-hero-views) |
 | `checklist_item_checked` | item ticked | – | P1 | new |
 | `birth_plan_saved` | autosave after an edit (debounced, once per screen visit) | – | P1 | new |
 | `pregnancy_completed`, `transition_completed` | "Baby has arrived" saved | – | P0 | exists |
