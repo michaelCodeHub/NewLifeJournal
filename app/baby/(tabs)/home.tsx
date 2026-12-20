@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useBaby } from '../../../context/BabyContext';
 import { useAuth } from '../../../context/AuthContext';
-import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation } from '../../../context/ThemeContext';
+import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation, HERO_INK, BABY_GRADIENT } from '../../../context/ThemeContext';
 import {
   BrandGradient,
   Button,
@@ -25,13 +25,8 @@ import { longDate } from '../../../lib/journal';
 import { useNow } from '../../../hooks/useNow';
 import { AskButton, AskCard } from '../../../components/chat/AskEntry';
 
-const HERO = {
-  ink: '#FFFFFF',
-  soft: 'rgba(255,255,255,0.86)',
-  faint: 'rgba(255,255,255,0.62)',
-  line: 'rgba(255,255,255,0.22)',
-  fill: 'rgba(255,255,255,0.16)',
-};
+/** Ink on the hero gradient: solid white text; size and weight carry the hierarchy (AA, 2026-12 contrast pass). */
+const HERO = HERO_INK;
 
 /**
  * Baby home (F16): who and how old, today's totals, anything running, one-tap
@@ -77,7 +72,7 @@ export default function BabyHomeScreen() {
         {/* The shadow sits on a solid wrapper: on the gradient itself, overflow:hidden clipped it on
             iOS and RN warned it "cannot calculate shadow efficiently". */}
         <View style={styles.heroShadow} testID="baby-hero-shadow">
-          <BrandGradient style={styles.hero}>
+          <BrandGradient variant="baby" style={styles.hero}>
             <View style={styles.heroChip}>
               <Text variant="caption" style={{ color: HERO.ink }}>
                 {ageLabel(birth, now)}
@@ -86,7 +81,7 @@ export default function BabyHomeScreen() {
             <Text variant="display" numberOfLines={2} style={{ color: HERO.ink }}>
               {day === 1 ? `Welcome, ${baby.name}!` : baby.name}
             </Text>
-            <Text variant="callout" style={{ color: HERO.soft }}>
+            <Text variant="callout" style={{ color: HERO.ink }}>
               Day {day} of your journey · Born {longDate(birth)}
             </Text>
             <View style={styles.heroStats}>
@@ -158,7 +153,7 @@ export default function BabyHomeScreen() {
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text variant="caption" style={{ color: HERO.faint }}>
+      <Text variant="caption" style={{ color: HERO.ink }}>
         {label}
       </Text>
       <Text variant="calloutMedium" numberOfLines={1} tabular style={{ color: HERO.ink }}>
@@ -191,14 +186,14 @@ const makeStyles = ({ colors, isDark }: Theme) =>
   StyleSheet.create({
     root: { flex: 1 },
     body: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge, gap: SPACE.xxl },
-    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: colors.primary, ...elevation(isDark, 2) },
+    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: BABY_GRADIENT[1], ...elevation(isDark, 2) },
     hero: { gap: SPACE.sm, padding: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
     heroChip: {
       alignSelf: 'flex-start',
       paddingHorizontal: SPACE.sm,
       paddingVertical: 3,
       borderRadius: RADIUS.pill,
-      backgroundColor: HERO.fill,
+      backgroundColor: HERO.pill,
     },
     heroStats: {
       flexDirection: 'row',

@@ -6,7 +6,7 @@ import { usePregnancy } from '../../../context/PregnancyContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useBaby } from '../../../context/BabyContext';
 import { babyDisplayName } from '../../../lib/arrival';
-import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation } from '../../../context/ThemeContext';
+import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation, HERO_INK, HERO_GRADIENT } from '../../../context/ThemeContext';
 import { getWeekInfo, peekWeekInfo, WeekInfo } from '../../../services/firebase/weekInfoService';
 import WeekDetailModal from '../../../components/WeekDetailModal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
@@ -38,14 +38,8 @@ import {
 } from '../../../components/home/WeekPictures';
 import { useIsNewWeek, useWeekHeroView } from '../../../hooks/useWeekHeroView';
 
-/** Ink on the brand gradient (theme-independent: the gradient is the brand). */
-const HERO = {
-  ink: '#FFFFFF',
-  soft: 'rgba(255,255,255,0.86)',
-  faint: 'rgba(255,255,255,0.62)',
-  line: 'rgba(255,255,255,0.22)',
-  fill: 'rgba(255,255,255,0.16)',
-};
+/** Ink on the hero gradient: solid white text; size and weight carry the hierarchy (AA, 2026-12 contrast pass). */
+const HERO = HERO_INK;
 
 /**
  * Home: one calm column, read top to bottom.
@@ -144,7 +138,7 @@ export default function PregnancyHomeScreen() {
                   <Text variant="title1" numberOfLines={2} style={{ color: HERO.ink }}>
                     {babyName} is here
                   </Text>
-                  <Text variant="callout" style={{ color: HERO.soft }}>
+                  <Text variant="callout" style={{ color: HERO.ink }}>
                     {`${birthDate ? longDate(birthDate) : ''} · Week ${week}`}
                   </Text>
                 </View>
@@ -179,11 +173,11 @@ export default function PregnancyHomeScreen() {
                   <Text variant="display" tabular style={{ color: HERO.ink }}>
                     Week {week}
                   </Text>
-                  <Text variant="callout" style={{ color: HERO.soft }}>
+                  <Text variant="callout" style={{ color: HERO.ink }}>
                     {' '}of {TOTAL_WEEKS}
                   </Text>
                 </View>
-                <Text variant="callout" style={{ color: HERO.soft }}>
+                <Text variant="callout" style={{ color: HERO.ink }}>
                   {daysUntilDue > 0
                     ? `${daysUntilDue} days to go · Due ${dueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
                     : `Due date reached · ${longDate(dueDate)}`}
@@ -363,7 +357,7 @@ export default function PregnancyHomeScreen() {
 function HeroStat({ label, value, loading }: { label: string; value?: string; loading: boolean }) {
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text variant="caption" style={{ color: HERO.faint }}>
+      <Text variant="caption" style={{ color: HERO.ink }}>
         {label}
       </Text>
       {loading ? (
@@ -402,7 +396,7 @@ const makeStyles = ({ colors, isDark }: Theme) =>
     body: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge, gap: SPACE.xxl },
     // A solid fill under the gradient lets iOS draw the shadow from the shape (no "cannot
     // calculate shadow efficiently" warning); the gradient covers it, same radius.
-    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: colors.primary, ...elevation(isDark, 2) },
+    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: HERO_GRADIENT[1], ...elevation(isDark, 2) },
     hero: { gap: SPACE.lg, padding: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
     heroTop: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     arrived: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
@@ -411,7 +405,7 @@ const makeStyles = ({ colors, isDark }: Theme) =>
       paddingHorizontal: SPACE.sm,
       paddingVertical: 3,
       borderRadius: RADIUS.pill,
-      backgroundColor: HERO.fill,
+      backgroundColor: HERO.pill,
     },
     weekRow: { flexDirection: 'row', alignItems: 'baseline' },
     babyFrame: {

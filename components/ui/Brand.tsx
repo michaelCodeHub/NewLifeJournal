@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, BRAND_GRADIENT } from '../../context/ThemeContext';
+import { useTheme, BABY_GRADIENT, BRAND_GRADIENT, HERO_GRADIENT } from '../../context/ThemeContext';
 import { Text } from './Text';
 
 const MARK_TEAL = require('../../assets/brand/mark-teal.png');
@@ -66,11 +66,22 @@ export function BrandTile({ size = 56, style }: { size?: number; style?: StylePr
   );
 }
 
-/** Brand gradient surface for hero cards. */
-export function BrandGradient({ style, children }: { style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
+/**
+ * Hero surface: deep teal, or warm clay for baby-mode Home (`variant="baby"`). Text on it
+ * is solid white (HERO_INK). The bright logo gradient is for BrandTile only.
+ */
+export function BrandGradient({
+  style,
+  children,
+  variant = 'brand',
+}: {
+  style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
+  variant?: 'brand' | 'baby';
+}) {
   return (
     <LinearGradient
-      colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
+      colors={(variant === 'baby' ? BABY_GRADIENT : HERO_GRADIENT) as unknown as [string, string, ...string[]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={style}
