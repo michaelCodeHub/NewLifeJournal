@@ -4,7 +4,7 @@ import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme, SPACE, RADIUS, GUTTER, cornerCurveStyle } from '../../context/ThemeContext';
+import { useTheme, SPACE, RADIUS, GUTTER, cornerCurveStyle, HERO_INK } from '../../context/ThemeContext';
 import {
   BrandGradient,
   BrandLogo,
@@ -147,7 +147,7 @@ export default function LoginScreen() {
                   beautifully kept.
                 </Text>
               </Text>
-              <Text variant="body" style={{ color: HERO.soft }}>
+              <Text variant="body" style={{ color: HERO.ink }}>
                 Visits, symptoms and milestones in one calm, private place.
               </Text>
             </View>
@@ -319,12 +319,11 @@ export default function LoginScreen() {
 
 
 
-/** Text on the brand gradient: white in light and dark (the gradient is the same teal in both), as on the Home week card. */
+/** Text on the hero gradient: solid white in light and dark, as on the Home week card (AA, 2026-12 contrast pass). */
 const HERO = {
-  ink: '#FFFFFF',
-  soft: 'rgba(255,255,255,0.86)',
-  // The second line of the headline: clearly softer than the first.
-  accent: 'rgba(255,255,255,0.66)',
+  ink: HERO_INK.ink,
+  // The second line of the display headline: softer, still ≥ 3 : 1 for large text (3.7 on the light corner).
+  accent: 'rgba(255,255,255,0.8)',
 } as const;
 
 /** Taller tap target for the "Create an account" / "Sign in" link without reaching into the question. */

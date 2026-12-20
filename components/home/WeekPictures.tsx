@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { BRAND_GRADIENT, LIGHT_COLORS, RADIUS, SPACE, useTheme } from '../../context/ThemeContext';
+import { HERO_GRADIENT, HERO_INK, LIGHT_COLORS, RADIUS, SPACE, useTheme } from '../../context/ThemeContext';
 import { getPregnancyGrowthImage } from '../../constants/pregnancyGrowthImages';
 import { getSizeComparisonImage } from '../../constants/sizeComparisonImages';
 import { sizeOfPhrase, TOTAL_WEEKS } from '../../lib/journal';
@@ -26,15 +26,15 @@ export type PicturesTone = 'hero' | 'surface';
 
 /** Ink on the brand gradient (same values as Home's HERO). */
 const ON_HERO = {
-  ink: '#FFFFFF',
-  soft: 'rgba(255,255,255,0.86)',
-  line: 'rgba(255,255,255,0.22)',
-  fill: 'rgba(255,255,255,0.16)',
+  ink: HERO_INK.ink,
+  line: HERO_INK.line,
+  pill: HERO_INK.pill,
   disc: 'rgba(255,255,255,0.94)',
 };
 /** The art is drawn for a light backdrop, so the discs stay light in dark mode too (R11). */
 const SURFACE_DISC = LIGHT_COLORS.primaryLight;
-const BRAND_TEAL_DARK = BRAND_GRADIENT[2];
+/** Selected switch option: deep hero teal on white (6.61). */
+const HERO_TEAL_DARK = HERO_GRADIENT[2];
 
 /** Before week 3 there's nothing to compare yet; after the birth the hero has its own layout. */
 const hasSizeItem = (week: number) => week >= 3 && week <= TOTAL_WEEKS;
@@ -75,7 +75,7 @@ export function WeekViewSwitch({
   tone: PicturesTone;
 }) {
   const { colors } = useTheme();
-  const track = tone === 'hero' ? ON_HERO.fill : colors.surfaceSecondary;
+  const track = tone === 'hero' ? ON_HERO.pill : colors.surfaceSecondary;
   const options: { v: WeekHeroView; label: string; icon: 'nutrition-outline' | 'happy-outline' }[] = [
     { v: 'size', label: 'Size', icon: 'nutrition-outline' },
     { v: 'baby', label: 'Baby', icon: 'happy-outline' },
@@ -85,7 +85,7 @@ export function WeekViewSwitch({
       {options.map((o) => {
         const on = o.v === value;
         const bg = on ? (tone === 'hero' ? ON_HERO.ink : colors.primaryDark) : 'transparent';
-        const fg = on ? (tone === 'hero' ? BRAND_TEAL_DARK : colors.onPrimary) : tone === 'hero' ? ON_HERO.soft : colors.textSecondary;
+        const fg = on ? (tone === 'hero' ? HERO_TEAL_DARK : colors.onPrimary) : tone === 'hero' ? ON_HERO.ink : colors.textSecondary;
         return (
           <PressableScale
             key={o.v}
@@ -235,7 +235,7 @@ export function WeekPictureLine({
   tone: PicturesTone;
 }) {
   const { colors } = useTheme();
-  const soft = tone === 'hero' ? ON_HERO.soft : colors.textSecondary;
+  const soft = tone === 'hero' ? ON_HERO.ink : colors.textSecondary;
   const ink = tone === 'hero' ? ON_HERO.ink : colors.textPrimary;
   const size = usableSize(babySize);
 

@@ -142,10 +142,10 @@ Never redraw the logo — use the components:
 | `<BrandLogo height />` | Mark + the name "Zamevi" in the kit's title type (login, footers). Teal on light, white on dark. |
 | `<BrandMark height />` | Silhouette only. |
 | `<BrandTile size />` | App-icon look: white mark on the brand gradient (Home header, splash route, onboarding). |
-| `<BrandGradient />` | The logo's gradient for hero surfaces (Home week card). Text on it is white. |
+| `<BrandGradient />` | Hero surfaces (Home week card, Login): deep teal `HERO_GRADIENT`; `variant="baby"` is the clay `BABY_GRADIENT` for baby-mode Home only. Text on it is **solid white** (`HERO_INK.ink`, no opacity); pills behind text use `HERO_INK.pill` (a dark tint). The bright `BRAND_GRADIENT` is only for `BrandTile` and other text-free brand marks. |
 
 Brand teal is `#3AA3A9` (exact logo colour, token `primary`). Buttons and links use `primaryDark`
-(`#227B81`), the same hue deepened so white text passes WCAG AA.
+(`#1F737A`), the same hue deepened so white text on it, and it on `primaryLight` (tinted buttons, teal pills), pass WCAG AA.
 
 ## Icons
 

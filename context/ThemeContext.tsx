@@ -72,22 +72,22 @@ export const LIGHT_COLORS: ThemeColors = {
   overlay: 'rgba(12, 20, 21, 0.38)',
   textPrimary: '#0F1718',
   textSecondary: '#5A6667',
-  textMuted: '#8D989A',
+  textMuted: '#677274', // 4.96 on white, 4.65 on card (was #8D989A, 2.96)
   primary: '#3AA3A9',       // exact logo teal
   primaryLight: '#E7F4F5',
-  primaryDark: '#227B81',   // logo teal, deepened for AA button contrast
+  primaryDark: '#1F737A',   // logo teal, deepened for AA: white on it 5.54; it on primaryLight 4.92 (was #227B81, 4.42)
   onPrimary: '#FFFFFF',
-  green: '#2F8F5B',
+  green: '#277A4D', // 5.28 on white
   greenTint: '#E9F5EE',
-  orange: '#C7701F',
+  orange: '#A85A14', // 5.08 on white
   orangeTint: '#FCF0E3',
   red: '#C9433A',
   redTint: '#FBEBE9',
-  gold: '#A9831A',
+  gold: '#80620F', // 5.72 on white
   goldTint: '#FAF3DC',
   plum: '#7457B3',
   plumTint: '#F1EDFA',
-  blue: '#3C6FD1',
+  blue: '#3469CF', // same hue, deepened: 4.84 on card, 4.52 on blueTint (was #3C6FD1, 4.49 / 4.19)
   blueTint: '#EAF0FC',
   border: '#EAEDED',
   borderStrong: '#D7DDDD',
@@ -107,7 +107,7 @@ export const DARK_COLORS: ThemeColors = {
   overlay: 'rgba(0, 0, 0, 0.6)',
   textPrimary: '#ECF1F1',
   textSecondary: '#A1ADAE',
-  textMuted: '#6A7677',
+  textMuted: '#7F8B8C', // 5.07 on surface (was #6A7677, 3.79)
   primary: '#3AA3A9',
   primaryLight: '#11292B',
   primaryDark: '#62BEC3',
@@ -135,8 +135,32 @@ export const DARK_COLORS: ThemeColors = {
 
 // ---------------------------------------------------------------- typography
 
-/** The logo's background gradient (top-left light to bottom-right deep). */
+/**
+ * The logo's background gradient (top-left light to bottom-right deep). For the app-icon
+ * look only (BrandTile, the profile avatar ring): it holds no text. Splash and the app
+ * icon use the same teal.
+ */
 export const BRAND_GRADIENT = ['#52B5B9', '#3AA3A9', '#2D969C'] as const;
+
+/**
+ * Hero surfaces with text on them (pregnancy Home, Login): the logo teal in shadow, so
+ * solid white text passes AA everywhere (4.85 / 5.54 / 6.61). docs/research/COLOR_SCHEME_RESEARCH.md §5.1.
+ */
+export const HERO_GRADIENT = ['#237D83', '#1F737A', '#1A6670'] as const;
+
+/** Baby-mode Home hero only: warm clay (white text 4.67 / 5.47 / 6.63). Never for icons or status. §5.2. */
+export const BABY_GRADIENT = ['#B65A33', '#A94F2B', '#974424'] as const;
+
+/**
+ * Ink on a hero gradient, the same in light and dark. Text is solid white (no opacity:
+ * 86% white fails AA on the light corner). Pills behind text darken instead of lighten,
+ * so white on them stays above 6 : 1. Opacity is only for decoration (lines, tracks).
+ */
+export const HERO_INK = {
+  ink: '#FFFFFF',
+  line: 'rgba(255,255,255,0.22)',
+  pill: 'rgba(0,0,0,0.16)',
+} as const;
 
 export const FONT = {
   regular: 'Inter_400Regular',
