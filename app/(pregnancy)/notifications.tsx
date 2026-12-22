@@ -15,7 +15,6 @@ import {
   SectionHeader,
   Switch,
   Text,
-  Tone,
   useToast,
 } from '../../components/ui';
 import { visitTitle } from '../../lib/journal';
@@ -36,28 +35,24 @@ const REMINDERS: {
   title: string;
   subtitle: string;
   icon: IconName;
-  tone: Tone;
 }[] = [
   {
     key: 'visitReminders',
     title: 'Visit reminders',
     subtitle: 'Get reminded 1 day before appointments',
     icon: 'medkit-outline',
-    tone: 'green',
   },
   {
     key: 'weeklyMilestone',
     title: 'Weekly updates',
     subtitle: 'A note each time a new week starts',
     icon: 'star-outline',
-    tone: 'gold',
   },
   {
     key: 'kickCountReminder',
     title: 'Kick count reminders',
     subtitle: 'Daily reminder at 8pm to log kicks',
     icon: 'footsteps-outline',
-    tone: 'plum',
   },
 ];
 
@@ -89,11 +84,11 @@ const formatTriggerDate = (notification: Notifications.NotificationRequest): str
 /** Scheduled titles carry an emoji prefix ("🏥 Visit Reminder"); the icon tile replaces it here. */
 const cleanTitle = (title?: string | null) => (title ?? 'Reminder').replace(/^[^A-Za-z0-9]+/, '') || 'Reminder';
 
-const alertLook = (id: string): { icon: IconName; tone: Tone } => {
-  if (id.startsWith('visit-')) return { icon: 'medkit-outline', tone: 'green' };
-  if (id.startsWith('weekly-')) return { icon: 'star-outline', tone: 'gold' };
-  if (id === 'kick-reminder') return { icon: 'footsteps-outline', tone: 'plum' };
-  return { icon: 'notifications-outline', tone: 'teal' };
+const alertLook = (id: string): { icon: IconName } => {
+  if (id.startsWith('visit-')) return { icon: 'medkit-outline' };
+  if (id.startsWith('weekly-')) return { icon: 'star-outline' };
+  if (id === 'kick-reminder') return { icon: 'footsteps-outline' };
+  return { icon: 'notifications-outline' };
 };
 
 export default function NotificationsScreen() {
@@ -245,7 +240,6 @@ export default function NotificationsScreen() {
             <ListRow
               key={r.key}
               icon={r.icon}
-              tone={r.tone}
               title={r.title}
               subtitle={
                 r.key === 'visitReminders' && nextVisit
@@ -287,7 +281,6 @@ export default function NotificationsScreen() {
                 <ListRow
                   key={notif.identifier}
                   icon={look.icon}
-                  tone={look.tone}
                   title={cleanTitle(notif.content.title)}
                   subtitle={formatTriggerDate(notif)}
                   last={i === scheduledList.length - 1}

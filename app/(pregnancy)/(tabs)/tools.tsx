@@ -56,6 +56,7 @@ export default function ToolsScreen() {
                   key={f.name}
                   icon={f.icon}
                   tone={item.tone}
+                  tile
                   title={f.title}
                   subtitle={f.description}
                   value={item.premium && !isPremium ? 'Plus' : undefined}

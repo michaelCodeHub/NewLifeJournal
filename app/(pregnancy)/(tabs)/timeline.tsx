@@ -29,6 +29,7 @@ import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { useLoadTrace } from '../../../services/monitoring/loadTrace';
 import type { Milestone } from '../../../types';
+import { ENTRY_TONE } from '../../../lib/homeFeed';
 import { AskButton } from '../../../components/chat/AskEntry';
 
 type Filter = 'all' | 'visits' | 'symptoms';
@@ -48,7 +49,7 @@ interface TimelineEvent {
   severity?: 1 | 2 | 3 | 4 | 5;
 }
 
-const KIND_TONE: Record<Kind, Tone> = { visit: 'green', symptom: 'orange', milestone: 'gold' };
+const KIND_TONE: Record<Kind, Tone> = ENTRY_TONE;
 
 const timeFmt = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -309,7 +310,8 @@ export default function TimelineScreen() {
         <Card padded={false}>
           <ListRow
             icon="thermometer-outline"
-            tone="orange"
+            tile
+            tone={KIND_TONE.symptom}
             title="Log a symptom"
             subtitle="Nausea, fatigue, back pain…"
             onPress={() => {
@@ -320,7 +322,8 @@ export default function TimelineScreen() {
           />
           <ListRow
             icon="medkit-outline"
-            tone="green"
+            tile
+            tone={KIND_TONE.visit}
             title="Add a hospital visit"
             subtitle="Checkups, scans and tests"
             onPress={() => {
@@ -330,7 +333,8 @@ export default function TimelineScreen() {
           />
           <ListRow
             icon="star-outline"
-            tone="gold"
+            tile
+            tone={KIND_TONE.milestone}
             title="Add a milestone"
             subtitle="First kick, baby shower, special moments"
             last

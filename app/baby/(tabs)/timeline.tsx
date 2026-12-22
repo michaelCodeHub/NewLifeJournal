@@ -18,7 +18,7 @@ import {
 import { BabyEntry, EntryRow, fromActivity, fromGrowth, fromHealth } from '../../../components/baby/entries';
 import { useLogSheets, LogTarget } from '../../../components/baby/useLogSheets';
 import { useEntryOptions } from '../../../components/baby/useEntryOptions';
-import { dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/baby';
+import { BABY_LOOK, dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/baby';
 import { useNow } from '../../../hooks/useNow';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { useLoadTrace } from '../../../services/monitoring/loadTrace';
@@ -171,13 +171,15 @@ export default function BabyTimelineScreen() {
 
       <Sheet visible={addOpen} onClose={() => setAddOpen(false)} title="Add to timeline">
         <Card padded={false}>
-          <ListRow icon="nutrition-outline" tone="teal" title="Feed" subtitle="Breast, bottle or solids" onPress={() => add({ kind: 'feeding' })} />
-          <ListRow icon="water-outline" tone="blue" title="Diaper" subtitle="Wet, dirty or both" onPress={() => add({ kind: 'diaper' })} />
-          <ListRow icon="moon-outline" tone="plum" title="Sleep" subtitle="Start a timer or log a nap" onPress={() => add({ kind: 'sleep' })} />
-          <ListRow icon="scale-outline" tone="green" title="Growth" subtitle="Weight, length, head" onPress={() => add({ kind: 'growth' })} />
+          {/* Same icon and colour as each kind's entries in the timeline (BABY_LOOK). */}
+          <ListRow icon={BABY_LOOK.feeding.icon} tile tone={BABY_LOOK.feeding.tone} title="Feed" subtitle="Breast, bottle or solids" onPress={() => add({ kind: 'feeding' })} />
+          <ListRow icon={BABY_LOOK.diaper.icon} tile tone={BABY_LOOK.diaper.tone} title="Diaper" subtitle="Wet, dirty or both" onPress={() => add({ kind: 'diaper' })} />
+          <ListRow icon={BABY_LOOK.sleep.icon} tile tone={BABY_LOOK.sleep.tone} title="Sleep" subtitle="Start a timer or log a nap" onPress={() => add({ kind: 'sleep' })} />
+          <ListRow icon={BABY_LOOK.growth.icon} tile tone={BABY_LOOK.growth.tone} title="Growth" subtitle="Weight, length, head" onPress={() => add({ kind: 'growth' })} />
           <ListRow
-            icon="medical-outline"
-            tone="red"
+            icon={BABY_LOOK.health.icon}
+            tile
+            tone={BABY_LOOK.health.tone}
             title="Health"
             subtitle="Vaccine, checkup, illness, medicine"
             last

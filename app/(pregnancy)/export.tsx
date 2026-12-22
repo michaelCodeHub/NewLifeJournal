@@ -119,11 +119,11 @@ export default function ExportScreen() {
     );
   }
 
-  const included: Pick<ListRowProps, 'icon' | 'tone' | 'title' | 'subtitle' | 'value'>[] = [
-    { icon: 'person-circle-outline', tone: 'teal', title: 'Pregnancy summary', subtitle: 'Due date, baby name and care team' },
-    { icon: 'medkit-outline', tone: 'green', title: 'Hospital visits', subtitle: 'Weight, blood pressure and notes', value: String(hospitalVisits.length) },
-    { icon: 'thermometer-outline', tone: 'orange', title: 'Symptoms', subtitle: 'Severity and notes by week', value: String(symptoms.length) },
-    { icon: 'star-outline', tone: 'gold', title: 'Milestones', subtitle: 'Your special moments', value: String(milestones.length) },
+  const included: Pick<ListRowProps, 'icon' | 'title' | 'subtitle' | 'value'>[] = [
+    { icon: 'person-circle-outline', title: 'Pregnancy summary', subtitle: 'Due date, baby name and care team' },
+    { icon: 'medkit-outline', title: 'Hospital visits', subtitle: 'Weight, blood pressure and notes', value: String(hospitalVisits.length) },
+    { icon: 'thermometer-outline', title: 'Symptoms', subtitle: 'Severity and notes by week', value: String(symptoms.length) },
+    { icon: 'star-outline', title: 'Milestones', subtitle: 'Your special moments', value: String(milestones.length) },
   ];
 
   const details: Pick<ListRowProps, 'icon' | 'title' | 'value'>[] = [
@@ -184,7 +184,6 @@ export default function ExportScreen() {
             <ListRow
               key={row.title}
               icon={row.icon}
-              tone={row.tone}
               title={row.title}
               subtitle={row.subtitle}
               value={row.value}
@@ -198,7 +197,7 @@ export default function ExportScreen() {
         <SectionHeader title="Report details" />
         <Card padded={false}>
           {details.map((d, i) => (
-            <ListRow key={d.title} icon={d.icon} tone="neutral" title={d.title} value={d.value} last={i === details.length - 1} />
+            <ListRow key={d.title} icon={d.icon} title={d.title} value={d.value} last={i === details.length - 1} />
           ))}
         </Card>
       </View>

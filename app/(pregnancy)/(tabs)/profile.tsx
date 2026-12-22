@@ -59,7 +59,7 @@ export default function ProfileScreen() {
           {isCompleted ? (
             <Card padded={false} style={{ marginTop: SPACE.md }}>
               {pregnancy.transitionedToBabyId ? null : (
-                <ListRow icon="happy-outline" tone="plum" title="Set up your baby's profile" onPress={() => router.push('/(pregnancy)/arrived')} />
+                <ListRow icon="happy-outline" title="Set up your baby's profile" onPress={() => router.push('/(pregnancy)/arrived')} />
               )}
               <ListRow
                 icon="add-circle-outline"
@@ -83,7 +83,6 @@ export default function ProfileScreen() {
               <ListRow
                 key={b.id}
                 icon="happy-outline"
-                tone="plum"
                 title={b.name}
                 subtitle={ageLabel(b.birthDate.toDate())}
                 value="Open"
@@ -100,8 +99,8 @@ export default function ProfileScreen() {
       <AccountSections
         appRows={
           <>
-            <ListRow icon="notifications-outline" tone="neutral" title="Reminders" onPress={() => router.push('/(pregnancy)/notifications')} />
-            <ListRow icon="download-outline" tone="neutral" title="Export my data" onPress={() => router.push('/(pregnancy)/export')} />
+            <ListRow icon="notifications-outline" title="Reminders" onPress={() => router.push('/(pregnancy)/notifications')} />
+            <ListRow icon="download-outline" title="Export my data" onPress={() => router.push('/(pregnancy)/export')} />
           </>
         }
       />

@@ -54,7 +54,6 @@ export function LegalRow({ doc, last }: { doc: Doc; last?: boolean }) {
   return (
     <ListRow
       icon={icon}
-      tone="neutral"
       title={rowTitle}
       last={last}
       onPress={() => WebBrowser.openBrowserAsync(href)}
