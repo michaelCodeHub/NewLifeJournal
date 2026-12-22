@@ -389,7 +389,6 @@ export default function ContractionTimerScreen() {
                   <ListRow
                     key={c.startTime.toMillis()}
                     icon="pulse-outline"
-                    tone="red"
                     title={`${formatShort(c.durationSeconds)} long`}
                     subtitle={
                       formatTimeOfDay(c.startTime.toDate()) +
@@ -477,7 +476,6 @@ const HistoryRow = memo(function HistoryRow({
   return (
     <ListRow
       icon="timer-outline"
-      tone="red"
       title={`${n} contraction${n === 1 ? '' : 's'} · ${session.durationMinutes} min`}
       subtitle={`${formatSessionDate(session.date.toDate())} · Week ${session.week}\n${detail}`}
       last={last}

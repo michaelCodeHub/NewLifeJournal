@@ -25,6 +25,7 @@ export function ViewsSection({ mode }: { mode: TabBarMode }) {
             key={v.id}
             icon={v.icon}
             tone={TONE[v.id] ?? 'neutral'}
+            tile
             title={v.title}
             subtitle={VIEW_SUBTITLES[mode][v.id]}
             onPress={() => router.navigate(viewPath(mode, v.id) as any)}

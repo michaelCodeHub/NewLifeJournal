@@ -192,7 +192,6 @@ export default function ShareTimelineScreen() {
               <ListRow
                 key={f.value}
                 icon={f.icon}
-                tone={active ? 'teal' : 'neutral'}
                 title={f.title}
                 subtitle={f.subtitle}
                 chevron={false}

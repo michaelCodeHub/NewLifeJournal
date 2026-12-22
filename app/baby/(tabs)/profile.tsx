@@ -64,7 +64,6 @@ export default function BabyProfileScreen() {
             <ListRow
               key={b.id}
               icon="happy-outline"
-              tone="plum"
               title={b.name}
               subtitle={ageLabel(b.birthDate.toDate())}
               value="Switch"
@@ -74,7 +73,6 @@ export default function BabyProfileScreen() {
           {baby?.fromPregnancyId ? (
             <ListRow
               icon="book-outline"
-              tone="gold"
               title="Before you were born"
               subtitle="Your pregnancy journal"
               onPress={() => router.push({ pathname: '/(pregnancy)/pregnancy-history', params: { id: baby.fromPregnancyId! } })}
@@ -84,9 +82,9 @@ export default function BabyProfileScreen() {
             <ListRow icon="arrow-undo-outline" title="Undo “Baby has arrived”" chevron={false} onPress={() => setConfirmUndo(true)} />
           ) : null}
           {pregnancy?.status === 'active' ? (
-            <ListRow icon="swap-horizontal-outline" tone="teal" title="Switch to pregnancy journal" onPress={toPregnancy} />
+            <ListRow icon="swap-horizontal-outline" title="Switch to pregnancy journal" onPress={toPregnancy} />
           ) : (
-            <ListRow icon="leaf-outline" tone="teal" title="Start a new pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />
+            <ListRow icon="leaf-outline" title="Start a new pregnancy" onPress={() => router.push('/(onboarding)/create-pregnancy')} />
           )}
           <ListRow icon="add-circle-outline" title="Add another baby" onPress={() => router.push('/(onboarding)/create-baby')} last />
         </Card>

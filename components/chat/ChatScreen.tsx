@@ -438,7 +438,6 @@ export default function ChatScreen() {
         <Card padded={false}>
           <ListRow
             icon="camera-outline"
-            tone="orange"
             title="Take photo"
             subtitle="Use your camera"
             onPress={pickFromCamera}
@@ -446,7 +445,6 @@ export default function ChatScreen() {
           />
           <ListRow
             icon="images-outline"
-            tone="teal"
             title="Photo library"
             subtitle="Choose from your gallery"
             onPress={pickFromGallery}
@@ -454,7 +452,6 @@ export default function ChatScreen() {
           />
           <ListRow
             icon="document-text-outline"
-            tone="plum"
             title="Document"
             subtitle="PDF or image file"
             onPress={pickDocument}

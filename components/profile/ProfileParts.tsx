@@ -114,7 +114,6 @@ export function PastPregnancies({ exclude = [] }: { exclude?: (string | undefine
             <ListRow
               key={p.id}
               icon="book-outline"
-              tone="gold"
               title={p.babyName ? `Expecting ${p.babyName}` : `Due ${longDate(p.dueDate.toDate())}`}
               subtitle={born ? `Born ${longDate(born)}` : `Due ${longDate(p.dueDate.toDate())}`}
               onPress={() => router.push({ pathname: '/(pregnancy)/pregnancy-history', params: { id: p.id } })}
@@ -161,7 +160,6 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
           {/* QA F-05: Plus only; free users get the gated preview, so the row carries the Plus tag. */}
           <ListRow
             icon="swap-horizontal-outline"
-            tone="neutral"
             title="Bottom bar"
             subtitle="Choose your second and third tabs"
             value={tabBarLocked ? 'Plus' : undefined}
@@ -177,12 +175,11 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
           <Card padded={false}>
             {appRows}
             {isModerator ? (
-              <ListRow icon="flag-outline" tone="neutral" title="Moderation" onPress={() => router.push('/(pregnancy)/moderation')} />
+              <ListRow icon="flag-outline" title="Moderation" onPress={() => router.push('/(pregnancy)/moderation')} />
             ) : null}
             {LEGAL.supportEmail ? (
               <ListRow
                 icon="mail-unread-outline"
-                tone="neutral"
                 title="Contact support"
                 onPress={() => WebBrowser.openBrowserAsync(`mailto:${LEGAL.supportEmail}`)}
                 last
@@ -197,7 +194,6 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
         <Card padded={false}>
           <ListRow
             icon="analytics-outline"
-            tone="neutral"
             title="Share anonymous usage"
             subtitle="Helps us improve the app. Never includes health details."
             chevron={false}
@@ -214,7 +210,6 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
           />
           <ListRow
             icon="bandage-outline"
-            tone="neutral"
             title="Send crash reports"
             subtitle="Helps us fix bugs. Includes no journal content."
             chevron={false}
@@ -231,7 +226,6 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
           />
           <ListRow
             icon="chatbubble-ellipses-outline"
-            tone="neutral"
             title="AI assistant uses my journal"
             subtitle={babyMode ? AI_JOURNAL_SUBTITLE.baby : AI_JOURNAL_SUBTITLE.pregnancy}
             chevron={false}
@@ -244,10 +238,10 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
               />
             }
           />
-          <ListRow icon="ban-outline" tone="neutral" title="Blocked accounts" onPress={() => router.push('/(pregnancy)/blocked')} />
+          <ListRow icon="ban-outline" title="Blocked accounts" onPress={() => router.push('/(pregnancy)/blocked')} />
           <LegalRow doc="privacy" />
           <LegalRow doc="terms" />
-          <ListRow icon="lock-closed-outline" tone="neutral" title="Your data" value="Never sold or shared" chevron={false} last />
+          <ListRow icon="lock-closed-outline" title="Your data" value="Never sold or shared" chevron={false} last />
         </Card>
       </View>
 

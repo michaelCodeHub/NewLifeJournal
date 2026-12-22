@@ -4,7 +4,7 @@ import { useTheme, RADIUS, SPACE } from '../../context/ThemeContext';
 import { Card, EmptyState, IconTile, ListRow, SectionHeader, Skeleton, Text } from '../ui';
 import type { WeekInfo } from '../../services/firebase/weekInfoService';
 import type { HospitalVisit, Milestone, Symptom } from '../../types';
-import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry } from '../../lib/homeFeed';
+import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry, ENTRY_TONE } from '../../lib/homeFeed';
 
 /**
  * The lower half of the pregnancy Home, all from data the app already has:
@@ -125,7 +125,7 @@ export function ForYouThisWeek({
 
 /* ------------------------------------------------------ Recently logged */
 
-const KIND_TONE = { visit: 'green', symptom: 'orange', milestone: 'gold' } as const;
+const KIND_TONE = ENTRY_TONE;
 
 export function RecentlyLogged({
   visits,

@@ -112,6 +112,7 @@ export interface ListRowProps {
   title: string;
   subtitle?: string;
   icon?: IconName;
+  /** Tile colour; needs `tile` (a dev warning says so otherwise). */
   tone?: Tone;
   /** Text shown on the right (a value). */
   value?: string;
@@ -129,7 +130,10 @@ export interface ListRowProps {
   destructive?: boolean;
   /** Hide the divider under this row (last row in a group). */
   last?: boolean;
-  /** Show the icon inside a tinted tile (use for semantic categories only). */
+  /**
+   * Show the icon inside a tinted tile, coloured by `tone`. Only for rows that name a kind of
+   * entry the user logs (Timeline add rows, Tools); that kind's colour everywhere. Other rows stay plain.
+   */
   tile?: boolean;
   accessibilityLabel?: string;
 }
@@ -143,7 +147,7 @@ export function ListRow({
   title,
   subtitle,
   icon,
-  tone = 'teal',
+  tone,
   value,
   right,
   action,
@@ -156,6 +160,8 @@ export function ListRow({
 }: ListRowProps) {
   const { colors } = useTheme();
   const k = kit().row;
+  // `tone` only colours the tile; without `tile` the icon is plain and the tone is silently dropped.
+  if (__DEV__ && tone && !tile) console.warn(`ListRow "${title}": tone="${tone}" has no effect without tile.`);
   const showChevron = chevron ?? !!onPress;
   const splitAction = !!action && !!onPress;
   const divider = { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.border };
@@ -166,7 +172,7 @@ export function ListRow({
     <View style={styles.row}>
       {icon ? (
         tile ? (
-          <IconTile name={icon} tone={destructive ? 'red' : tone} size={30} />
+          <IconTile name={icon} tone={destructive ? 'red' : (tone ?? 'teal')} size={30} />
         ) : (
           // Instagram-style: a plain line icon, not a coloured square.
           <Icon name={icon} size={20} color={destructive ? colors.red : colors.textPrimary} />

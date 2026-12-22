@@ -19,6 +19,7 @@ export default function BabyToolsScreen() {
           <ListRow
             icon="scale-outline"
             tone="green"
+            tile
             title="Growth"
             subtitle="Weight, length and head circumference"
             onPress={() => router.push('/baby/growth')}
@@ -26,6 +27,7 @@ export default function BabyToolsScreen() {
           <ListRow
             icon="medical-outline"
             tone="red"
+            tile
             title="Health & vaccines"
             subtitle="Vaccines, checkups, illnesses, medicines"
             onPress={() => router.push('/baby/health')}
@@ -41,6 +43,7 @@ export default function BabyToolsScreen() {
             <ListRow
               icon="book-outline"
               tone="gold"
+              tile
               title="Before you were born"
               subtitle="Your pregnancy journal, week by week"
               onPress={() => router.push({ pathname: '/(pregnancy)/pregnancy-history', params: { id: baby.fromPregnancyId! } })}
