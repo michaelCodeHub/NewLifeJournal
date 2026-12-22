@@ -55,7 +55,7 @@ App IDs changed to `com.zamevi.app` (iOS and Android) with URL scheme `zamevi`; 
 
 ## 2. Legal, tax and store business setup
 
-Rows 2.6–2.12 are business, tax and legal checks. You decided on 2026-12-21 to do them without a lawyer, using official guidance and reputable templates; a lawyer review is optional everywhere except possibly 1A.9 (to revisit). The accountant still covers 2.10. This list is not legal or tax advice.
+Rows 2.6–2.15 are business, tax and legal checks. You decided on 2026-12-21 to do them without a lawyer, using official guidance and reputable templates; a lawyer review is optional everywhere except possibly 1A.9 (to revisit). The accountant still covers 2.10. This list is not legal or tax advice.
 
 | # | Gate | Owner | Status | Evidence / next step |
 |---|---|---|---|---|
@@ -72,6 +72,8 @@ Rows 2.6–2.12 are business, tax and legal checks. You decided on 2026-12-21 to
 | 2.11 | Health data: PIPEDA (Canada), Quebec Law 25, and US consumer health data laws (Washington My Health My Data Act, Nevada, Connecticut). DPIA written, explicit-consent basis confirmed (app side is 1.7), data processing terms in place with Google/Firebase, the AI provider and RevenueCat, and a short breach-response note for the FTC Health Breach Notification Rule (who to notify, within 60 days). Uses the Privacy Commissioner's business guidance and a DPIA template (lawyer review optional) | Client | ⬜ | v1 is Canada + US only (2026-12-21): **UK/EU GDPR, the UK/EU representative (Art. 27) and transfers out of the UK/EU are deferred until a UK/EU launch**. The pages (2.1) now cover PIPEDA, Quebec and the US health data laws. The app already asks for AI consent and keeps analytics free of health data |
 | 2.12 | Self-assessment, written down in about a page, that the app stays outside medical-device rules (Health Canada, UK MHRA, EU MDR), given the AI assistant, the kick counter and the contraction timer; no diagnosis claims (lawyer review optional) | Client | ⬜ | The "not a medical device" wording is already in terms.html and STORE_SUBMISSION.md |
 | 2.13 | Outside access removed: Acadyn Tech's access to the Firebase/GCP project, App Store Connect, Play Console, RevenueCat and GitHub removed, or kept only under a written data processing agreement | You | ⬜ | The Firebase project holds health data (2.11). Review every member list and API key, not just user accounts |
+| 2.14 | **Child-safety reporting registration**: Zamevi Inc. registered as an electronic service provider with NCMEC (CyberTipline), so reports can be filed under US 18 U.S.C. §2258A; Canada's reports go to Cybertip.ca under the Mandatory Reporting Act | You | ⬜ | **Launch blocker** (both laws apply once a moderator sees the material; v1 has community reports and public profile photos, even though Community AI screening moved to v1.1). Free, but registration takes time: **start now**. Raised by Legal and tax 2026-12-22 |
+| 2.15 | **Child-safety section in the moderator handbook**: don't publish, copy or forward the material; report it to Cybertip.ca (Canada) or NCMEC (US); call 911 if a child is in immediate danger; keep the records 1 year; don't tell the user who posted it; **manual legal hold**: the Privacy Officer disables the user's sign-in in the Firebase console | Legal and tax + PM (draft), You (approve) | ⬜ | **Launch blocker**, same reason as 2.14. The text moves from `docs/specs/COMMUNITY_AI_SCREENING.md` §3d into the v1 moderator handbook. App side: Dev is adding a `deleteAccount` guard that refuses when the user is disabled or has `legalHold`, in the consent build (with 1.7), so a held account's data can't be deleted. Raised by Legal and tax 2026-12-22 |
 
 ## 3. Backend (production project `newlifejournal-e6826`)
 
@@ -83,7 +85,7 @@ Rows 2.6–2.12 are business, tax and legal checks. You decided on 2026-12-21 to
 | 3.4 | Load the weekly AI content: `seedWeekData.js` | You | ⬜ | Done when it prints "Wrote 40 pregnancyWeeks documents" |
 | 3.5 | At least one moderator granted (`setModerator.js`) | You | ⬜ | |
 | 3.6 | Junk "Gsjsns" post removed (F-17) | You | ⛔ | Needs your go-ahead. It's a production data change |
-| 3.7 | Legal pages live on Hosting | You | ⛔ | Waits on 2.1. Done when https://newlifejournal-e6826.web.app/privacy loads with real content |
+| 3.7 | Legal pages live on Hosting | You | ⛔ | **Release blocker, confirmed by QA 2026-12-22:** nothing is deployed to Hosting, so /privacy, /terms and /health-data all return 404. Needs the legal pages merged (2.1, waiting on the AI provider, 2.3) and then a Hosting deploy (your OK). Done when https://newlifejournal-e6826.web.app/privacy, /terms and /health-data load with real content |
 
 ## 4. Purchases (RevenueCat)
 
@@ -170,3 +172,5 @@ Rows 2.6–2.12 are business, tax and legal checks. You decided on 2026-12-21 to
 - 2026-12-21: business bank account applied for at Wealthsimple (1A.2).
 - 2026-12-21: no lawyer required: 1A.1, 2.1, 2.11 and 2.12 are done in-house (lawyer review optional). 1A.9 still says a lawyer should check it; to revisit.
 - 2026-12-21: legal pages written in-house (2.1 🟡); minimum age 18 (2.2 ✅); reports kept up to 2 years (2.4 ✅); v1 launches in Canada and the US only, UK/EU items deferred (2.9, 2.11, 7.2); added 1.7 health-data consent (US launch blocker), 1.8 reports purge, 1.9 health-data link; FTC breach note added to 2.11.
+- 2026-12-22: added 2.14 NCMEC registration (start now) and 2.15 child-safety section in the moderator handbook; both launch blockers (US §2258A, Canada's Mandatory Reporting Act). Community AI screening moved to v1.1 (your decision).
+- 2026-12-22: 2.15 now includes the manual legal hold and Dev's `deleteAccount` guard; QA found Hosting empty (/privacy, /terms, /health-data 404), 3.7 is a release blocker.
