@@ -4,7 +4,7 @@ import { Icon, IconName } from '../ui/Icon';
 import { LineChart } from 'react-native-chart-kit';
 import { ThemeColors, useTheme, SPACE } from '../../context/ThemeContext';
 import { Card, EmptyState, IconTile, Pill, Text, Tone } from '../ui';
-import { lineColor, thinLabels, useChartConfig } from './chartTheme';
+import { thinLabels, useChartConfig } from './chartTheme';
 
 export interface TrendSeries {
   label: string;
@@ -79,7 +79,7 @@ export const TrendChartCard = memo(function TrendChartCard({
   const data = useMemo(
     () => ({
       labels: thinLabels(labels),
-      datasets: series.map((s) => ({ data: s.data, color: lineColor(colors[s.color]), strokeWidth: 2 })),
+      datasets: series.map((s) => ({ data: s.data, color: () => colors[s.color], strokeWidth: 3 })),
     }),
     [labels, series, colors]
   );
@@ -95,7 +95,7 @@ export const TrendChartCard = memo(function TrendChartCard({
   return (
     <Card style={styles.card}>
       <View style={styles.head}>
-        <IconTile name={icon} tone={tone} size={32} />
+        <IconTile name={icon} tone={tone} size={40} />
         <Text variant="headline" style={{ flex: 1 }} numberOfLines={1}>
           {title}
         </Text>
@@ -105,7 +105,7 @@ export const TrendChartCard = memo(function TrendChartCard({
       {value ? (
         <View style={{ gap: SPACE.xxs }}>
           <View style={styles.valueRow}>
-            <Text variant="number" tabular>
+            <Text variant="numberLarge" tabular>
               {value}
             </Text>
             {unit ? (
@@ -130,14 +130,14 @@ export const TrendChartCard = memo(function TrendChartCard({
           </Text>
         </View>
       ) : (
-        <View onLayout={onLayout} style={styles.chartWrap}>
+        // Its own key: sharing a view with the hint above meant onLayout never fired and the chart stayed blank.
+        <View key="chart" onLayout={onLayout} style={styles.chartWrap}>
           {width > 0 ? (
             <LineChart
               data={data}
               width={width}
               height={CHART_HEIGHT}
               chartConfig={chartConfig}
-              bezier
               transparent
               withShadow={shadow}
               withOuterLines={false}
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   chartWrap: { minHeight: CHART_HEIGHT },
   // chart-kit reads style.paddingRight as the plot's LEFT inset: leave room for
   // half of the first week label so it isn't clipped.
-  chart: { paddingRight: SPACE.md },
+  chart: { paddingRight: SPACE.xl },
   legend: { flexDirection: 'row', gap: SPACE.lg, justifyContent: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs + 2 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },

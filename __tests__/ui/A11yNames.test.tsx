@@ -15,7 +15,6 @@ import type { SegmentedControlProps } from '../../components/ui/SegmentedControl
 
 type Seg = <T extends string>(props: SegmentedControlProps<T>) => React.ReactElement;
 const { SegmentedControl: WebSeg } = require('../../components/ui/SegmentedControl.tsx') as { SegmentedControl: Seg };
-const { SegmentedControl: IOSSeg } = require('../../components/ui/SegmentedControl.ios.tsx') as { SegmentedControl: Seg };
 
 jest.mock('../../lib/haptics', () => ({ haptics: { selection: jest.fn(), light: jest.fn(), medium: jest.fn() } }));
 jest.mock('../../context/AuthContext', () => ({
@@ -60,7 +59,7 @@ describe('ariaFromState', () => {
   });
 });
 
-describe('SegmentedControl (web)', () => {
+describe('SegmentedControl', () => {
   it('names the group and every tab, and marks the selected tab with aria-selected', async () => {
     await wrap(<WebSeg value="visits" onChange={jest.fn()} options={[...OPTIONS]} accessibilityLabel="Show entries" />);
     expect(screen.getByLabelText('Show entries').props.accessibilityRole).toBe('tablist');
@@ -70,20 +69,6 @@ describe('SegmentedControl (web)', () => {
     expect(all).not.toBeSelected();
     expect(ariaSelectedOf(true)).toBe(true);
     expect(ariaSelectedOf(false)).toBe(true);
-  });
-});
-
-describe('SegmentedControl (iOS)', () => {
-  it('passes the group label to the Picker for VoiceOver', async () => {
-    await wrap(<IOSSeg value="all" onChange={jest.fn()} options={[...OPTIONS]} accessibilityLabel="Appearance" />);
-    const [picker] = screen.container.queryAll((n) => n.type === 'ExpoUI.Picker');
-    expect(picker.props.label).toBe('Appearance');
-  });
-
-  it('keeps an empty label when none is given', async () => {
-    await wrap(<IOSSeg value="all" onChange={jest.fn()} options={[...OPTIONS]} />);
-    const [picker] = screen.container.queryAll((n) => n.type === 'ExpoUI.Picker');
-    expect(picker.props.label).toBe('');
   });
 });
 
@@ -104,7 +89,7 @@ describe('Chip', () => {
 });
 
 describe('ProfileHeader', () => {
-  it('has no button inside another button, and both open Edit profile', async () => {
+  it('has no button inside another button, and the photo and name open Edit profile', async () => {
     const push = jest.fn();
     (useRouter as jest.Mock).mockReturnValue({ push, replace: jest.fn(), back: jest.fn() });
     await wrap(<ProfileHeader displayName="Sam" />);
@@ -119,8 +104,6 @@ describe('ProfileHeader', () => {
     }
 
     await fireEvent.press(screen.getByLabelText('Sam. Edit profile'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
-    expect(push).toHaveBeenCalledTimes(2);
     expect(push).toHaveBeenCalledWith('/(pregnancy)/editprofile');
   });
 });

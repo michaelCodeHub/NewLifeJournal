@@ -5,14 +5,13 @@ import { useAuth } from '../../../context/AuthContext';
 import { usePregnancy } from '../../../context/PregnancyContext';
 import { useBaby } from '../../../context/BabyContext';
 import { SPACE } from '../../../context/ThemeContext';
-import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
+import { Card, HeaderAction, ListRow, Screen, SectionHeader, stageTone } from '../../../components/ui';
 import { UndoArrivalSheet } from '../../../components/profile/UndoArrivalSheet';
 import { canUndoArrival } from '../../../lib/arrival';
 import { AccountSections, PastPregnancies, ProfileHeader } from '../../../components/profile/ProfileParts';
 import { ageLabel } from '../../../lib/baby';
 import { longDate, trimesterLabel } from '../../../lib/journal';
 import type { IconName } from '../../../components/ui/Icon';
-import { AskButton } from '../../../components/chat/AskEntry';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -31,7 +30,14 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen header={{ title: 'Profile', right: <AskButton /> }}>
+    <Screen
+      header={{
+        variant: 'bar',
+        title: 'Profile',
+        right: <HeaderAction name="create-outline" onPress={() => router.push('/(pregnancy)/editprofile')} accessibilityLabel="Edit profile" />,
+      }}
+      hills={{ tone: isCompleted ? 'rose' : stageTone(week), height: 300 }}
+    >
       <ProfileHeader displayName={displayName} />
 
       {pregnancy ? (

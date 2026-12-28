@@ -19,7 +19,7 @@ import { WeekPicture, CROSSFADE_MS } from '../../components/home/WeekPictures';
 
 const ui = (view: WeekHeroView, week = 20) => (
   <ThemeProvider>
-    <WeekPicture week={week} view={view} tone="hero" />
+    <WeekPicture week={week} view={view} />
   </ThemeProvider>
 );
 const hidden = { includeHiddenElements: true };

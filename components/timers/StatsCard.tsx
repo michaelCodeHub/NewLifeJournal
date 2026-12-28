@@ -1,7 +1,7 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Text } from '../ui';
-import { SPACE, Theme, useThemedStyles } from '../../context/ThemeContext';
+import { Text, TONES, type Tone } from '../ui';
+import { cornerCurveStyle, RADIUS, SPACE, useTheme } from '../../context/ThemeContext';
 
 export interface StatItem {
   label: string;
@@ -9,35 +9,31 @@ export interface StatItem {
   value: React.ReactNode;
 }
 
-/** A card of (usually three) stat columns separated by hairlines, like the home stats row. */
-export function StatsCard({ items }: { items: StatItem[] }) {
-  const styles = useThemedStyles(makeStyles);
+/** A row of (usually three) pastel tiles in the tool's colour, each a value over its label. */
+export function StatsCard({ items, tone = 'plum' }: { items: StatItem[]; tone?: Tone }) {
+  const { colors } = useTheme();
+  const t = TONES[tone];
   return (
-    <Card style={styles.row}>
-      {items.map((item, i) => (
-        <Fragment key={item.label}>
-          {i > 0 ? <View style={styles.divider} /> : null}
-          <View style={styles.col}>
-            <Text variant="caption" color="textMuted" numberOfLines={1}>
-              {item.label}
+    <View style={styles.row}>
+      {items.map((item) => (
+        <View key={item.label} style={[styles.tile, cornerCurveStyle(), { backgroundColor: colors[t.bg] }]}>
+          {typeof item.value === 'string' || typeof item.value === 'number' ? (
+            <Text variant="title2" tabular numberOfLines={1} adjustsFontSizeToFit>
+              {item.value}
             </Text>
-            {typeof item.value === 'string' || typeof item.value === 'number' ? (
-              <Text variant="headline" tabular numberOfLines={1}>
-                {item.value}
-              </Text>
-            ) : (
-              item.value
-            )}
-          </View>
-        </Fragment>
+          ) : (
+            item.value
+          )}
+          <Text variant="footnote" color={t.fg} numberOfLines={1} adjustsFontSizeToFit>
+            {item.label}
+          </Text>
+        </View>
       ))}
-    </Card>
+    </View>
   );
 }
 
-const makeStyles = ({ colors }: Theme) =>
-  StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-    col: { flex: 1, gap: 2 },
-    divider: { width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', backgroundColor: colors.border },
-  });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', gap: SPACE.sm + 2 },
+  tile: { flex: 1, gap: 2, borderRadius: RADIUS.lg, paddingHorizontal: SPACE.md + 2, paddingVertical: SPACE.md },
+});

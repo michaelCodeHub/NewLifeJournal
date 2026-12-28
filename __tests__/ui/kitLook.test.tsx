@@ -25,8 +25,8 @@ import TabBar from '../../components/TabBar';
 /**
  * The web look of the kit (KIT_DEFAULT), locked as rendered output (styles included),
  * rendered with Platform.OS = "web". Android (Material 3) and iOS (Human Interface
- * Guidelines) have their own tokens; this snapshot must keep passing WITHOUT being
- * updated. If it fails, an Android or iOS change leaked into web.
+ * Guidelines) have their own tokens; recorded for the Zamevi design; don't update this
+ * snapshot for an Android or iOS change. If it fails then, an Android or iOS change leaked into web.
  */
 
 /**
@@ -98,7 +98,7 @@ function Gallery() {
       <EmptyState icon="calendar-outline" title="Nothing yet" body="Add your first entry." action={<Button title="Add" onPress={noop} />} />
 
       <Header title="Bar header" variant="bar" right={<HeaderAction name="add" onPress={noop} accessibilityLabel="Add" />} />
-      <Header title="Large header" eyebrow="Week 24" />
+      <Header title="Large header" lead="Hello, " />
     </>
   );
 }

@@ -133,14 +133,14 @@ describe('remembered view (R3, R15)', () => {
     mockTrack.mockClear();
   });
 
-  it('starts on Size, saves a change and records only the view', async () => {
+  it('starts on Baby, saves a change and records only the view', async () => {
     const { result } = await renderHook(() => useWeekHeroView());
-    expect(result.current[0]).toBe('size');
-    await act(async () => result.current[1]('baby'));
     expect(result.current[0]).toBe('baby');
-    expect(await AsyncStorage.getItem('weekHero.view')).toBe('baby');
-    expect(mockTrack).toHaveBeenCalledWith('week_hero_view_changed', { view: 'baby' });
-    expect(cleanParams({ view: 'baby' })).toEqual({ view: 'baby' });
+    await act(async () => result.current[1]('size'));
+    expect(result.current[0]).toBe('size');
+    expect(await AsyncStorage.getItem('weekHero.view')).toBe('size');
+    expect(mockTrack).toHaveBeenCalledWith('week_hero_view_changed', { view: 'size' });
+    expect(cleanParams({ view: 'size' })).toEqual({ view: 'size' });
   });
 
   it('reads the saved view, and Home and the sheet share it', async () => {
@@ -157,8 +157,8 @@ describe('remembered view (R3, R15)', () => {
     await AsyncStorage.setItem('weekHero.view', 'fruit');
     const { result } = await renderHook(() => useWeekHeroView());
     await act(async () => {});
-    expect(result.current[0]).toBe('size');
-    await act(async () => result.current[1]('size'));
+    expect(result.current[0]).toBe('baby');
+    await act(async () => result.current[1]('baby'));
     expect(mockTrack).not.toHaveBeenCalled();
   });
 });
@@ -167,36 +167,31 @@ describe('hero layout by window (Priya, short screens; Rosa, PR #17)', () => {
   const { heroLayout, SIZES } = require('../../components/home/WeekPictures');
   const { SPACE } = require('../../context/ThemeContext');
 
-  it('iPhone SE (667 pt): disc 136, one step tighter gaps', () => {
-    expect(heroLayout({ height: 667, fontScale: 1 })).toEqual({ size: { disc: 136 }, compact: true, gap: SPACE.md });
+  it('iPhone SE (667 pt): ring 220, one step tighter gaps', () => {
+    expect(heroLayout({ height: 667, fontScale: 1 })).toEqual({ size: { ring: 220 }, compact: true, gap: SPACE.md });
     expect(heroLayout({ height: 700, fontScale: 1 }).compact).toBe(true);
   });
 
-  it('taller phones keep 168 and the full gaps', () => {
+  it('taller phones keep 268 and the full gaps', () => {
     expect(heroLayout({ height: 701, fontScale: 1 })).toEqual({ size: SIZES.hero, compact: false, gap: SPACE.lg });
-    expect(heroLayout({ height: 852, fontScale: 1 }).size).toEqual({ disc: 168 });
+    expect(heroLayout({ height: 852, fontScale: 1 }).size).toEqual({ ring: 268 });
   });
 
-  it('large text on a tall screen: 128', () => {
-    expect(heroLayout({ height: 852, fontScale: 1.2 })).toEqual({ size: { disc: 128 }, compact: false, gap: SPACE.lg });
+  it('large text on a tall screen: 232', () => {
+    expect(heroLayout({ height: 852, fontScale: 1.2 })).toEqual({ size: { ring: 232 }, compact: false, gap: SPACE.lg });
   });
 
-  it('large text on a short screen: 112 and two steps tighter (360×640 dp Android at 1.3)', () => {
-    expect(heroLayout({ height: 640, fontScale: 1.3 })).toEqual({ size: { disc: 112 }, compact: true, gap: SPACE.sm });
-    expect(heroLayout({ height: 667, fontScale: 1.1 }).size).toEqual({ disc: 112 });
-    expect(heroLayout({ height: 640, fontScale: 1 }).size).toEqual({ disc: 136 });
+  it('large text on a short screen: 196 and two steps tighter (360×640 dp Android at 1.3)', () => {
+    expect(heroLayout({ height: 640, fontScale: 1.3 })).toEqual({ size: { ring: 196 }, compact: true, gap: SPACE.sm });
+    expect(heroLayout({ height: 667, fontScale: 1.1 }).size).toEqual({ ring: 196 });
+    expect(heroLayout({ height: 640, fontScale: 1 }).size).toEqual({ ring: 220 });
   });
 });
 
-describe('interim baby art (PM ruling 2026-12-19, redraw in v1.1)', () => {
+describe('baby art', () => {
   const { getPregnancyGrowthImage } = require('../../constants/pregnancyGrowthImages');
-  it('weeks 16 and 17 use the week-18 art; week 36 uses the week-37 art', () => {
-    expect(getPregnancyGrowthImage(16)).toBe(getPregnancyGrowthImage(18));
-    expect(getPregnancyGrowthImage(17)).toBe(getPregnancyGrowthImage(18));
-    expect(getPregnancyGrowthImage(36)).toBe(getPregnancyGrowthImage(37));
-  });
-  it('the other weeks keep their own art', () => {
-    const others = [...Array(40).keys()].map((i) => i + 1).filter((w) => ![16, 17, 36].includes(w));
-    expect(new Set(others.map((w) => JSON.stringify(getPregnancyGrowthImage(w)))).size).toBe(others.length);
+  it('every week has its own picture', () => {
+    const weeks = [...Array(40).keys()].map((i) => i + 1);
+    expect(new Set(weeks.map((w) => JSON.stringify(getPregnancyGrowthImage(w)))).size).toBe(40);
   });
 });

@@ -52,7 +52,7 @@ export function nextAppointment(visits: HospitalVisit[], now = new Date()): Upco
  * One colour per kind of pregnancy entry, the same everywhere: the timeline, Home's
  * Recently logged and the timeline's Add sheet (Priya, 2026-12-20). Baby kinds: BABY_LOOK.
  */
-export const ENTRY_TONE: Record<RecentEntry['kind'], Tone> = { visit: 'green', symptom: 'orange', milestone: 'gold' };
+export const ENTRY_TONE: Record<RecentEntry['kind'], Tone> = { visit: 'blue', symptom: 'orange', milestone: 'gold' };
 
 export interface RecentEntry {
   key: string;

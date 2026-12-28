@@ -5,18 +5,20 @@ import * as Print from 'expo-print';
 import { useAuth } from '../../context/AuthContext';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useSubscription } from '../../context/SubscriptionContext';
-import { Theme, useThemedStyles, SPACE } from '../../context/ThemeContext';
+import { Theme, useTheme, useThemedStyles, SPACE } from '../../context/ThemeContext';
 import PremiumGate from '../../components/PremiumGate';
 import {
   Card,
   Chip,
   HeaderAction,
   IconTile,
+  PressableScale,
   Screen,
   ScreenState,
   Text,
   TextField,
   Tone,
+  TONES,
   useToast,
 } from '../../components/ui';
 import {
@@ -32,7 +34,7 @@ import {
 const TITLE = 'Birth plan';
 
 const SECTION_STYLE: Record<string, { icon: IconName; tone: Tone }> = {
-  'Pain Management': { icon: 'medical-outline', tone: 'teal' },
+  'Pain Management': { icon: 'medical-outline', tone: 'rose' },
   'Labor Preferences': { icon: 'pulse-outline', tone: 'plum' },
   'Delivery Preferences': { icon: 'heart-outline', tone: 'red' },
   'After Delivery': { icon: 'happy-outline', tone: 'gold' },
@@ -54,22 +56,41 @@ interface SectionCardProps {
   sectionIdx: number;
   onToggle: (sectionIdx: number, option: string) => void;
   onNotesChange: (sectionIdx: number, notes: string) => void;
+  open: boolean;
+  onOpen: (sectionIdx: number) => void;
 }
 
 // Memoized so typing in one section's notes doesn't re-render every other
 // section (which was causing input lag / cursor jitter).
-const SectionCard = memo(function SectionCard({ sectionDef, section, sectionIdx, onToggle, onNotesChange }: SectionCardProps) {
+const SectionCard = memo(function SectionCard({ sectionDef, section, sectionIdx, onToggle, onNotesChange, open, onOpen }: SectionCardProps) {
   const styles = useThemedStyles(makeStyles);
-  const look = SECTION_STYLE[sectionDef.title] ?? { icon: 'document-text-outline', tone: 'teal' as Tone };
+  const { colors } = useTheme();
+  const chosen = section.selectedOptions.length;
+  const look = SECTION_STYLE[sectionDef.title] ?? { icon: 'document-text-outline', tone: 'rose' as Tone };
   return (
-    <Card style={styles.card}>
-      <View style={styles.cardHeader}>
-        <IconTile name={look.icon} tone={look.tone} size={32} />
+    <Card padded={false} style={styles.card}>
+      <PressableScale
+        scaleTo={0.99}
+        onPress={() => onOpen(sectionIdx)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={chosen ? `${sectionDef.title}, ${chosen} chosen` : sectionDef.title}
+        style={[styles.cardHeader, open && { backgroundColor: colors[TONES[look.tone].bg] }]}
+      >
+        <IconTile name={look.icon} tone={look.tone} size={40} plain={open} />
         <Text variant="headline" style={{ flex: 1 }} numberOfLines={1}>
           {sectionDef.title}
         </Text>
-      </View>
+        {chosen ? (
+          <Text variant="footnote" color={TONES[look.tone].fg}>
+            {`${chosen} chosen`}
+          </Text>
+        ) : null}
+        <Icon name="chevron-down" size={18} color={colors.textPrimary} style={open ? { transform: [{ rotate: '180deg' }] } : undefined} />
+      </PressableScale>
 
+      {open ? (
+      <View style={styles.cardBody}>
       <View style={styles.chips}>
         {sectionDef.options.map((option) => (
           <Chip
@@ -88,6 +109,8 @@ const SectionCard = memo(function SectionCard({ sectionDef, section, sectionIdx,
         onChangeText={(text) => onNotesChange(sectionIdx, text)}
         accessibilityLabel={`${sectionDef.title} notes`}
       />
+      </View>
+      ) : null}
     </Card>
   );
 });
@@ -101,6 +124,9 @@ export default function BirthPlanScreen() {
 
   const [sections, setSections] = useState<BirthPlanSection[]>(DEFAULT_SECTIONS);
   const [dirty, setDirty] = useState(false);
+  // One section open at a time, starting with the first.
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const toggleOpen = useCallback((i: number) => setOpenIdx((prev) => (prev === i ? null : i)), []);
   // Read latest dirty state inside the subscription without re-subscribing.
   const dirtyRef = useRef(false);
   dirtyRef.current = dirty;
@@ -242,8 +268,7 @@ export default function BirthPlanScreen() {
       scrollProps={{ automaticallyAdjustKeyboardInsets: true }}
     >
       <Text variant="callout" color="textSecondary">
-        Choose what matters to you for labor and delivery. Changes save as you go — print or share it with your care team
-        anytime.
+        Pick what matters to you. It saves as you go, and you can print or share it any time.
       </Text>
 
       {BIRTH_PLAN_SECTIONS.map((sectionDef, sectionIdx) => {
@@ -256,6 +281,8 @@ export default function BirthPlanScreen() {
             sectionIdx={sectionIdx}
             onToggle={toggleOption}
             onNotesChange={updateNotes}
+            open={openIdx === sectionIdx}
+            onOpen={toggleOpen}
           />
         );
       })}
@@ -265,8 +292,9 @@ export default function BirthPlanScreen() {
 
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
-    content: { paddingTop: SPACE.lg, gap: SPACE.lg },
-    card: { gap: SPACE.md },
-    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+    content: { gap: SPACE.md },
+    card: { overflow: 'hidden' },
+    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md },
+    cardBody: { gap: SPACE.lg, padding: SPACE.lg },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.sm },
   });

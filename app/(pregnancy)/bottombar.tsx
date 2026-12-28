@@ -73,7 +73,7 @@ export default function BottomBarScreen() {
           ))}
         </Card>
         <Text variant="caption" color="textMuted" style={{ marginTop: SPACE.sm }}>
-          Home, Tools and Profile always stay. Anything not on the bar is in Tools.
+          Home, Ask and Tools always stay. Anything not on the bar is in Tools.
         </Text>
       </View>
 
@@ -107,7 +107,7 @@ export default function BottomBarScreen() {
         visible={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Reset the bottom bar?"
-        body="Timeline and Community go back between Home and Tools."
+        body="Journal and Community go back between Home and Ask."
         confirmLabel="Reset"
         destructive={false}
         icon="refresh-outline"

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewProps, ViewStyle } from 'react-native';
 import { haptics } from '../../lib/haptics';
-import { Icon, IconName, containerIconSize } from './Icon';
+import { DuoIcon, Icon, IconName } from './Icon';
 import { useTheme, RADIUS, SPACE, elevation, ThemeColors, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -11,7 +11,7 @@ import { Text } from './Text';
 export interface CardProps extends ViewProps {
   onPress?: () => void;
   padded?: boolean;
-  /** `plain` = border only (default). `raised` = soft shadow too. `tinted` = no border, tint fill. */
+  /** `plain` = white, softly lifted (default). `raised` = lifted further. `tinted` = a flat tint fill. */
   tone?: 'plain' | 'raised' | 'tinted';
   tint?: keyof ThemeColors;
   style?: StyleProp<ViewStyle>;
@@ -21,57 +21,61 @@ export interface CardProps extends ViewProps {
 export function Card({ onPress, padded = true, tone = 'plain', tint, style, children, accessibilityLabel, ...rest }: CardProps) {
   const { colors, isDark } = useTheme();
   const k = kit().card;
-  // Material 3 (Android) prefers tonal surfaces: `raised` becomes a 1dp outline, no shadow.
-  const outlined = tone === 'raised' && k.raised === 'outline';
+  const flat = tone === 'tinted';
   const base: ViewStyle = {
-    backgroundColor: tone === 'tinted' && tint ? colors[tint] : colors.card,
+    backgroundColor: flat && tint ? colors[tint] : colors.card,
     borderRadius: k.radius,
     ...cornerCurveStyle(),
-    // Soft-filled cards on the white canvas: no border, no shadow, so content
-    // blends into the page instead of sitting in boxes. Only `raised` lifts.
-    borderWidth: outlined ? 1 : 0,
+    // White on the warm canvas with a soft lift. Shadows don't read in dark: a hairline does.
+    borderWidth: isDark && !flat ? 1 : 0,
     borderColor: colors.border,
-    padding: padded ? SPACE.lg : 0,
-    ...(tone === 'raised' && !outlined ? elevation(isDark, 2) : null),
+    padding: padded ? SPACE.lg + 2 : 0,
+    ...(flat ? null : elevation(isDark, tone === 'raised' ? 2 : 1)),
   };
+  // Rows run to the edges of an unpadded card: clip them to its corners. On an inner view,
+  // because clipping the card itself would cut off its shadow on iOS.
+  const body = padded ? children : <View style={{ borderRadius: k.radius, overflow: 'hidden', ...cornerCurveStyle() }}>{children}</View>;
   if (onPress) {
     return (
       <PressableScale onPress={onPress} style={[base, style]} accessibilityLabel={accessibilityLabel} {...(rest as any)}>
-        {children}
+        {body}
       </PressableScale>
     );
   }
   return (
     <View style={[base, style]} {...rest}>
-      {children}
+      {body}
     </View>
   );
 }
 
 /* -------------------------------------------------------------- IconTile */
 
-export type Tone = 'teal' | 'green' | 'orange' | 'red' | 'gold' | 'plum' | 'blue' | 'neutral';
+export type Tone = 'rose' | 'green' | 'orange' | 'red' | 'gold' | 'plum' | 'blue' | 'neutral';
 
-export const TONES: Record<Tone, { fg: keyof ThemeColors; bg: keyof ThemeColors }> = {
-  teal: { fg: 'primaryDark', bg: 'primaryLight' },
-  green: { fg: 'green', bg: 'greenTint' },
-  orange: { fg: 'orange', bg: 'orangeTint' },
-  red: { fg: 'red', bg: 'redTint' },
-  gold: { fg: 'gold', bg: 'goldTint' },
-  plum: { fg: 'plum', bg: 'plumTint' },
-  blue: { fg: 'blue', bg: 'blueTint' },
-  neutral: { fg: 'textSecondary', bg: 'surfaceSecondary' },
+export const TONES: Record<Tone, { fg: keyof ThemeColors; mid: keyof ThemeColors; bg: keyof ThemeColors }> = {
+  rose: { fg: 'primaryDark', mid: 'primaryMid', bg: 'primaryLight' },
+  green: { fg: 'green', mid: 'greenMid', bg: 'greenTint' },
+  orange: { fg: 'orange', mid: 'orangeMid', bg: 'orangeTint' },
+  red: { fg: 'red', mid: 'redMid', bg: 'redTint' },
+  gold: { fg: 'gold', mid: 'goldMid', bg: 'goldTint' },
+  plum: { fg: 'plum', mid: 'plumMid', bg: 'plumTint' },
+  blue: { fg: 'blue', mid: 'blueMid', bg: 'blueTint' },
+  neutral: { fg: 'textSecondary', mid: 'borderStrong', bg: 'surfaceSecondary' },
 };
 
-/** Soft-tinted rounded square with a line icon (the Plum-style category marker). */
+/** Pastel rounded square with an ink icon over a soft shape: the marker of one kind of entry. */
 export function IconTile({
   name,
-  tone = 'teal',
-  size = 36,
+  tone = 'rose',
+  size = 46,
+  plain,
 }: {
   name: IconName;
   tone?: Tone;
   size?: number;
+  /** White, for a tile on a card of its own colour. */
+  plain?: boolean;
 }) {
   const { colors } = useTheme();
   const t = TONES[tone];
@@ -80,13 +84,14 @@ export function IconTile({
       style={{
         width: size,
         height: size,
-        borderRadius: Math.round(size * 0.3),
-        backgroundColor: colors[t.bg],
+        borderRadius: Math.round(size * 0.36),
+        ...cornerCurveStyle(),
+        backgroundColor: plain ? colors.surface : colors[t.bg],
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon name={name} size={containerIconSize(Math.round(size * 0.5))} color={colors[t.fg]} />
+      <DuoIcon name={name} size={Math.round(size * 0.58)} shape={t.mid} />
     </View>
   );
 }
@@ -98,7 +103,7 @@ export function Pill({ label, tone = 'neutral', icon }: { label: string; tone?: 
   const t = TONES[tone];
   return (
     <View style={[styles.pill, { backgroundColor: colors[t.bg], borderRadius: kit().pill.radius }]}>
-      {icon ? <Icon name={icon} size={12} color={colors[t.fg]} /> : null}
+      {icon ? <Icon name={icon} size={16} color={colors[t.fg]} /> : null}
       <Text variant="caption" color={t.fg}>
         {label}
       </Text>
@@ -172,10 +177,12 @@ export function ListRow({
     <View style={styles.row}>
       {icon ? (
         tile ? (
-          <IconTile name={icon} tone={destructive ? 'red' : (tone ?? 'teal')} size={30} />
+          <IconTile name={icon} tone={destructive ? 'red' : (tone ?? 'rose')} />
         ) : (
-          // Instagram-style: a plain line icon, not a coloured square.
-          <Icon name={icon} size={20} color={destructive ? colors.red : colors.textPrimary} />
+          // Settings-type rows: the same shape in a quiet fill, so colour keeps meaning "a kind of entry".
+          <View style={[styles.quietTile, { backgroundColor: destructive ? colors.redTint : colors.surfaceSecondary }]}>
+            <Icon name={icon} size={20} color={destructive ? colors.red : colors.textPrimary} />
+          </View>
         )
       ) : null}
       <View
@@ -187,23 +194,23 @@ export function ListRow({
         ]}
       >
         <View style={styles.rowText}>
-          <Text variant="body" color={destructive ? 'red' : 'textPrimary'} numberOfLines={1}>
+          <Text variant="bodyMedium" color={destructive ? 'red' : 'textPrimary'} numberOfLines={2}>
             {title}
           </Text>
           {subtitle ? (
-            <Text variant="footnote" color="textMuted" numberOfLines={2}>
+            <Text variant="footnote" color="textMuted" numberOfLines={3}>
               {subtitle}
             </Text>
           ) : null}
         </View>
         {value ? (
-          <Text variant="callout" color="textMuted" numberOfLines={1}>
+          <Text variant="callout" color="textMuted" numberOfLines={2} align="right" style={styles.rowValue}>
             {value}
           </Text>
         ) : null}
         {right}
         {action && !splitAction ? action : null}
-        {showChevron ? <Icon name="chevron-forward" size={14} color={colors.textMuted} /> : null}
+        {showChevron ? <Icon name="chevron-forward" size={20} color={colors.textMuted} /> : null}
       </View>
     </View>
   );
@@ -246,12 +253,12 @@ export function ListRow({
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.section}>
-      <Text variant="headline" color="textPrimary">
+      <Text variant="title2" accessibilityRole="header" style={{ flexShrink: 1 }}>
         {title}
       </Text>
       {action && onAction ? (
         <PressableScale onPress={onAction} hitSlop={10} scaleTo={0.94}>
-          <Text variant="callout" color="primaryDark">
+          <Text variant="calloutMedium" color="primaryDark">
             {action}
           </Text>
         </PressableScale>
@@ -267,7 +274,7 @@ export function EmptyState({
   title,
   body,
   action,
-  tone = 'teal',
+  tone = 'rose',
 }: {
   icon: IconName;
   title: string;
@@ -275,28 +282,10 @@ export function EmptyState({
   action?: React.ReactNode;
   tone?: Tone;
 }) {
-  const { colors } = useTheme();
   const k = kit().empty;
-  const t = TONES[tone];
   return (
     <View style={styles.empty}>
-      {k.iconRound ? (
-        // Material 3 (Android): the icon in a round tonal container.
-        <View
-          style={{
-            width: k.iconSize,
-            height: k.iconSize,
-            borderRadius: k.iconSize / 2,
-            backgroundColor: colors[t.bg],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name={icon} size={containerIconSize(Math.round(k.iconSize * 0.5))} color={colors[t.fg]} />
-        </View>
-      ) : (
-        <IconTile name={icon} tone={tone} size={k.iconSize} />
-      )}
+      <IconTile name={icon} tone={tone} size={k.iconSize} />
       <Text variant="headline" align="center">
         {title}
       </Text>
@@ -312,12 +301,12 @@ export function EmptyState({
 
 /* ----------------------------------------------------------- ProgressBar */
 
-export function ProgressBar({ value, tone = 'teal', height = 6 }: { value: number; tone?: Tone; height?: number }) {
+export function ProgressBar({ value, tone = 'rose', height = 8 }: { value: number; tone?: Tone; height?: number }) {
   const { colors } = useTheme();
   const pct = Math.max(0, Math.min(1, value));
-  const fg = tone === 'teal' ? colors.primary : colors[TONES[tone].fg];
+  const fg = colors[TONES[tone].mid];
   return (
-    <View style={{ height, borderRadius: height, backgroundColor: colors.surfaceTertiary, overflow: 'hidden' }}>
+    <View style={{ height, borderRadius: height, backgroundColor: colors[TONES[tone].bg], overflow: 'hidden' }}>
       <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height, backgroundColor: fg }} />
     </View>
   );
@@ -325,13 +314,19 @@ export function ProgressBar({ value, tone = 'teal', height = 6 }: { value: numbe
 
 /* ---------------------------------------------------------------- Avatar */
 
-export function Avatar({ name, size = 36 }: { name?: string | null; size?: number }) {
+const AVATAR_TONES: Tone[] = ['green', 'orange', 'plum', 'blue', 'rose', 'gold'];
+/** The same person always gets the same pastel. */
+const toneForName = (name: string) => AVATAR_TONES[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_TONES.length];
+
+/** Initials on a pastel (`plain` = white, for headers and coloured backdrops). */
+export function Avatar({ name, size = 36, plain }: { name?: string | null; size?: number; plain?: boolean }) {
   const { colors } = useTheme();
+  const tone = TONES[toneForName(name || '?')];
   const initials =
     (name || '?')
       .split(/\s+/)
       .filter(Boolean)
-      .slice(0, 2)
+      .slice(0, size < 44 || plain ? 1 : 2)
       .map((s) => s[0]!.toUpperCase())
       .join('') || '?';
   return (
@@ -340,12 +335,12 @@ export function Avatar({ name, size = 36 }: { name?: string | null; size?: numbe
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: colors.primaryLight,
+        backgroundColor: plain ? colors.surface : colors[tone.bg],
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Text variant={size > 44 ? 'title2' : 'calloutMedium'} color="primaryDark">
+      <Text variant={size > 64 ? 'display' : size > 44 ? 'title2' : 'bodyMedium'} color={plain ? 'textPrimary' : tone.fg}>
         {initials}
       </Text>
     </View>
@@ -363,9 +358,9 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     alignSelf: 'flex-start',
   },
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: SPACE.lg, gap: SPACE.md },
@@ -377,6 +372,8 @@ const styles = StyleSheet.create({
     paddingRight: SPACE.lg,
   },
   rowText: { flex: 1, gap: 1 },
+  rowValue: { maxWidth: '55%', flexShrink: 1 },
+  quietTile: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   actionRow: { flexDirection: 'row', alignItems: 'stretch' },
   actionMain: { flex: 1 },
   actionSlot: { justifyContent: 'center', paddingRight: SPACE.md },
@@ -384,8 +381,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: SPACE.md - 2,
-    paddingHorizontal: 2,
+    marginBottom: SPACE.md,
+    gap: SPACE.md,
   },
   empty: { alignItems: 'center', gap: SPACE.sm, paddingVertical: SPACE.xxxl, paddingHorizontal: SPACE.xxl },
 });

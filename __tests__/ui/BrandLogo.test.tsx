@@ -3,13 +3,12 @@ import { render, screen } from '@testing-library/react-native';
 import { BrandLogo } from '../../components/ui';
 import { ThemeProvider } from '../../context/ThemeContext';
 
-/** The logo on login and You shows the Zamevi name as text, not the old name baked into an image. */
-it('shows the mark next to the name Zamevi', async () => {
+/** The logo on login and You is one drawing, read out as Zamevi. */
+it('is read out as Zamevi, once', async () => {
   await render(
     <ThemeProvider>
       <BrandLogo height={40} tone="white" />
     </ThemeProvider>
   );
-  expect(screen.getByText('Zamevi')).toBeOnTheScreen();
-  expect(screen.getAllByRole('image', { name: 'Zamevi' }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('image', { name: 'Zamevi' })).toHaveLength(1);
 });

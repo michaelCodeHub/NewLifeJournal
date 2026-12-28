@@ -119,8 +119,8 @@ describe('SelectMenu (Android, Material 3 DropdownMenu)', () => {
     const items = hosts('SelectableDropdownMenuItem');
     expect(items.map((i) => i.props.selected)).toEqual([false, true, false, false]);
     expect(items[1].props.colors).toMatchObject({
-      selectedContainerColor: LIGHT_COLORS.primaryDark,
-      selectedTextColor: LIGHT_COLORS.onPrimary,
+      selectedContainerColor: LIGHT_COLORS.action,
+      selectedTextColor: LIGHT_COLORS.onAction,
     });
     expect(screen.getByText('Medical misinformation')).toBeOnTheScreen();
   });

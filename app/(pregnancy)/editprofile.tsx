@@ -382,8 +382,6 @@ const makeStyles = ({ colors }: Theme) =>
       paddingHorizontal: SPACE.xl,
       paddingTop: SPACE.sm,
       paddingBottom: SPACE.xl,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.border,
       backgroundColor: colors.background,
     },
   });

@@ -1,13 +1,12 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { IconName } from './ui/Icon';
 import { useSegments } from 'expo-router';
 import { useOpenPaywall } from '../hooks/useOpenPaywall';
 import { paywallSourceFromSegments } from '../lib/paywallSource';
 import { useSubscription } from '../context/SubscriptionContext';
-import { GUTTER, SPACE, useTheme } from '../context/ThemeContext';
-import { Button, EmptyState, IconTile, Pill, Screen, Text } from './ui';
+import { GUTTER, RADIUS, SPACE, elevation, useTheme } from '../context/ThemeContext';
+import { Button, DuoIcon, EmptyState, Pill, Screen, Text } from './ui';
 import { PremiumPreview, PremiumPreviewKind } from './PremiumPreview';
 
 interface PremiumGateProps {
@@ -37,7 +36,7 @@ interface PremiumGateProps {
  */
 export default function PremiumGate({ title, description, icon = 'sparkles', preview, header = true, children }: PremiumGateProps) {
   const { isPremium } = useSubscription();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const openPaywall = useOpenPaywall(paywallSourceFromSegments(useSegments()));
 
   if (isPremium) return <>{children}</>;
@@ -46,10 +45,10 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
     const card = (
       <EmptyState
         icon={icon}
-        tone="plum"
+        tone="gold"
         title={title}
         body={description}
-        action={<Button title="See Plus" icon="sparkles" onPress={openPaywall} />}
+        action={<Button title="See Zamevi Plus" onPress={openPaywall} />}
       />
     );
     if (!header) return card;
@@ -60,8 +59,7 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
     );
   }
 
-  // A faded sample of the real feature, dissolving into the page, with the
-  // pitch underneath. The sample is decorative: no touches, hidden from screen
+  // A sample of the real feature on gold hills, with the pitch underneath. The sample is decorative: no touches, hidden from screen
   // readers. The "Sample" pill on top (QA F-19) says so, to eyes and to VoiceOver.
   const body = (
     <View>
@@ -74,32 +72,29 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
         <View style={styles.previewInner}>
           <PremiumPreview kind={preview} />
         </View>
-        <LinearGradient
-          colors={[`${colors.background}00`, `${colors.background}CC`, colors.background]}
-          locations={[0, 0.55, 1]}
-          style={styles.fade}
-        />
       </View>
       <View style={styles.sampleTag} pointerEvents="none">
         {/* The kit's Pill pins itself left (alignSelf: flex-start); this box centres it (F-19b). */}
         <View testID="sample-pill" style={styles.sampleBox} accessible accessibilityLabel={SAMPLE_A11Y_LABEL} {...sampleRole()}>
-          <Pill label="Sample" tone="plum" icon="eye-outline" />
+          <Pill label="Sample" tone="gold" icon="eye-outline" />
         </View>
       </View>
       <View style={styles.pitch}>
-        <IconTile name={icon} tone="plum" size={44} />
-        <Text variant="title2" align="center">{title}</Text>
+        <View style={[styles.disc, { backgroundColor: colors.surface }, elevation(isDark, 2)]}>
+          <DuoIcon name={icon} size={44} shape="goldMid" />
+        </View>
+        <Text variant="title1" align="center">{title}</Text>
         <Text variant="callout" color="textSecondary" align="center" style={styles.pitchBody}>
           {description}
         </Text>
-        <Button title="See Plus" icon="sparkles" fullWidth size="lg" onPress={openPaywall} />
+        <Button title="See Zamevi Plus" fullWidth size="lg" onPress={openPaywall} />
       </View>
     </View>
   );
 
   if (!header) return body;
   return (
-    <Screen header={{ variant: 'bar', title }} contentStyle={styles.withPreview}>
+    <Screen header={{ variant: 'bar', title }} hills={{ tone: 'gold', height: 380 }} contentStyle={styles.withPreview}>
       {body}
     </Screen>
   );
@@ -117,11 +112,11 @@ export const sampleRole = () => (Platform.OS === 'web' ? ({ role: 'img' } as con
 const styles = StyleSheet.create({
   centered: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingBottom: SPACE.huge },
   withPreview: { paddingHorizontal: GUTTER, paddingTop: SPACE.md },
-  previewWrap: { height: PREVIEW_HEIGHT, overflow: 'hidden' },
-  previewInner: { opacity: 0.7 },
+  previewWrap: { height: PREVIEW_HEIGHT, overflow: 'hidden', borderRadius: RADIUS.xl },
+  previewInner: { opacity: 0.85 },
   sampleTag: { position: 'absolute', top: SPACE.sm, left: 0, right: 0, alignItems: 'center' },
   sampleBox: { alignSelf: 'center' },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: PREVIEW_HEIGHT * 0.7 },
-  pitch: { alignItems: 'center', gap: SPACE.sm, marginTop: -SPACE.xxxl, paddingHorizontal: SPACE.sm },
+  disc: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  pitch: { alignItems: 'center', gap: SPACE.sm, marginTop: -48, paddingHorizontal: SPACE.sm },
   pitchBody: { maxWidth: 320, marginBottom: SPACE.md },
 });

@@ -180,16 +180,15 @@ export default function VisitsScreen() {
         title: 'Hospital visits',
         right: <HeaderAction name="add" onPress={openAdd} accessibilityLabel="Add visit" />,
       }}
-      contentStyle={{ paddingTop: SPACE.lg }}
     >
       {upcoming ? (
-        <Card tone="tinted" tint="greenTint" style={styles.upcoming}>
-          <IconTile name="calendar-outline" tone="green" size={36} />
+        <Card tone="tinted" tint="blueTint" style={styles.upcoming}>
+          <IconTile name="calendar-outline" tone="blue" plain />
           <View style={{ flex: 1 }}>
-            <Text variant="caption" color="green">
+            <Text variant="callout" color="blue">
               Next appointment
             </Text>
-            <Text variant="headline">{longDate(upcoming.nextVisitDate!.toDate())}</Text>
+            <Text variant="title2">{longDate(upcoming.nextVisitDate!.toDate())}</Text>
           </View>
         </Card>
       ) : null}
@@ -198,9 +197,9 @@ export default function VisitsScreen() {
         <Card>
           <EmptyState
             icon="medkit-outline"
-            tone="green"
+            tone="blue"
             title="No visits yet"
-            body="Keep a record of checkups, scans and tests — weight and blood pressure become charts over time."
+            body="Keep a record of checkups, scans and tests. Weight and blood pressure become charts over time."
             action={<Button title="Add a visit" icon="add" onPress={openAdd} />}
           />
         </Card>
@@ -218,7 +217,7 @@ export default function VisitsScreen() {
                   style={styles.visit}
                 >
                 <View style={styles.visitTop}>
-                  <IconTile name={visitIcon(v)} tone="green" size={36} />
+                  <IconTile name={visitIcon(v)} tone="blue" />
                   <View style={{ flex: 1 }}>
                     <Text variant="headline" numberOfLines={1}>
                       {visitTitle(v)}
@@ -230,8 +229,8 @@ export default function VisitsScreen() {
                 </View>
                 {v.weight || v.bloodPressure ? (
                   <View style={styles.pills}>
-                    {v.weight ? <Pill icon="scale-outline" label={`${v.weight} kg`} /> : null}
-                    {v.bloodPressure ? <Pill icon="heart-outline" label={`BP ${v.bloodPressure}`} /> : null}
+                    {v.weight ? <Pill tone="blue" icon="scale-outline" label={`${v.weight} kg`} /> : null}
+                    {v.bloodPressure ? <Pill tone="blue" icon="heart-outline" label={`BP ${v.bloodPressure}`} /> : null}
                   </View>
                 ) : null}
                 {v.notes ? (
@@ -243,7 +242,7 @@ export default function VisitsScreen() {
                   <IconButton
                     name="trash-outline"
                     variant="plain"
-                    size={30}
+                    size={36}
                     color="textMuted"
                     onPress={() => setToDelete(v)}
                     accessibilityLabel={`Delete ${visitTitle(v)}`}

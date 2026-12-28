@@ -9,10 +9,10 @@ export type { SwitchProps } from './Switch.types';
  * Kit Switch — web version (react-native-web Switch).
  * iOS and Android use native controls from @expo/ui: see Switch.ios.tsx / Switch.android.tsx.
  *
- * On = `primaryDark` (white on the brand teal `primary` is only 3:1).
+ * On = `switchOn` (deep sprout) with a white thumb.
  */
 export function Switch({ value, onValueChange, disabled, accessibilityLabel, testID }: SwitchProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   return (
     <RNSwitch
       value={value}
@@ -20,8 +20,10 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel, tes
       disabled={disabled}
       accessibilityLabel={accessibilityLabel}
       testID={testID}
-      trackColor={{ false: colors.surfaceTertiary, true: colors.primaryDark }}
-      thumbColor={value ? colors.onPrimary : isDark ? colors.textSecondary : colors.surface}
+      trackColor={{ false: colors.textSecondary, true: colors.switchOn }}
+      thumbColor="#FFFFFF"
+      // react-native-web only: its "on" thumb is its own green unless told otherwise.
+      {...({ activeThumbColor: '#FFFFFF' } as object)}
     />
   );
 }

@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { usePregnancy } from '../../../context/PregnancyContext';
-import { Theme, useThemedStyles, useTheme, SPACE, GUTTER, RADIUS } from '../../../context/ThemeContext';
+import { Theme, useThemedStyles, useTheme, SPACE, GUTTER } from '../../../context/ThemeContext';
 import {
   Button,
   Card,
@@ -17,7 +17,9 @@ import {
   Pill,
   PressableScale,
   ScreenState,
-  SegmentedControl,
+  ChipRow,
+  StatTile,
+  useTabBarClearance,
   Sheet,
   ListRow,
   Text,
@@ -25,14 +27,17 @@ import {
   useToast,
 } from '../../../components/ui';
 import { SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle } from '../../../lib/journal';
+import { AddSheet } from '../../../components/AddSheet';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { useLoadTrace } from '../../../services/monitoring/loadTrace';
 import type { Milestone } from '../../../types';
 import { ENTRY_TONE } from '../../../lib/homeFeed';
-import { AskButton } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 
-type Filter = 'all' | 'visits' | 'symptoms';
+type Filter = 'all' | 'visits' | 'symptoms' | 'milestones';
+
+const FILTER_KIND: Record<Exclude<Filter, 'all'>, Kind> = { visits: 'visit', symptoms: 'symptom', milestones: 'milestone' };
 type Kind = 'visit' | 'symptom' | 'milestone';
 
 interface TimelineEvent {
@@ -78,7 +83,7 @@ const EventRow = memo(function EventRow({
         accessibilityHint="Tap to edit, long press for options"
         style={styles.row}
       >
-        <IconTile name={event.icon} tone={event.tone} size={36} />
+        <IconTile name={event.icon} tone={event.tone} />
         <View style={styles.rowBody}>
           <View style={styles.rowTitle}>
             <Text variant="bodyMedium" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -128,6 +133,7 @@ export default function TimelineScreen() {
   const [toDelete, setToDelete] = useState<TimelineEvent | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
+  const bottomClearance = useTabBarClearance();
   const listRef = useRef<SectionList<TimelineEvent>>(null);
 
   // Build, sort and format once per data change — not on every render.
@@ -185,7 +191,7 @@ export default function TimelineScreen() {
 
   const sections = useMemo(() => {
     const filtered = allEvents.filter((e) =>
-      filter === 'all' ? true : filter === 'visits' ? e.kind === 'visit' : e.kind === 'symptom'
+      filter === 'all' ? true : e.kind === FILTER_KIND[filter]
     );
     const byWeek = new Map<number, TimelineEvent[]>();
     for (const e of filtered) {
@@ -232,7 +238,12 @@ export default function TimelineScreen() {
 
   const listHeader = (
     <View style={styles.listHeader}>
-      <SegmentedControl<Filter>
+      <View style={styles.stats}>
+        <StatTile value={String(hospitalVisits.length)} label={hospitalVisits.length === 1 ? 'visit' : 'visits'} tone={KIND_TONE.visit} />
+        <StatTile value={String(symptoms.length)} label={symptoms.length === 1 ? 'symptom' : 'symptoms'} tone={KIND_TONE.symptom} />
+        <StatTile value={String(milestones.length)} label={milestones.length === 1 ? 'milestone' : 'milestones'} tone={KIND_TONE.milestone} />
+      </View>
+      <ChipRow<Filter>
         accessibilityLabel="Show entries"
         value={filter}
         onChange={(f) => {
@@ -243,6 +254,7 @@ export default function TimelineScreen() {
           { value: 'all', label: 'All' },
           { value: 'visits', label: 'Visits' },
           { value: 'symptoms', label: 'Symptoms' },
+          { value: 'milestones', label: 'Milestones' },
         ]}
       />
     </View>
@@ -251,14 +263,13 @@ export default function TimelineScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header
-        title="Timeline"
+        title="Journal"
         right={
           <>
-            <AskButton />
             {sections.length > 1 ? (
               <HeaderAction name="calendar-number-outline" onPress={() => setWeekPickerOpen(true)} accessibilityLabel="Jump to week" />
             ) : null}
-            <HeaderAction name="add" onPress={() => setAddOpen(true)} accessibilityLabel="Add entry" />
+            <ProfileButton />
           </>
         }
       />
@@ -268,84 +279,42 @@ export default function TimelineScreen() {
         keyExtractor={(e) => e.key}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={listHeader}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: bottomClearance }]}
         showsVerticalScrollIndicator={false}
         initialNumToRender={12}
         windowSize={11}
         onScrollToIndexFailed={() => {}}
         renderSectionHeader={({ section }) => (
           <View style={styles.weekHeader}>
-            <Text variant="overline" color={section.week === currentWeek ? 'primaryDark' : 'textMuted'}>
+            <Text variant="title2" accessibilityRole="header">
               Week {section.week}
-              {section.week === currentWeek ? ' · This week' : ''}
+              {section.week === currentWeek ? (
+                <Text variant="body" color="textSecondary">
+                  {'  '}This week
+                </Text>
+              ) : null}
             </Text>
+            <Pill label={`${section.data.length} ${section.data.length === 1 ? 'entry' : 'entries'}`} />
           </View>
         )}
-        renderItem={({ item, index, section }) => (
-          <View
-            style={[
-              styles.cardSlice,
-              index === 0 && styles.cardTop,
-              index === section.data.length - 1 && styles.cardBottom,
-              index < section.data.length - 1 && styles.cardDivider,
-            ]}
-          >
+        renderItem={({ item }) => (
+          <Card padded={false} style={styles.entry}>
             <EventRow event={item} onLongPress={onLongPress} onPress={editEvent} />
-          </View>
+          </Card>
         )}
         ListEmptyComponent={
           <Card style={{ marginTop: SPACE.lg }}>
             <EmptyState
               icon="calendar-clear-outline"
               title={filter === 'all' ? 'Your story starts here' : `No ${filter} yet`}
-              body="Log symptoms and hospital visits and they'll appear here, grouped by week."
+              body="Log symptoms, visits and milestones and they'll appear here, grouped by week."
               action={<Button title="Add your first entry" icon="add" onPress={() => setAddOpen(true)} />}
             />
           </Card>
         }
       />
 
-      {/* Add entry */}
-      <Sheet visible={addOpen} onClose={() => setAddOpen(false)} title="Add to timeline">
-        <Card padded={false}>
-          <ListRow
-            icon="thermometer-outline"
-            tile
-            tone={KIND_TONE.symptom}
-            title="Log a symptom"
-            subtitle="Nausea, fatigue, back pain…"
-            onPress={() => {
-              setAddOpen(false);
-              // Navigate once this sheet has closed (its form opens as a new sheet there).
-              setTimeout(() => router.push({ pathname: '/(pregnancy)/symptoms', params: { add: '1' } }), SHEET_CLOSE_MS);
-            }}
-          />
-          <ListRow
-            icon="medkit-outline"
-            tile
-            tone={KIND_TONE.visit}
-            title="Add a hospital visit"
-            subtitle="Checkups, scans and tests"
-            onPress={() => {
-              setAddOpen(false);
-              setTimeout(() => router.push({ pathname: '/(pregnancy)/visits', params: { add: '1' } }), SHEET_CLOSE_MS);
-            }}
-          />
-          <ListRow
-            icon="star-outline"
-            tile
-            tone={KIND_TONE.milestone}
-            title="Add a milestone"
-            subtitle="First kick, baby shower, special moments"
-            last
-            onPress={() => {
-              setAddOpen(false);
-              // Let the first sheet finish closing before the next one opens.
-              setTimeout(() => setMilestoneOpen(true), SHEET_CLOSE_MS);
-            }}
-          />
-        </Card>
-      </Sheet>
+      <AddSheet mode="pregnancy" visible={addOpen} onClose={() => setAddOpen(false)} />
 
       <MilestoneSheet
         visible={milestoneOpen}
@@ -404,7 +373,7 @@ export default function TimelineScreen() {
         visible={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title="Delete this entry?"
-        body={toDelete ? `"${toDelete.title}" will be removed from your timeline.` : undefined}
+        body={toDelete ? `"${toDelete.title}" will be removed from your journal.` : undefined}
         onConfirm={async () => {
           const e = toDelete;
           if (!e) return;
@@ -425,16 +394,13 @@ export default function TimelineScreen() {
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     root: { flex: 1 },
-    listContent: { paddingHorizontal: GUTTER, paddingBottom: SPACE.huge },
+    listContent: { paddingHorizontal: GUTTER },
+    stats: { flexDirection: 'row', gap: SPACE.sm + 2 },
     listHeader: { gap: SPACE.lg, paddingTop: SPACE.sm, marginBottom: SPACE.sm },
-    weekHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingTop: SPACE.xl, paddingBottom: SPACE.sm },
-    // Each week is one soft-filled group (same as Card): no outline, hairline between rows.
-    cardSlice: { backgroundColor: colors.card },
-    cardTop: { borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg },
-    cardBottom: { borderBottomLeftRadius: RADIUS.lg, borderBottomRightRadius: RADIUS.lg },
-    cardDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    weekHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.md, paddingTop: SPACE.xl, paddingBottom: SPACE.md },
+    entry: { marginBottom: SPACE.sm + 2 },
     rowWrap: { flexDirection: 'row', alignItems: 'flex-start' },
-    row: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md, padding: SPACE.md, paddingLeft: SPACE.lg },
+    row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.md + 1, padding: SPACE.md, paddingRight: 0 },
     more: { marginTop: SPACE.sm, marginRight: SPACE.sm },
     rowBody: { flex: 1, gap: 2, paddingTop: 1 },
     rowTitle: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },

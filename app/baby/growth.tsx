@@ -59,7 +59,6 @@ export default function GrowthScreen() {
         title: 'Growth',
         right: <HeaderAction name="add" onPress={() => open({ kind: 'growth' })} accessibilityLabel="Add measurement" />,
       }}
-      contentStyle={{ paddingTop: SPACE.lg }}
     >
       <SegmentedControl<Metric> value={metric} onChange={setMetric} options={METRICS} />
 
@@ -72,7 +71,7 @@ export default function GrowthScreen() {
         meta={latest ? `${ageLabel(birth, latest.date)} · ${latest.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : undefined}
         delta={latest && prev ? { label: `${signed(latest.value - prev.value)} ${m.unit}`, direction: direction(latest.value - prev.value) } : null}
         labels={recent.map((p) => p.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}
-        series={[{ label: m.title, data: recent.map((p) => p.value), color: 'green' }]}
+        series={[{ label: m.title, data: recent.map((p) => p.value), color: 'greenMid' }]}
         decimalPlaces={1}
         emptyTitle={`No ${m.label.toLowerCase()} measurements yet`}
         emptyBody="Add measurements from checkups and the trend appears here."

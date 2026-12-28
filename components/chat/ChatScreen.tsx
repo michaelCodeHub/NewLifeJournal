@@ -38,7 +38,7 @@ import {
   Text,
   useToast,
 } from '../ui';
-import { AssistantAvatar, LiveReply, MessageBubble } from './MessageBubble';
+import { LiveReply, MessageBubble } from './MessageBubble';
 import { Composer, MAX_ATTACHMENTS } from './Composer';
 import { ChatEmptyState, getBabySuggestions } from './ChatEmptyState';
 import { AiConsent } from './AiConsent';
@@ -50,6 +50,9 @@ const getDocumentPicker = () => require('expo-document-picker') as typeof import
 
 /** Native pickers can't present while the sheet's modal is still dismissing (iOS). */
 const PICKER_DELAY_MS = 500;
+
+/** Shown until the conversation starts. */
+const ASK_HILLS = { tone: 'plum', height: 400 } as const;
 
 const keyExtractor = (m: ChatMessage, i: number) =>
   m.timestamp?.toMillis ? `${m.role}-${m.timestamp.toMillis()}` : m.id || `message-${i}`;
@@ -281,7 +284,7 @@ export default function ChatScreen() {
   if (loading || !consent.loaded) return <ScreenState loading />;
   if (!consent.ai) {
     return (
-      <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
+      <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }} hills={ASK_HILLS}>
         <AiConsent
           kind={scopeKind}
           onAgree={() => {
@@ -324,6 +327,7 @@ export default function ChatScreen() {
     >
       <Screen
         scroll={false}
+        hills={messages.length === 0 && !sending ? ASK_HILLS : undefined}
         header={{
           variant: 'bar',
           title: 'Ask',
@@ -361,12 +365,11 @@ export default function ChatScreen() {
         {!isPremium ? (
           <Card
             tone="tinted"
-            tint="primaryLight"
+            tint="goldTint"
             onPress={openPaywall}
             style={styles.usage}
             accessibilityLabel={`${aiMessagesRemaining} of ${aiMessageLimit} free messages left this month. Upgrade`}
           >
-            <AssistantAvatar size={20} />
             <Text variant="footnote" color="textSecondary" style={styles.usageText} numberOfLines={1}>
               <Text variant="footnote" color="textPrimary" tabular>
                 {aiMessagesRemaining} of {aiMessageLimit}
@@ -475,8 +478,8 @@ const makeStyles = ({ colors }: Theme) =>
       marginTop: SPACE.xs,
       marginBottom: SPACE.xs,
       paddingVertical: SPACE.sm + 2,
-      paddingHorizontal: SPACE.md,
-      borderRadius: RADIUS.md,
+      paddingHorizontal: SPACE.lg,
+      borderRadius: RADIUS.lg,
     },
     usageText: { flex: 1 },
     listContent: { paddingVertical: SPACE.md },

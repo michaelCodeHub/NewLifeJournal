@@ -52,8 +52,8 @@ export function Calendar({
           {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
         </Text>
         <View style={{ flexDirection: 'row', gap: SPACE.xs }}>
-          <IconButton name="chevron-back" variant="plain" size={32} iconSize={20} disabled={!canPrev} onPress={() => shift(-1)} accessibilityLabel="Previous month" />
-          <IconButton name="chevron-forward" variant="plain" size={32} iconSize={20} disabled={!canNext} onPress={() => shift(1)} accessibilityLabel="Next month" />
+          <IconButton name="chevron-back" variant="plain" size={44} iconSize={20} disabled={!canPrev} onPress={() => shift(-1)} accessibilityLabel="Previous month" />
+          <IconButton name="chevron-forward" variant="plain" size={44} iconSize={20} disabled={!canNext} onPress={() => shift(1)} accessibilityLabel="Next month" />
         </View>
       </View>
 
@@ -88,11 +88,11 @@ export function Calendar({
                   style={[
                     styles.day,
                     selected
-                      ? { backgroundColor: colors.primaryDark }
+                      ? { backgroundColor: colors.action }
                       : pressed
                         ? { backgroundColor: colors.surfaceSecondary }
                         : isToday
-                          ? { borderWidth: 1, borderColor: colors.primary }
+                          ? { borderWidth: 1.5, borderColor: colors.primary }
                           : null,
                   ]}
                 >
@@ -100,7 +100,7 @@ export function Calendar({
                     variant={selected || isToday ? 'bodyMedium' : 'body'}
                     tabular
                     style={{
-                      color: selected ? '#FFFFFF' : disabled ? colors.textMuted : isToday ? colors.primaryDark : colors.textPrimary,
+                      color: selected ? colors.onAction : disabled ? colors.textMuted : isToday ? colors.primaryDark : colors.textPrimary,
                       opacity: disabled ? 0.4 : 1,
                     }}
                   >

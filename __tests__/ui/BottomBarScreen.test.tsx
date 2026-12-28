@@ -114,7 +114,7 @@ describe('free (or lapsed)', () => {
 
   it('the screen is the Plus preview: Sample pill and See Plus, nothing to change', async () => {
     await wrap(<BottomBarScreen />);
-    expect(screen.getByText('See Plus')).toBeOnTheScreen();
+    expect(screen.getByText('See Zamevi Plus')).toBeOnTheScreen();
     expect(screen.getByLabelText(SAMPLE_A11Y_LABEL)).toBeOnTheScreen();
     expect(screen.queryByText('Second tab')).toBeNull();
     expect(screen.queryByText('Reset to default')).toBeNull();

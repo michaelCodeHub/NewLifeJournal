@@ -132,15 +132,15 @@ export function generateTimelineHTML(
 <html>
 <head><meta charset="utf-8"/>
 <style>
-  body { font-family: Arial, sans-serif; color: #333; padding: 24px; max-width: 600px; margin: 0 auto; }
-  h1 { color: #81bec1; } h2 { color: #555; margin-top: 28px; }
+  body { font-family: Arial, sans-serif; color: #1C1720; padding: 24px; max-width: 600px; margin: 0 auto; }
+  h1 { color: #1C1720; } h2 { color: #1C1720; margin-top: 28px; }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .stat { background: #E0F2F3; border-radius: 8px; padding: 12px; text-align: center; }
-  .stat-num { font-size: 28px; font-weight: bold; color: #81bec1; }
-  .stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+  .stat { background: #FFE0E6; border-radius: 14px; padding: 12px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: bold; color: #9C1F45; }
+  .stat-label { font-size: 12px; color: #6B6271; margin-top: 4px; }
   .milestone { padding: 8px 0; border-bottom: 1px solid #eee; }
-  .week-badge { display: inline-block; background: #81bec1; color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px; margin-right: 8px; }
-  .footer { margin-top: 32px; font-size: 11px; color: #aaa; text-align: center; }
+  .week-badge { display: inline-block; background: #9C1F45; color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px; margin-right: 8px; }
+  .footer { margin-top: 32px; font-size: 11px; color: #6B6271; text-align: center; }
 </style>
 </head>
 <body>

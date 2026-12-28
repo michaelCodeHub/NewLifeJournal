@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Platform, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Icon, IconName } from './Icon';
-import { useTheme, RADIUS, SPACE, TYPE, FONT, CONTROL, kit, cornerCurveStyle } from '../../context/ThemeContext';
+import { useTheme, RADIUS, SPACE, TYPE, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
 import { PressableScale } from './PressableScale';
 
@@ -26,9 +26,9 @@ export function FieldLabel({
 }) {
   return (
     <View style={styles.labelRow}>
-      <Text variant="calloutMedium" color="textSecondary">
+      <Text variant="calloutMedium">
         {label}
-        {optional ? <Text variant="footnote" color="textMuted">{'  '}Optional</Text> : null}
+        {optional ? <Text variant="callout" color="textSecondary">{' '}optional</Text> : null}
       </Text>
       {action ? (
         <PressableScale onPress={action.onPress} scaleTo={0.96} hitSlop={8} accessibilityLabel={action.label}>
@@ -74,9 +74,7 @@ export function TextField({ label, optional, hint, error, icon, action, trailing
   const [focused, setFocused] = useState(false);
   // Material 3 (Android): hint is supporting text under the field; an error replaces it.
   const below = k.supportingTextBelow;
-  const borderWidth = focused && !error ? k.focusedBorderWidth : 1;
-  // iOS: soft grey fill, outline only when focused or in error.
-  const quietBorder = k.filled ? 'transparent' : colors.borderStrong;
+  const borderWidth = focused && !error ? k.focusedBorderWidth : REST_BORDER;
   return (
     <View style={styles.field}>
       {label ? <FieldLabel label={label} optional={optional} hint={below ? undefined : hint} action={action} /> : null}
@@ -84,24 +82,24 @@ export function TextField({ label, optional, hint, error, icon, action, trailing
         style={[
           styles.inputWrap,
           {
-            backgroundColor: k.filled ? colors.surfaceSecondary : colors.surface,
-            borderColor: error ? colors.red : focused ? colors.primaryDark : quietBorder,
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.red : focused ? colors.textPrimary : colors.border,
             ...cornerCurveStyle(),
             minHeight: multiline ? k.multilineMinHeight : k.height,
             alignItems: multiline ? 'flex-start' : 'center',
             borderRadius: k.radius,
             // A thicker focused outline must not shift the text.
             borderWidth,
-            paddingHorizontal: SPACE.md - 1 - (borderWidth - 1),
+            paddingHorizontal: SPACE.lg - borderWidth,
           },
         ]}
       >
-        {icon ? <Icon name={icon} size={15} color={colors.textMuted} style={{ marginTop: multiline ? 10 : 0 }} /> : null}
+        {icon ? <Icon name={icon} size={20} color={colors.textSecondary} style={{ marginTop: multiline ? 14 : 0 }} /> : null}
         <TextInput
           {...rest}
           multiline={multiline}
           placeholderTextColor={colors.textMuted}
-          selectionColor={colors.primaryDark}
+          selectionColor={colors.primary}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -114,8 +112,8 @@ export function TextField({ label, optional, hint, error, icon, action, trailing
             styles.input,
             {
               color: colors.textPrimary,
-              minHeight: k.height - 2,
-              paddingVertical: multiline ? 9 : 0,
+              minHeight: k.height - 4,
+              paddingVertical: multiline ? 14 : 0,
               textAlignVertical: multiline ? 'top' : 'center',
             },
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : null,
@@ -176,9 +174,8 @@ export function SelectField({
         style={[
           styles.inputWrap,
           {
-            // Looks exactly like a TextField: filled on iOS, outlined elsewhere.
-            backgroundColor: k.filled ? colors.surfaceSecondary : colors.surface,
-            borderColor: k.filled ? 'transparent' : colors.borderStrong,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
             minHeight: k.height,
             alignItems: 'center',
             borderRadius: k.radius,
@@ -189,7 +186,7 @@ export function SelectField({
         <Text variant="body" color={value ? 'textPrimary' : 'textMuted'} style={{ flex: 1 }} numberOfLines={1}>
           {value || placeholder}
         </Text>
-        <Icon name={trailing} size={16} color={colors.textMuted} />
+        <Icon name={trailing} size={20} color={colors.textMuted} />
       </PressableScale>
     </View>
   );
@@ -200,15 +197,18 @@ export function SelectField({
 export const formatDate = (d: Date) =>
   d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
+/** Outline of a field at rest; the padding makes up any difference when focus thickens it. */
+const REST_BORDER = 1.5;
+
 const styles = StyleSheet.create({
-  field: { gap: SPACE.xs + 1 },
+  field: { gap: SPACE.xs + 2 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   inputWrap: {
     flexDirection: 'row',
-    gap: SPACE.sm,
-    borderWidth: 1,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: SPACE.md - 1,
+    gap: SPACE.md - 2,
+    borderWidth: REST_BORDER,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACE.lg - REST_BORDER,
   },
   input: { flex: 1, ...TYPE.body },
   // Material supporting / error text: aligned with the field's text inset.

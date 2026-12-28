@@ -4,7 +4,7 @@ import { Icon, IconName } from '../ui/Icon';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Theme, useTheme, useThemedStyles, SPACE, GUTTER } from '../../context/ThemeContext';
 import { Card, SectionHeader, Text } from '../ui';
-import { AssistantAvatar } from './MessageBubble';
+import { AskDisc } from './MessageBubble';
 
 /** Trimester questions used to fill the list. */
 const byStage = (week: number): string[] => {
@@ -96,7 +96,7 @@ const Suggestion = memo(function Suggestion({
         <Text variant="calloutMedium" style={styles.suggestionText}>
           {text}
         </Text>
-        <Icon name="arrow-up-circle" size={22} color={colors.primaryDark} />
+        <Icon name="arrow-up-circle" size={22} color={colors.textMuted} />
       </Card>
     </Animated.View>
   );
@@ -134,13 +134,13 @@ export function ChatEmptyState({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.hero}>
-        <AssistantAvatar size={52} />
-        <Text variant="title2" align="center">
+        <AskDisc />
+        <Text variant="title1" align="center">
           {title ?? `Week ${week} companion`}
         </Text>
         <Text variant="callout" color="textSecondary" align="center" style={styles.heroBody}>
           {name ? `Hi ${name}. ` : ''}
-          {intro ?? 'Ask anything about this stage of your pregnancy — symptoms, food, sleep or what comes next.'}
+          {intro ?? 'Ask anything about this stage of your pregnancy: symptoms, food, sleep or what comes next.'}
         </Text>
       </View>
 
@@ -159,8 +159,8 @@ export function ChatEmptyState({
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    content: { paddingHorizontal: GUTTER, paddingTop: SPACE.xxl, paddingBottom: SPACE.xl, gap: SPACE.xxl },
-    hero: { alignItems: 'center', gap: SPACE.sm, paddingHorizontal: SPACE.lg },
+    content: { paddingHorizontal: GUTTER, paddingTop: SPACE.sm, paddingBottom: SPACE.xl, gap: SPACE.xxl },
+    hero: { alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg },
     heroBody: { maxWidth: 320 },
     list: { gap: SPACE.sm },
     suggestion: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.md + 2 },

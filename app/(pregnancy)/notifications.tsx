@@ -216,7 +216,7 @@ export default function NotificationsScreen() {
       {!permissionGranted ? (
         <Card tone="tinted" tint="orangeTint" style={styles.permissionCard}>
           <View style={styles.permissionRow}>
-            <IconTile name="notifications-off-outline" tone="orange" size={36} />
+            <IconTile name="notifications-off-outline" tone="orange" plain />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="headline">Notifications are off</Text>
               <Text variant="callout" color="textSecondary">
@@ -296,7 +296,7 @@ export default function NotificationsScreen() {
 
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
-    content: { paddingTop: SPACE.lg },
+    content: {},
     permissionCard: { gap: SPACE.md },
     permissionRow: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md },
   });

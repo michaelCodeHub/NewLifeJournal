@@ -33,7 +33,7 @@ const ancestor = (node: any, match: (style: Record<string, any>) => boolean) => 
 };
 const { Button, Card, ListRow, TextField, Header, PressableScale, Screen } = require('../../components/ui') as typeof import('../../components/ui');
 
-it('iPhone uses its own tokens; web keeps the original ones', () => {
+it('iPhone and web each use their own tokens', () => {
   expect(kit()).toBe(KIT_IOS);
   restoreOS?.restore();
   restoreOS = jest.replaceProperty(Platform, 'OS', 'web');
@@ -42,9 +42,9 @@ it('iPhone uses its own tokens; web keeps the original ones', () => {
 
 describe('Button', () => {
   it.each([
-    ['lg', 48],
-    ['md', 44],
-    ['sm', 34],
+    ['lg', 56],
+    ['md', 48],
+    ['sm', 38],
   ] as const)('%s is %ipt with continuous corners', async (size, height) => {
     await renderIos(<Button title="Save" size={size} onPress={() => {}} />);
     const style = flat(screen.getByLabelText('Save'));
@@ -52,35 +52,35 @@ describe('Button', () => {
     expect(style.borderCurve).toBe('continuous');
   });
 
-  it('the large button label is 17pt semibold', async () => {
+  it('the large button label is 16pt semibold', async () => {
     await renderIos(<Button title="Save" size="lg" onPress={() => {}} />);
-    expect(flat(screen.getByText('Save'))).toMatchObject({ fontFamily: 'Inter_600SemiBold', fontSize: 17 });
+    expect(flat(screen.getByText('Save'))).toMatchObject({ fontFamily: 'Outfit_600SemiBold', fontSize: 16 });
   });
 
   it('small buttons still get a 44pt touch target', async () => {
     await renderIos(<Button title="Edit" size="sm" onPress={() => {}} />);
-    expect(screen.getByLabelText('Edit').props.hitSlop).toBe(5); // (44 - 34) / 2
+    expect(screen.getByLabelText('Edit').props.hitSlop).toBe(3); // (44 - 38) / 2
   });
 
-  it('pickers (SelectField) look exactly like text fields: 48pt, filled, no outline', async () => {
+  it('pickers (SelectField) look exactly like text fields: 54pt, white, a hairline', async () => {
     const { SelectField } = require('../../components/ui') as typeof import('../../components/ui');
     await renderIos(<SelectField label="Type" value="Checkup" onPress={() => {}} />);
     expect(flat(screen.getByLabelText('Type: Checkup'))).toMatchObject({
-      minHeight: 48,
-      borderRadius: 12,
-      backgroundColor: LIGHT_COLORS.surfaceSecondary,
-      borderColor: 'transparent',
+      minHeight: 54,
+      borderRadius: 18,
+      backgroundColor: LIGHT_COLORS.surface,
+      borderColor: LIGHT_COLORS.border,
     });
   });
 
-  it('bordered and plain buttons use the tint colour', async () => {
+  it('bordered buttons are ink, plain ones the deep rose of links', async () => {
     await renderIos(
       <>
         <Button title="Outlined" variant="secondary" onPress={() => {}} />
         <Button title="Plain" variant="ghost" onPress={() => {}} />
       </>
     );
-    expect(flat(screen.getByText('Outlined')).color).toBe(LIGHT_COLORS.primaryDark);
+    expect(flat(screen.getByText('Outlined')).color).toBe(LIGHT_COLORS.textPrimary);
     expect(flat(screen.getByText('Plain')).color).toBe(LIGHT_COLORS.primaryDark);
   });
 });
@@ -110,33 +110,33 @@ describe('press feedback', () => {
 describe('surfaces and fields', () => {
   it('cards have continuous corners', async () => {
     await renderIos(<Card testID="card" />);
-    expect(flat(screen.getByTestId('card'))).toMatchObject({ borderRadius: 14, borderCurve: 'continuous' });
+    expect(flat(screen.getByTestId('card'))).toMatchObject({ borderRadius: 26, borderCurve: 'continuous' });
   });
 
-  it('rows are 44pt (60pt with a subtitle)', () => {
-    expect(KIT_IOS.row.minHeight).toBe(44);
-    expect(KIT_IOS.row.twoLineMinHeight).toBe(60);
+  it('rows are 60pt (68pt with a subtitle)', () => {
+    expect(KIT_IOS.row.minHeight).toBe(60);
+    expect(KIT_IOS.row.twoLineMinHeight).toBe(68);
   });
 
-  it('text fields are 48pt like the large button, filled, and only outlined when focused', async () => {
+  it('text fields are 54pt and white, with an ink outline when focused', async () => {
     await renderIos(<TextField label="Name" placeholder="Your name" />);
     const input = screen.getByPlaceholderText('Your name');
-    const box = () => ancestor(screen.getByPlaceholderText('Your name'), (st) => st.minHeight === 48);
-    expect(flat(box())).toMatchObject({ backgroundColor: LIGHT_COLORS.surfaceSecondary, borderColor: 'transparent', borderCurve: 'continuous' });
+    const box = () => ancestor(screen.getByPlaceholderText('Your name'), (st) => st.minHeight === 54);
+    expect(flat(box())).toMatchObject({ backgroundColor: LIGHT_COLORS.surface, borderColor: LIGHT_COLORS.border, borderCurve: 'continuous' });
     await fireEvent(input, 'focus');
-    expect(flat(box()).borderColor).toBe(LIGHT_COLORS.primaryDark);
+    expect(flat(box()).borderColor).toBe(LIGHT_COLORS.textPrimary);
   });
 });
 
 describe('navigation bar', () => {
-  it('a pushed screen bar is 44pt with its title centred', async () => {
+  it('a pushed screen bar is 60pt with its title centred', async () => {
     await renderIos(<Header title="Visits" variant="bar" />);
     const title = screen.getByText('Visits');
     // Centred: the title sits in a full-width box that centres it.
-    const box = ancestor(title, (st) => st.justifyContent === 'center' && st.position === 'absolute');
-    expect(flat(box)).toMatchObject({ alignItems: 'center', left: 0, right: 0 });
-    // The bar itself is 44pt.
-    expect(ancestor(title, (st) => st.height === 44)).toBeTruthy();
+    const box = ancestor(title, (st) => st.position === 'absolute' && st.left === 0);
+    expect(flat(box)).toMatchObject({ alignItems: 'center', justifyContent: 'center', right: 0 });
+    // The bar itself is 60pt.
+    expect(ancestor(title, (st) => st.height === 60)).toBeTruthy();
   });
 
   it('a tab title collapses into a small centred title as the screen scrolls', async () => {
@@ -160,14 +160,13 @@ describe('banners', () => {
   });
 });
 
-// Keep Android unchanged by the new tokens.
-it('Android keeps its Material 3 values for the new fields', () => {
+// iPhone habits stay on iPhone.
+it('Android keeps its own corners, toasts and titles', () => {
   const { KIT_ANDROID } = require('../../context/ThemeContext');
   expect(KIT_ANDROID).toMatchObject({
     cornerCurve: 'circular',
-    field: { filled: false },
     toast: { position: 'bottom' },
-    header: { barTitleAlign: 'left', collapse: false },
+    header: { collapse: false },
   });
   void act;
 });

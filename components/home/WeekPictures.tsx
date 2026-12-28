@@ -7,34 +7,19 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { HERO_GRADIENT, HERO_INK, LIGHT_COLORS, RADIUS, SPACE, useTheme } from '../../context/ThemeContext';
+import { RADIUS, SPACE, useTheme } from '../../context/ThemeContext';
 import { getPregnancyGrowthImage } from '../../constants/pregnancyGrowthImages';
 import { getSizeComparisonImage } from '../../constants/sizeComparisonImages';
 import { sizeOfPhrase, TOTAL_WEEKS } from '../../lib/journal';
 import type { WeekHeroView } from '../../hooks/useWeekHeroView';
-import { PressableScale, Skeleton, Text } from '../ui';
+import { PressableScale, Skeleton, Text, WeekRing } from '../ui';
 import { Icon } from '../ui/Icon';
 
 /**
- * The week's picture (docs/specs/WEEK_HERO_BABY_AND_SIZE.md §6): one disc showing
- * the chosen view, the size item or the baby, plus the "Size | Baby" switch and the
- * line under it. Used by the Home hero (on the brand
- * gradient) and the Week sheet (on a surface).
+ * The week's picture (docs/specs/WEEK_HERO_BABY_AND_SIZE.md §6): the ring of 40 weeks
+ * with the baby (or the size item) inside, the "Size | Baby" switch and the line under
+ * it. Used by Home and the Week page.
  */
-
-export type PicturesTone = 'hero' | 'surface';
-
-/** Ink on the brand gradient (same values as Home's HERO). */
-const ON_HERO = {
-  ink: HERO_INK.ink,
-  line: HERO_INK.line,
-  pill: HERO_INK.pill,
-  disc: 'rgba(255,255,255,0.94)',
-};
-/** The art is drawn for a light backdrop, so the discs stay light in dark mode too (R11). */
-const SURFACE_DISC = LIGHT_COLORS.primaryLight;
-/** Selected switch option: deep hero teal on white (6.61). */
-const HERO_TEAL_DARK = HERO_GRADIENT[2];
 
 /** Before week 3 there's nothing to compare yet; after the birth the hero has its own layout. */
 const hasSizeItem = (week: number) => week >= 3 && week <= TOTAL_WEEKS;
@@ -68,24 +53,21 @@ export function weekHeroA11yLabel(week: number, info?: { babySize?: string; baby
 export function WeekViewSwitch({
   value,
   onChange,
-  tone,
 }: {
   value: WeekHeroView;
   onChange: (v: WeekHeroView) => void;
-  tone: PicturesTone;
 }) {
   const { colors } = useTheme();
-  const track = tone === 'hero' ? ON_HERO.pill : colors.surfaceSecondary;
   const options: { v: WeekHeroView; label: string; icon: 'nutrition-outline' | 'happy-outline' }[] = [
     { v: 'size', label: 'Size', icon: 'nutrition-outline' },
     { v: 'baby', label: 'Baby', icon: 'happy-outline' },
   ];
   return (
-    <View testID="week-view-switch" accessibilityRole="radiogroup" accessibilityLabel="Picture" style={[styles.switch, { backgroundColor: track }]}>
+    <View testID="week-view-switch" accessibilityRole="radiogroup" accessibilityLabel="Picture" style={[styles.switch, { backgroundColor: colors.surface }]}>
       {options.map((o) => {
         const on = o.v === value;
-        const bg = on ? (tone === 'hero' ? ON_HERO.ink : colors.primaryDark) : 'transparent';
-        const fg = on ? (tone === 'hero' ? HERO_TEAL_DARK : colors.onPrimary) : tone === 'hero' ? ON_HERO.ink : colors.textSecondary;
+        const bg = on ? colors.action : 'transparent';
+        const fg = on ? colors.onAction : colors.textSecondary;
         return (
           <PressableScale
             key={o.v}
@@ -111,15 +93,15 @@ export function WeekViewSwitch({
 
 /* -------------------------------------------------------------- pictures */
 
+/** Outer size of the ring. */
 export const SIZES = {
-  hero: { disc: 168 },
-  heroShort: { disc: 136 }, // window ≤ 700 pt tall, e.g. iPhone SE (§6.1)
-  heroLargeText: { disc: 128 }, // Dynamic Type XL and up (R10); wins over heroShort
-  heroShortLargeText: { disc: 112 }, // both: e.g. 360×640 dp Android at font 1.3 (Rosa, PR #17)
-  sheet: { disc: 140 },
+  hero: { ring: 268 },
+  heroShort: { ring: 220 }, // window ≤ 700 pt tall, e.g. iPhone SE (§6.1)
+  heroLargeText: { ring: 232 }, // Dynamic Type XL and up (R10); wins over heroShort
+  heroShortLargeText: { ring: 196 }, // both: e.g. 360×640 dp Android at font 1.3 (Rosa, PR #17)
 } as const;
 
-/** Window height at or under which the hero is compacted so its stats stay above the tab bar (iPhone SE: 667). */
+/** Window height at or under which the hero is compacted so the week and days to go stay in the first screen (iPhone SE: 667). */
 export const SHORT_SCREEN_HEIGHT = 700;
 /** Smallest touch target (R6): the switch options reach it with hitSlop. */
 export const MIN_TOUCH = 44;
@@ -134,9 +116,8 @@ export const isTinyWeek = (week: number) => week >= 3 && week <= 6;
 export const LARGE_TEXT_SCALE = 1.1;
 
 /**
- * The hero's picture size and the gap between its parts, for this window and text size.
- * Short screens step the gap down once (Length/Weight must clear the tab bar on an SE);
- * short screens with large text step it down twice and shrink the disc to 112.
+ * The ring's size and the gap between the hero's parts, for this window and text size.
+ * Short screens and large text get a smaller ring and tighter gaps.
  */
 export function heroLayout({ height, fontScale }: { height: number; fontScale: number }) {
   const short = height <= SHORT_SCREEN_HEIGHT;
@@ -152,32 +133,28 @@ export function useHeroLayout() {
   return heroLayout({ height, fontScale });
 }
 
-/** Size|Baby swap and week steps (R8): a 200 ms crossfade inside the one disc. */
+/** Size|Baby swap and week steps (R8): a 200 ms crossfade inside the one ring. */
 export const CROSSFADE_MS = 200;
 
 /**
- * The week's one picture, the size item or the baby, in a disc. When the view
- * or week changes, the new picture crossfades over the old one (expo-image's
+ * The week's one picture, the size item or the baby, in the ring of 40 weeks. When the
+ * view or week changes, the new picture crossfades over the old one (expo-image's
  * cross-dissolve); with Reduce Motion it swaps at once. Decorative: the hero's label
  * and the switch carry everything a screen reader needs.
  */
 export function WeekPicture({
   week,
   view,
-  tone,
   entrance = false,
 }: {
   week: number;
   /** Already resolved (resolveWeekView): 'size' only when the week has size art. */
   view: WeekHeroView;
-  tone: PicturesTone;
   /** Play the "new week" entrance (§6.1). */
   entrance?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
-  const hero = useHeroLayout();
-  const disc = tone === 'surface' ? SIZES.sheet.disc : hero.size.disc;
-  const discBg = tone === 'hero' ? ON_HERO.disc : SURFACE_DISC;
+  const { ring } = useHeroLayout().size;
 
   const fruit = getSizeComparisonImage(week);
   const source = view === 'size' && fruit !== undefined ? fruit : getPregnancyGrowthImage(week);
@@ -188,24 +165,26 @@ export function WeekPicture({
     scale.value = 0.92;
     scale.value = withTiming(1, { duration: 350 });
   }, [entrance, reduceMotion, scale]);
-  const discAnim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const art = Math.round(disc * 0.8);
+  const ringAnim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const art = Math.round(ring * 0.8);
 
   return (
     <Animated.View
-      style={[styles.disc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: discBg }, discAnim]}
+      style={[styles.ring, { width: ring, height: ring }, ringAnim]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      testID="week-picture-disc"
+      testID="week-picture-ring"
     >
-      <Image
-        testID="week-picture"
-        source={source}
-        style={{ width: art, height: art }}
-        contentFit="contain"
-        transition={reduceMotion ? 0 : { duration: CROSSFADE_MS, effect: 'cross-dissolve' }}
-        accessibilityIgnoresInvertColors
-      />
+      <WeekRing week={week} size={ring}>
+        <Image
+          testID="week-picture"
+          source={source}
+          style={{ width: art, height: art }}
+          contentFit="contain"
+          transition={reduceMotion ? 0 : { duration: CROSSFADE_MS, effect: 'cross-dissolve' }}
+          accessibilityIgnoresInvertColors
+        />
+      </WeekRing>
     </Animated.View>
   );
 }
@@ -225,46 +204,36 @@ export function WeekPictureLine({
   view,
   canSwitch,
   loading,
-  tone,
 }: {
   week: number;
   babySize?: string;
   view: WeekHeroView;
   canSwitch: boolean;
   loading: boolean;
-  tone: PicturesTone;
 }) {
-  const { colors } = useTheme();
-  const soft = tone === 'hero' ? ON_HERO.ink : colors.textSecondary;
-  const ink = tone === 'hero' ? ON_HERO.ink : colors.textPrimary;
   const size = usableSize(babySize);
 
   let content: React.ReactNode;
   if (week < 3) {
     content = (
-      <Text variant="headline" align="center" style={{ color: ink }}>
+      <Text variant="headline" align="center" color="textPrimary">
         Your journey is just beginning
       </Text>
     );
   } else if (loading) {
-    content =
-      tone === 'hero' ? (
-        <View style={[styles.lineSkeleton, { backgroundColor: ON_HERO.line }]} />
-      ) : (
-        <Skeleton width={180} height={16} />
-      );
+    content = <Skeleton width={180} height={16} />;
   } else if (size && (view === 'size' || !canSwitch)) {
     const { article, noun } = sizeOfPhrase(size);
     content = (
       <>
-        <Text variant="body" align="center" style={{ color: soft }}>
+        <Text variant="body" align="center" color="textSecondary">
           About the size of {article}{' '}
-          <Text variant="headline" style={{ color: ink }}>
+          <Text variant="headline" color="textPrimary">
             {noun}
           </Text>
         </Text>
         {isTinyWeek(week) ? (
-          <Text variant="footnote" align="center" style={{ color: soft }}>
+          <Text variant="footnote" align="center" color="textSecondary">
             {TINY_CAPTION}
           </Text>
         ) : null}
@@ -272,7 +241,7 @@ export function WeekPictureLine({
     );
   } else {
     content = (
-      <Text variant="body" align="center" style={{ color: soft }}>
+      <Text variant="body" align="center" color="textSecondary">
         How your baby looks this week
       </Text>
     );
@@ -298,7 +267,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   // alignSelf: centred in any parent (Home's pictures Pressable stretches; it doesn't centre).
-  disc: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  ring: { alignSelf: 'center' },
   line: { minHeight: 22, alignItems: 'center', justifyContent: 'center' },
-  lineSkeleton: { width: 180, height: 16, borderRadius: 6 },
 });

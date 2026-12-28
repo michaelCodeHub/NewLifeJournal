@@ -44,6 +44,7 @@ describe('password reset', () => {
   it('shows an error on the field when the email is blank, and sends nothing', async () => {
     const LoginScreen = require('../../app/(auth)/login').default;
     await wrap(<LoginScreen />);
+    await fireEvent.press(screen.getByLabelText('Sign in')); // from the welcome screen
     await fireEvent.press(screen.getByText('Forgot password?'));
     await fireEvent.press(screen.getByText('Send reset link'));
     expect(screen.getByText('Enter the email you signed up with.')).toBeOnTheScreen();
@@ -53,6 +54,7 @@ describe('password reset', () => {
   it('flags an address that is clearly not an email', async () => {
     const LoginScreen = require('../../app/(auth)/login').default;
     await wrap(<LoginScreen />);
+    await fireEvent.press(screen.getByLabelText('Sign in')); // from the welcome screen
     await fireEvent.press(screen.getByText('Forgot password?'));
     const fields = screen.getAllByPlaceholderText('you@example.com');
     await fireEvent.changeText(fields[fields.length - 1], 'not-an-email'); // the sheet's field

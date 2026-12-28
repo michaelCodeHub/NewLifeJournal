@@ -1,15 +1,13 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, IconName } from './Icon';
-import { useTheme, RADIUS, SPACE, kit } from '../../context/ThemeContext';
+import { useTheme, GUTTER, RADIUS, SPACE, kit } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 import { Sheet } from './Sheet';
 
 /* ------------------------------------------------------ SegmentedControl */
 
-// Native on iOS/Android (@expo/ui), the original custom control on web.
-// Metro picks SegmentedControl.ios.tsx / .android.tsx / .tsx per platform.
 export { SegmentedControl } from './SegmentedControl';
 
 /* ------------------------------------------------------------------ Chip */
@@ -39,17 +37,51 @@ export function Chip({
         {
           height: k.height,
           borderRadius: k.radius,
-          backgroundColor: selected ? colors.primaryLight : colors.surface,
-          // Material 3 filter chips (Android) drop the outline when selected.
-          borderColor: selected ? (k.selectedBorder ? colors.primaryDark : colors.primaryLight) : colors.borderStrong,
+          backgroundColor: selected ? colors.action : colors.surface,
+          borderColor: selected ? colors.action : colors.border,
         },
       ]}
     >
-      {icon ? <Icon name={icon} size={13} color={selected ? colors.primaryDark : colors.textSecondary} /> : null}
-      <Text variant="calloutMedium" color={selected ? 'primaryDark' : 'textSecondary'}>
+      {icon ? <Icon name={icon} size={18} color={selected ? colors.onAction : colors.textSecondary} /> : null}
+      <Text variant="calloutMedium" color={selected ? 'onAction' : 'textPrimary'}>
         {label}
       </Text>
     </PressableScale>
+  );
+}
+
+/** One row of filter chips that slides under the screen edge. Tapping the selected one does nothing. */
+export function ChipRow<T extends string>({
+  options,
+  value,
+  onChange,
+  accessibilityLabel,
+}: {
+  options: { value: T; label: string; icon?: IconName }[];
+  value: T;
+  onChange: (v: T) => void;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityLabel={accessibilityLabel}
+      style={styles.chipRow}
+      contentContainerStyle={styles.chipRowContent}
+    >
+      {options.map((o) => (
+        <Chip
+          key={o.value}
+          label={o.label}
+          icon={o.icon}
+          selected={o.value === value}
+          onPress={() => {
+            if (o.value !== value) onChange(o.value);
+          }}
+        />
+      ))}
+    </ScrollView>
   );
 }
 
@@ -81,7 +113,7 @@ export function OptionSheet<T extends string>({
   const { colors } = useTheme();
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
-      <View style={[styles.optionList, { borderColor: colors.border }]}>
+      <View style={[styles.optionList, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         {options.map((o, i) => {
           const active = o.value === value;
           return (
@@ -121,13 +153,15 @@ export function OptionSheet<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  chipRow: { marginHorizontal: -GUTTER, flexGrow: 0 },
+  chipRowContent: { paddingHorizontal: GUTTER, gap: SPACE.sm },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: SPACE.md - 2,
-    borderWidth: 1,
+    gap: SPACE.xs + 2,
+    paddingHorizontal: SPACE.lg - 1,
+    borderWidth: 1.5,
   },
   optionList: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: RADIUS.lg, overflow: 'hidden' },
-  option: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: 11 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: 14 },
 });

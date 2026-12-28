@@ -1,7 +1,6 @@
 /**
- * Local baby-growth illustrations — one per pregnancy week (1–40).
- * Minimalist flat-vector icons in the app's teal theme (#81bec1 / #E0F2F3),
- * with transparent backgrounds.
+ * The hand-drawn baby for each pregnancy week (1–40): crayon and pencil on a soft wash,
+ * transparent WebP, a different picture every week.
  *
  * Assets live in /assets/pregnancy-growth-weeks/week-01.webp ... week-40.webp
  */
@@ -21,11 +20,8 @@ export const PREGNANCY_GROWTH_IMAGES: Record<number, number> = {
   13: require('../assets/pregnancy-growth-weeks/week-13.webp'),
   14: require('../assets/pregnancy-growth-weeks/week-14.webp'),
   15: require('../assets/pregnancy-growth-weeks/week-15.webp'),
-  // Interim (PM ruling 2026-12-19): weeks 16 and 17 show the week-18 art (their own
-  // drawings have an X-ray look), and week 36 shows the week-37 art (its own looks like a
-  // toddler). week-16/17/36.webp stay in assets; a redraw is planned for v1.1.
-  16: require('../assets/pregnancy-growth-weeks/week-18.webp'),
-  17: require('../assets/pregnancy-growth-weeks/week-18.webp'),
+  16: require('../assets/pregnancy-growth-weeks/week-16.webp'),
+  17: require('../assets/pregnancy-growth-weeks/week-17.webp'),
   18: require('../assets/pregnancy-growth-weeks/week-18.webp'),
   19: require('../assets/pregnancy-growth-weeks/week-19.webp'),
   20: require('../assets/pregnancy-growth-weeks/week-20.webp'),
@@ -44,7 +40,7 @@ export const PREGNANCY_GROWTH_IMAGES: Record<number, number> = {
   33: require('../assets/pregnancy-growth-weeks/week-33.webp'),
   34: require('../assets/pregnancy-growth-weeks/week-34.webp'),
   35: require('../assets/pregnancy-growth-weeks/week-35.webp'),
-  36: require('../assets/pregnancy-growth-weeks/week-37.webp'), // interim, see weeks 16–17
+  36: require('../assets/pregnancy-growth-weeks/week-36.webp'),
   37: require('../assets/pregnancy-growth-weeks/week-37.webp'),
   38: require('../assets/pregnancy-growth-weeks/week-38.webp'),
   39: require('../assets/pregnancy-growth-weeks/week-39.webp'),

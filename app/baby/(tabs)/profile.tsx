@@ -4,14 +4,13 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../../context/AuthContext';
 import { usePregnancy } from '../../../context/PregnancyContext';
 import { useBaby } from '../../../context/BabyContext';
-import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
+import { Card, HeaderAction, ListRow, Screen, SectionHeader } from '../../../components/ui';
 import { AccountSections, PastPregnancies, ProfileHeader } from '../../../components/profile/ProfileParts';
 import { UndoArrivalSheet } from '../../../components/profile/UndoArrivalSheet';
 import { canUndoArrival } from '../../../lib/arrival';
 import { ageLabel } from '../../../lib/baby';
 import { longDate } from '../../../lib/journal';
 import type { IconName } from '../../../components/ui/Icon';
-import { AskButton } from '../../../components/chat/AskEntry';
 
 /** "You" in baby mode (F31): the baby, other babies, the pregnancy journal, then the shared account sections. */
 export default function BabyProfileScreen() {
@@ -34,7 +33,14 @@ export default function BabyProfileScreen() {
   };
 
   return (
-    <Screen header={{ title: 'Profile', right: <AskButton /> }}>
+    <Screen
+      header={{
+        variant: 'bar',
+        title: 'Profile',
+        right: <HeaderAction name="create-outline" onPress={() => router.push('/(pregnancy)/editprofile')} accessibilityLabel="Edit profile" />,
+      }}
+      hills={{ tone: 'blue', height: 300 }}
+    >
       <ProfileHeader displayName={displayName} />
 
       {baby ? (

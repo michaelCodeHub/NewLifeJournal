@@ -53,7 +53,7 @@ describe('Switch (iOS, SwiftUI Toggle)', () => {
     expect(toggle.props.isOn).toBe(false);
     expect(toggle.props.label).toBe('Kick reminders');
     expect(modifierTypes(toggle)).toEqual(['toggleStyle', 'labelsHidden', 'tint']);
-    expect(modifierArg(toggle, 'tint')).toBe(LIGHT_COLORS.primaryDark);
+    expect(modifierArg(toggle, 'tint')).toBe(LIGHT_COLORS.switchOn);
 
     await fireEvent(toggle, 'isOnChange', true);
     expect(onValueChange).toHaveBeenCalledWith(true);
@@ -67,7 +67,7 @@ describe('Switch (iOS, SwiftUI Toggle)', () => {
   it('follows the app ThemeMode over the phone setting', async () => {
     await renderThemed(<IOSSwitch value />, { phone: 'light', app: 'dark' });
     await waitFor(() => expect(hostOf('Host').props.colorScheme).toBe('dark'));
-    expect(modifierArg(hostOf('Toggle'), 'tint')).toBe(DARK_COLORS.primaryDark);
+    expect(modifierArg(hostOf('Toggle'), 'tint')).toBe(DARK_COLORS.switchOn);
   });
 
   it('follows app light mode on a dark phone', async () => {
@@ -89,7 +89,7 @@ describe('Switch (Android, Material 3 Switch)', () => {
     const sw = hostOf('Switch');
     expect(sw.props.value).toBe(true);
     expect(sw.props.enabled).toBe(true);
-    expect(sw.props.colors.checkedTrackColor).toBe(LIGHT_COLORS.primaryDark);
+    expect(sw.props.colors.checkedTrackColor).toBe(LIGHT_COLORS.switchOn);
     expect(sw.props.colors.checkedThumbColor).toBe(LIGHT_COLORS.onPrimary);
     expect(modifierArg(sw, 'semantics')).toEqual({ contentDescription: 'Share anonymous usage' });
 
@@ -105,7 +105,7 @@ describe('Switch (Android, Material 3 Switch)', () => {
   it('follows the app ThemeMode both ways', async () => {
     await renderThemed(<AndroidSwitch value />, { phone: 'light', app: 'dark' });
     await waitFor(() => expect(hostOf('Host').props.colorScheme).toBe('dark'));
-    expect(hostOf('Switch').props.colors.checkedTrackColor).toBe(DARK_COLORS.primaryDark);
+    expect(hostOf('Switch').props.colors.checkedTrackColor).toBe(DARK_COLORS.switchOn);
   });
 
   it('follows app light mode on a dark phone', async () => {

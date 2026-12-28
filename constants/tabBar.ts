@@ -1,7 +1,7 @@
 /**
  * Configurable bottom bar (QA F-05, docs/specs/F-05_CONFIGURABLE_TAB_BAR.md).
  *
- * The bar is always 5 items: Home · slot A · slot B · Tools · Profile. The
+ * The bar is always 5 items: Home · slot A · slot B · Ask · Tools. The
  * person picks what goes in the two slots, per mode. Stored on users/{uid} as
  * `tabBar: { pregnancy: [a, b], baby: [a, b] }` (string ids); firestore.rules
  * `validTabBar` allows exactly the ids below. Keep the two in step:
@@ -50,7 +50,7 @@ const pregnancyTool = (id: string): SlotItem => {
 };
 
 // Timeline and Community use the tab bar's own icons, so pinning them looks like today's bar.
-const TIMELINE = tab('timeline', 'Timeline', 'calendar-clear-outline');
+const TIMELINE = tab('timeline', 'Journal', 'calendar-clear-outline');
 const COMMUNITY = tab('community', 'Community', 'people-outline');
 
 /** What each mode offers for a slot, in the order the picker lists them (spec §2). */

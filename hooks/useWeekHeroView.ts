@@ -8,11 +8,11 @@ import { trackEvent } from '../services/monitoring/analytics';
  *
  * Kept on the device only (AsyncStorage, not Firestore) and shared by Home and
  * the Week sheet: one module-level value with subscribers, so switching in the
- * sheet also switches Home. A fresh install starts on 'size'.
+ * sheet also switches Home. A fresh install starts on 'baby'.
  */
 export type WeekHeroView = 'size' | 'baby';
 export const WEEK_HERO_VIEW_KEY = 'weekHero.view';
-export const DEFAULT_WEEK_HERO_VIEW: WeekHeroView = 'size';
+export const DEFAULT_WEEK_HERO_VIEW: WeekHeroView = 'baby';
 
 const isView = (v: unknown): v is WeekHeroView => v === 'size' || v === 'baby';
 

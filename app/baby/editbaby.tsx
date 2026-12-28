@@ -66,7 +66,6 @@ export default function EditBabyScreen() {
   return (
     <Screen
       header={{ variant: 'bar', title: 'Edit baby' }}
-      contentStyle={{ paddingTop: SPACE.lg }}
       footer={
         <View style={{ paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.xxl }}>
           <Button title="Save changes" size="lg" fullWidth loading={saving} onPress={save} />

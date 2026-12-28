@@ -23,7 +23,7 @@ export const JournalCounts = memo(function JournalCounts({
 }) {
   const styles = useThemedStyles(makeStyles);
   const items: CountItem[] = [
-    { icon: 'medkit-outline', tone: 'green', count: visits, label: visits === 1 ? 'Visit' : 'Visits' },
+    { icon: 'medkit-outline', tone: 'blue', count: visits, label: visits === 1 ? 'Visit' : 'Visits' },
     { icon: 'thermometer-outline', tone: 'orange', count: symptoms, label: symptoms === 1 ? 'Symptom' : 'Symptoms' },
     { icon: 'star-outline', tone: 'gold', count: milestones, label: milestones === 1 ? 'Milestone' : 'Milestones' },
   ];
@@ -31,7 +31,7 @@ export const JournalCounts = memo(function JournalCounts({
     <View style={styles.row}>
       {items.map((it) => (
         <View key={it.label} style={styles.cell} accessible accessibilityLabel={`${it.count} ${it.label}`}>
-          <IconTile name={it.icon} tone={it.tone} size={28} />
+          <IconTile name={it.icon} tone={it.tone} size={36} />
           <Text variant="title2" tabular>
             {it.count}
           </Text>
@@ -51,7 +51,7 @@ const makeStyles = ({ colors }: Theme) =>
       flex: 1,
       gap: SPACE.xs,
       padding: SPACE.md,
-      borderRadius: RADIUS.md,
-      backgroundColor: colors.surfaceSecondary,
+      borderRadius: RADIUS.lg,
+      backgroundColor: colors.surface,
     },
   });

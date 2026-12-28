@@ -37,10 +37,10 @@ export function ConfirmSheet({
       <View style={{ alignItems: 'center', gap: SPACE.sm, paddingTop: SPACE.sm }}>
         <IconTile
           name={icon ?? (destructive ? 'trash-outline' : 'help-circle-outline')}
-          tone={destructive ? 'red' : 'teal'}
-          size={48}
+          tone={destructive ? 'red' : 'rose'}
+          size={64}
         />
-        <Text variant="title2" align="center">
+        <Text variant="title" align="center">
           {title}
         </Text>
         {body ? (

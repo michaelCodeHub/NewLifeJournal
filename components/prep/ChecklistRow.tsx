@@ -50,7 +50,7 @@ export const ChecklistRow = memo(function ChecklistRow({ item, first, last, onTo
         {/* Beside the row, not inside it: no nested buttons on web. */}
         {item.isCustom ? (
           <View style={styles.actions}>
-            <Pill label="Custom" tone="teal" />
+            <Pill label="Custom" tone="rose" />
             <IconButton
               name="trash-outline"
               variant="plain"
@@ -83,8 +83,8 @@ export const CategoryHeader = memo(function CategoryHeader({
   const complete = total > 0 && done === total;
   return (
     <View style={styles.header}>
-      <IconTile name={icon} tone={complete ? 'green' : 'teal'} size={26} />
-      <Text variant="overline" color="textSecondary" style={styles.headerTitle} numberOfLines={1}>
+      <IconTile name={icon} tone={complete ? 'green' : 'rose'} size={34} />
+      <Text variant="headline" style={styles.headerTitle} numberOfLines={1}>
         {title}
       </Text>
       <Text variant="caption" color={complete ? 'green' : 'textMuted'} tabular>
@@ -98,15 +98,15 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     // A category's rows stack into one soft-filled group (same as Card).
     shell: { backgroundColor: colors.card, paddingLeft: SPACE.lg },
-    first: { borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg },
-    last: { borderBottomLeftRadius: RADIUS.lg, borderBottomRightRadius: RADIUS.lg },
+    first: { borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl },
+    last: { borderBottomLeftRadius: RADIUS.xl, borderBottomRightRadius: RADIUS.xl },
     inner: { flexDirection: 'row', alignItems: 'center' },
     row: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: SPACE.md,
-      minHeight: 44,
+      minHeight: 54,
       paddingVertical: 10,
       paddingRight: SPACE.lg,
     },

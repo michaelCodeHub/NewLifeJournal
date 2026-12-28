@@ -175,7 +175,7 @@ export default function PregnancyHistoryScreen() {
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     root: { flex: 1 },
-    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.lg, paddingBottom: SPACE.huge },
+    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge },
     summary: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     weekHeader: { paddingTop: SPACE.xl, paddingBottom: SPACE.sm },
     cardSlice: { backgroundColor: colors.card },

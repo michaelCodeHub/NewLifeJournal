@@ -1,8 +1,8 @@
-import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, ListRow, Screen, SectionHeader } from '../../../components/ui';
+import { FeatureTile, NotchCard, Screen, TileGrid } from '../../../components/ui';
+import { BABY_LOOK } from '../../../lib/baby';
 import { useBaby } from '../../../context/BabyContext';
-import { AskButton } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 import { ViewsSection } from '../../../components/tools/ViewsSection';
 
 /** Baby mode's tools, grouped by job — same layout as the pregnancy Tools tab. */
@@ -11,46 +11,34 @@ export default function BabyToolsScreen() {
   const { baby } = useBaby();
 
   return (
-    <Screen header={{ title: 'Tools', right: <AskButton /> }}>
+    <Screen header={{ title: 'Tools', right: <ProfileButton /> }}>
       <ViewsSection mode="baby" />
-      <View>
-        <SectionHeader title="Track" />
-        <Card padded={false}>
-          <ListRow
-            icon="scale-outline"
-            tone="green"
-            tile
-            title="Growth"
-            subtitle="Weight, length and head circumference"
-            onPress={() => router.push('/baby/growth')}
-          />
-          <ListRow
-            icon="medical-outline"
-            tone="red"
-            tile
-            title="Health & vaccines"
-            subtitle="Vaccines, checkups, illnesses, medicines"
-            onPress={() => router.push('/baby/health')}
-            last
-          />
-        </Card>
-      </View>
+      <TileGrid columns={2}>
+        <FeatureTile
+          icon={BABY_LOOK.growth.icon}
+          tone={BABY_LOOK.growth.tone}
+          title="Growth"
+          subtitle="Weight and length"
+          onPress={() => router.push('/baby/growth')}
+        />
+        <FeatureTile
+          icon={BABY_LOOK.health.icon}
+          tone={BABY_LOOK.health.tone}
+          title="Health"
+          subtitle="Vaccines, checkups"
+          onPress={() => router.push('/baby/health')}
+        />
+      </TileGrid>
 
       {baby?.fromPregnancyId ? (
-        <View>
-          <SectionHeader title="Memories" />
-          <Card padded={false}>
-            <ListRow
-              icon="book-outline"
-              tone="gold"
-              tile
-              title="Before you were born"
-              subtitle="Your pregnancy journal, week by week"
-              onPress={() => router.push({ pathname: '/(pregnancy)/pregnancy-history', params: { id: baby.fromPregnancyId! } })}
-              last
-            />
-          </Card>
-        </View>
+        <NotchCard
+          tone="gold"
+          icon="book-outline"
+          eyebrow="Memories"
+          title="Before you were born"
+          action="Open"
+          onPress={() => router.push({ pathname: '/(pregnancy)/pregnancy-history', params: { id: baby.fromPregnancyId! } })}
+        />
       ) : null}
     </Screen>
   );

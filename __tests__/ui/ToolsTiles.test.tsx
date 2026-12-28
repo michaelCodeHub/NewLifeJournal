@@ -1,7 +1,7 @@
 /**
- * Tools rows show their icon in a coloured tile (QA, 2026-12-20): they passed `tone`
- * without `tile`, so every icon rendered plain grey and blue never appeared. The rest of the
- * file guards the app-wide rule that came out of it.
+ * Every tool shows its icon in a coloured tile (QA, 2026-12-20: rows that passed `tone`
+ * without `tile` rendered plain grey). The rest of the file guards the app-wide rule that
+ * came out of it.
  */
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
@@ -13,7 +13,7 @@ import { ENTRY_TONE } from '../../lib/homeFeed';
 import { BABY_LOOK } from '../../lib/baby';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), navigate: jest.fn() }) }));
-jest.mock('../../components/chat/AskEntry', () => ({ AskButton: () => null }));
+jest.mock('../../components/profile/ProfileButton', () => ({ ProfileButton: () => null }));
 jest.mock('../../components/tools/ViewsSection', () => ({ ViewsSection: () => null }));
 jest.mock('../../context/SubscriptionContext', () => ({ useSubscription: () => ({ isPremium: true }) }));
 jest.mock('../../context/BabyContext', () => ({ useBaby: () => ({ baby: { id: 'b', fromPregnancyId: 'p' } }) }));
@@ -23,12 +23,12 @@ import BabyTools from '../../app/baby/(tabs)/tools';
 
 const flat = (style: unknown) => Object.assign({}, ...([] as unknown[]).concat(style as never).flat(Infinity).filter(Boolean));
 
-/** The tint of every row tile on screen (30 pt squares, ListRow's IconTile), top to bottom. */
+/** The tint of every tool's icon tile on screen (50 pt squares), top to bottom. */
 const tileTints = () =>
   screen.container
     .queryAll((n: { props: { style?: unknown } }) => {
       const st = flat(n.props.style);
-      return st.width === 30 && st.height === 30 && typeof st.backgroundColor === 'string';
+      return st.width === 50 && st.height === 50 && typeof st.backgroundColor === 'string';
     })
     .map((n: { props: { style?: unknown } }) => flat(n.props.style).backgroundColor);
 const tint = (tone: Tone) => LIGHT_COLORS[TONES[tone].bg];
@@ -39,21 +39,19 @@ const ui = (C: React.ComponentType) => (
   </ThemeProvider>
 );
 
-it('pregnancy Tools: every row has its coloured tile, in order', async () => {
+it('pregnancy Tools: every tool has its coloured tile, in order', async () => {
   await render(ui(PregnancyTools));
-  const tones: Tone[] = ['orange', 'green', 'plum', 'red', 'blue', 'teal', 'gold', 'neutral', 'blue', 'plum'];
+  const tones: Tone[] = ['orange', 'blue', 'green', 'gold', 'rose', 'plum', 'blue', 'green'];
   expect(tileTints()).toEqual(tones.map(tint));
-  expect(tileTints()).toContain(LIGHT_COLORS.blueTint); // Charts and Export
+  // The two timers are the large tiles above them.
+  for (const name of [/^Kick counter/, /^Contractions/]) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
 });
 
-it('baby Tools: every row has its coloured tile, in order', async () => {
+it('baby Tools: growth and health use the colours of their entries', async () => {
   await render(ui(BabyTools));
-  expect(tileTints()).toEqual((['green', 'red', 'gold'] as Tone[]).map(tint));
-});
-
-it('Views rows (Timeline, Community) get tiles too', () => {
-  const src: string = require('fs').readFileSync('components/tools/ViewsSection.tsx', 'utf8');
-  expect(src).toMatch(/tone=\{TONE\[v\.id\] \?\? 'neutral'\}\s+tile/);
+  for (const name of [/^Growth/, /^Health/]) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+  const src: string = require('fs').readFileSync('app/baby/(tabs)/tools.tsx', 'utf8');
+  for (const kind of ['growth', 'health']) expect(src).toMatch(new RegExp(`icon=\\{BABY_LOOK\\.${kind}\\.icon\\}\\s+tone=\\{BABY_LOOK\\.${kind}\\.tone\\}`));
 });
 
 /* ---- Priya's rule (2026-12-20): colour only on rows naming a kind of entry the user logs,
@@ -76,19 +74,14 @@ it('no ListRow passes tone without tile (the tone would be silently dropped)', (
   expect(offenders).toEqual([]);
 });
 
-it('pregnancy Timeline add rows use the entry colours shared with the timeline and Home', () => {
-  expect(ENTRY_TONE).toEqual({ symptom: 'orange', visit: 'green', milestone: 'gold' });
-  const tl: string = fs.readFileSync('app/(pregnancy)/(tabs)/timeline.tsx', 'utf8');
-  expect(tl).toMatch(/const KIND_TONE: Record<Kind, Tone> = ENTRY_TONE;/);
-  for (const [kind, title] of [['symptom', 'Log a symptom'], ['visit', 'Add a hospital visit'], ['milestone', 'Add a milestone']])
-    expect(tl).toMatch(new RegExp(`tile\\s+tone=\\{KIND_TONE\\.${kind}\\}\\s+title="${title}"`));
-  expect(fs.readFileSync('components/home/PregnancyHomeSections.tsx', 'utf8')).toMatch(/const KIND_TONE = ENTRY_TONE;/);
-});
-
-it('baby Timeline add rows use each kind\'s BABY_LOOK, like its entries', () => {
-  const tl: string = fs.readFileSync('app/baby/(tabs)/timeline.tsx', 'utf8');
-  for (const kind of Object.keys(BABY_LOOK))
-    expect(tl).toMatch(new RegExp(`icon=\\{BABY_LOOK\\.${kind}\\.icon\\}\\s+tile\\s+tone=\\{BABY_LOOK\\.${kind}\\.tone\\}`));
+it('"Add to your journal" uses the entry colours shared with the journal and Home', () => {
+  expect(ENTRY_TONE).toEqual({ symptom: 'orange', visit: 'blue', milestone: 'gold' });
+  const add: string = fs.readFileSync('components/AddSheet.tsx', 'utf8');
+  for (const [kind, label] of [['symptom', 'Symptom'], ['visit', 'Visit'], ['milestone', 'Milestone']])
+    expect(add).toMatch(new RegExp(`label: '${label}', icon: '[a-z-]+', tone: ENTRY_TONE\\.${kind}`));
+  for (const kind of Object.keys(BABY_LOOK)) expect(add).toMatch(new RegExp(`\\.\\.\\.BABY_LOOK\\.${kind}, open`));
+  for (const file of ['app/(pregnancy)/(tabs)/timeline.tsx', 'components/home/PregnancyHomeSections.tsx'])
+    expect([file, /KIND_TONE\b.*= ENTRY_TONE;/.test(fs.readFileSync(file, 'utf8'))]).toEqual([file, true]);
 });
 
 it('ListRow warns in dev when tone is passed without tile, and not with it', async () => {

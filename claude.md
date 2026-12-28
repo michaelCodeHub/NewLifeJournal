@@ -39,7 +39,7 @@ Expo SDK 58 · React Native 0.88 · React 19 · TypeScript 6 · Expo Router (fil
 ```
 app/(auth)/            login (Google + email/password)
 app/(onboarding)/      choose-mode, create-pregnancy, create-baby
-app/(pregnancy)/(tabs)/home, timeline, community, tools, chat ("Ask"), profile ("You")
+app/(pregnancy)/(tabs)/home, timeline ("Journal"), community, tools, chat ("Ask"), profile (opens from the round button at the top)
 app/(pregnancy)/*.tsx  visits, symptoms, kickcounter, contractiontimer, charts, checklist, birthplan,
                        export, sharetimeline, notifications, moderation, blocked, paywall,
                        editpregnancy, arrived ("Baby has arrived"), comments/[postId] (a post's comments, paged)

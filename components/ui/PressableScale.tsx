@@ -25,7 +25,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
  *
  * Ripple (kit().touch === 'ripple', currently unused): a Material ripple in `colors.ripple` instead of
  * the scale + dim, clipped to the pressable's corners. Pass `android_ripple` to
- * override it (e.g. Button uses `colors.rippleOnPrimary` on filled teal).
+ * override it (e.g. Button uses `colors.rippleOnPrimary` on filled buttons).
  */
 export function PressableScale({
   scaleTo = 0.97,

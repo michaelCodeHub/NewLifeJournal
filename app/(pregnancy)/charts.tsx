@@ -44,7 +44,7 @@ export default function ChartsScreen() {
           ? null
           : { label: diff === 0 ? 'No change' : `${signed(diff, 1)} kg`, direction: direction(diff) },
       labels: weightPoints.map((p) => formatWeekLabel(p.week)),
-      series: [{ label: 'Weight', data: weightPoints.map((p) => p.weight), color: 'primaryDark' as const }],
+      series: [{ label: 'Weight', data: weightPoints.map((p) => p.weight), color: 'greenMid' as const }],
     };
   }, [weightPoints]);
 
@@ -65,8 +65,8 @@ export default function ChartsScreen() {
       delta,
       labels: bpPoints.map((p) => formatWeekLabel(p.week)),
       series: [
-        { label: 'Systolic', data: bpPoints.map((p) => p.systolic), color: 'red' as const },
-        { label: 'Diastolic', data: bpPoints.map((p) => p.diastolic), color: 'orange' as const },
+        { label: 'Systolic', data: bpPoints.map((p) => p.systolic), color: 'redMid' as const },
+        { label: 'Diastolic', data: bpPoints.map((p) => p.diastolic), color: 'orangeMid' as const },
       ],
     };
   }, [bpPoints]);
@@ -109,7 +109,7 @@ export default function ChartsScreen() {
   const logAction = <Button title="Log a visit" icon="add" variant="tinted" onPress={logVisit} />;
 
   return (
-    <Screen header={{ variant: 'bar', title: 'Health charts' }} contentStyle={{ paddingTop: SPACE.lg }}>
+    <Screen header={{ variant: 'bar', title: 'Health charts' }}>
       <SegmentedControl<Metric>
         value={metric}
         onChange={setMetric}
@@ -123,7 +123,7 @@ export default function ChartsScreen() {
         <TrendChartCard
           title="Weight"
           icon="scale-outline"
-          tone="teal"
+          tone="green"
           value={weight.latest ? weight.latest.weight.toFixed(1) : undefined}
           unit="kg"
           meta={weight.latest ? `Week ${weight.latest.week} · ${shortDate(weight.latest.date)}` : undefined}
@@ -156,7 +156,7 @@ export default function ChartsScreen() {
 
       {readings.length > 0 ? (
         <View>
-          <SectionHeader title="Recent readings" action="Log visit" onAction={logVisit} />
+          <SectionHeader title="Readings" action="Log visit" onAction={logVisit} />
           <Card padded={false}>
             {readings.map((r, i) => (
               <ListRow

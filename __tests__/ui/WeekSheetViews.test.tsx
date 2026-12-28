@@ -53,6 +53,8 @@ it('starts from the saved view and shows length · weight under the line', async
 
 it('switches views, and the stepper keeps the view with the new week', async () => {
   await open();
+  expect(screen.getByRole('radio', { name: 'Baby view' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Size view' }));
   expect(screen.getByText(/About the size of a/)).toHaveTextContent('About the size of a banana');
   await fireEvent.press(screen.getByLabelText('Next week'));
   expect(screen.getByText(/About the size of a/)).toHaveTextContent('About the size of a carrot');

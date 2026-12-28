@@ -15,8 +15,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER } from '../../context/ThemeContext';
-import { BrandTile, Text } from '../ui';
+import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER, elevation } from '../../context/ThemeContext';
+import { BrandTile, DuoIcon, Text } from '../ui';
 import { MarkdownText } from './MarkdownText';
 import { markdownToPlainText } from '../../lib/markdown';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -65,6 +65,21 @@ export function AssistantAvatar({ size = 28 }: { size?: number }) {
   return <BrandTile size={size} style={{ borderRadius: size / 2 }} />;
 }
 
+/** The big white disc with the Ask icon at the top of an empty chat. */
+export function AskDisc({ size = 132 }: { size?: number }) {
+  const { colors, isDark } = useTheme();
+  return (
+    <View
+      style={[
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+        elevation(isDark, 1),
+      ]}
+    >
+      <DuoIcon name="sparkles-outline" size={Math.round(size * 0.46)} shape="plumMid" />
+    </View>
+  );
+}
+
 /* ---------------------------------------------------------- MessageBubble */
 
 /**
@@ -87,7 +102,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
         <View style={[styles.bubble, styles.bubbleMine]}>
           {hasAttachments ? <MessageAttachments attachments={message.attachments!} mine /> : null}
           {message.content ? (
-            <Text variant="body" color="onPrimary" selectable>
+            <Text variant="body" color="onAction" selectable>
               {message.content}
             </Text>
           ) : null}
@@ -265,20 +280,18 @@ const makeStyles = ({ colors }: Theme) =>
     rowMine: { justifyContent: 'flex-end' },
     bubble: {
       maxWidth: '80%',
-      paddingHorizontal: SPACE.md + 2,
-      paddingVertical: SPACE.sm + 2,
+      paddingHorizontal: SPACE.lg,
+      paddingVertical: SPACE.md,
       borderRadius: RADIUS.lg,
       gap: SPACE.sm,
     },
     bubbleMine: {
-      backgroundColor: colors.primaryDark,
+      backgroundColor: colors.action,
       borderBottomRightRadius: RADIUS.xs,
     },
     bubbleTheirs: {
       flexShrink: 1,
       backgroundColor: colors.surface,
-      borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.border,
       borderBottomLeftRadius: RADIUS.xs,
     },
     typingBubble: {

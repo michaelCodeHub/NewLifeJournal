@@ -1,112 +1,79 @@
 import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, BABY_GRADIENT, BRAND_GRADIENT, HERO_GRADIENT } from '../../context/ThemeContext';
-import { Text } from './Text';
-
-const MARK_TEAL = require('../../assets/brand/mark-teal.png');
-const MARK_WHITE = require('../../assets/brand/mark-white.png');
-
-/** Source artwork ratio (from /BloomAndBump/logo). */
-const MARK_RATIO = 693 / 1000;
+import Svg, { G, Path } from 'react-native-svg';
+import { useTheme } from '../../context/ThemeContext';
+import { HEART, HEART_TRANSFORM, LETTERS, Z_LINE, Z_STROKE } from './brandPaths';
 
 /**
- * The official Zamevi artwork. Always use these instead of re-drawing the
- * logo, so the brand stays exact. Variants pick teal or white for the theme.
+ * The official Zamevi artwork, drawn as vectors so it is sharp at every size. Always use
+ * these instead of re-drawing the logo. The Z is ink on light and white on dark; only the
+ * heart is rose. At 32px and under the heart would blur into the line, so it is left out.
  */
 
-/** Silhouette mark only. `tone="auto"` = teal on light, white on dark. */
-export function BrandMark({ height = 32, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
-  const { isDark } = useTheme();
-  const white = tone === 'white' || (tone === 'auto' && isDark);
+type BrandTone = 'auto' | 'white';
+const useInk = (tone: BrandTone) => {
+  const { colors } = useTheme();
+  return tone === 'white' ? colors.tabBarIcon : colors.textPrimary;
+};
+
+const ZMark = ({ ink, heart }: { ink: string; heart?: string }) => (
+  <>
+    <Path d={Z_LINE} fill="none" stroke={ink} strokeWidth={Z_STROKE} strokeLinecap="round" strokeLinejoin="round" />
+    {heart ? (
+      <G transform={HEART_TRANSFORM}>
+        <Path d={HEART} fill={heart} />
+      </G>
+    ) : null}
+  </>
+);
+
+/** The Z with its heart. `tone="auto"` = ink on light, white on dark. */
+export function BrandMark({ height = 32, tone = 'auto' }: { height?: number; tone?: BrandTone }) {
+  const { colors } = useTheme();
+  const ink = useInk(tone);
   return (
-    <Image
-      source={white ? MARK_WHITE : MARK_TEAL}
-      style={{ height, width: height * MARK_RATIO }}
-      contentFit="contain"
-      accessibilityLabel="Zamevi"
-    />
+    <View accessible accessibilityRole="image" accessibilityLabel="Zamevi">
+      <Svg height={height} width={(height * 70) / 80} viewBox="18 15 70 80">
+        <ZMark ink={ink} heart={height > 32 ? colors.primary : undefined} />
+      </Svg>
+    </View>
   );
 }
 
-/**
- * Mark + the Zamevi name, side by side. The old logo image had the previous
- * name baked in, so the name is set in the kit's title type next to the mark.
- */
-export function BrandLogo({ height = 40, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
-  const { isDark } = useTheme();
-  const white = tone === 'white' || (tone === 'auto' && isDark);
+/** The full name, where the mark is the Z of Zamevi. */
+export function BrandLogo({ height = 34, tone = 'auto' }: { height?: number; tone?: BrandTone }) {
+  const { colors } = useTheme();
+  const ink = useInk(tone);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel="Zamevi">
+      <Svg height={height} width={(height * 359) / 82} viewBox="16 14 359 82">
+        <ZMark ink={ink} heart={colors.primary} />
+        {LETTERS.map((l) => (
+          <G key={l.x} transform={`translate(${l.x} 87.5) scale(0.0996 -0.0996)`}>
+            <Path d={l.d} fill={ink} />
+          </G>
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
+/** The app-icon look: white Z and ink heart on rose, in a rounded square. */
+export function BrandTile({ size = 56, style }: { size?: number; style?: StyleProp<ViewStyle> }) {
+  const { colors } = useTheme();
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel="Zamevi"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: height * 0.22 }}
+      style={[
+        { width: size, height: size, borderRadius: size * 0.26, overflow: 'hidden', backgroundColor: colors.primary },
+        style,
+      ]}
     >
-      <BrandMark height={height} tone={white ? 'white' : 'teal'} />
-      <BrandWordmark height={Math.round(height * 0.6)} tone={white ? 'white' : 'teal'} />
+      <Svg width={size} height={size} viewBox="-10 -7 125 125">
+        <ZMark ink={colors.tabBarIcon} heart={size > 32 ? colors.onRose : undefined} />
+      </Svg>
     </View>
-  );
-}
-
-/** The app-icon look: white mark on the brand gradient in a rounded square. */
-export function BrandTile({ size = 56, style }: { size?: number; style?: StyleProp<ViewStyle> }) {
-  return (
-    <View style={[{ width: size, height: size, borderRadius: size * 0.26, overflow: 'hidden' }, style]}>
-      <LinearGradient
-        colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <BrandMark height={size * 0.66} tone="white" />
-      </LinearGradient>
-    </View>
-  );
-}
-
-/**
- * Hero surface: deep teal, or warm clay for baby-mode Home (`variant="baby"`). Text on it
- * is solid white (HERO_INK). The bright logo gradient is for BrandTile only.
- */
-export function BrandGradient({
-  style,
-  children,
-  variant = 'brand',
-}: {
-  style?: StyleProp<ViewStyle>;
-  children?: React.ReactNode;
-  variant?: 'brand' | 'baby';
-}) {
-  return (
-    <LinearGradient
-      colors={(variant === 'baby' ? BABY_GRADIENT : HERO_GRADIENT) as unknown as [string, string, ...string[]]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={style}
-    >
-      {children}
-    </LinearGradient>
-  );
-}
-
-/**
- * The Zamevi wordmark for top bars. Until the Zamevi artwork arrives this is the
- * name set in the kit's type (the old wordmark images show the previous name).
- * When it lands, render the new image here at `height` (keep the label).
- */
-export function BrandWordmark({ height = 20, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
-  const white = tone === 'white';
-  return (
-    <Text
-      variant="largeTitle"
-      color="primary"
-      accessibilityLabel="Zamevi"
-      numberOfLines={1}
-      style={[{ fontSize: height, lineHeight: Math.round(height * 1.25) }, white ? { color: '#FFFFFF' } : null]}
-    >
-      Zamevi
-    </Text>
   );
 }

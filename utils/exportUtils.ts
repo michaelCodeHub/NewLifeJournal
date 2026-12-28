@@ -99,19 +99,19 @@ export function generateReportHTML(
 <head>
 <meta charset="utf-8"/>
 <style>
-  body { font-family: Arial, sans-serif; color: #333; padding: 24px; }
-  h1 { color: #81bec1; border-bottom: 2px solid #81bec1; padding-bottom: 8px; }
-  h2 { color: #555; margin-top: 32px; }
+  body { font-family: Arial, sans-serif; color: #1C1720; padding: 24px; }
+  h1 { color: #1C1720; border-bottom: 3px solid #F4587F; padding-bottom: 8px; }
+  h2 { color: #1C1720; margin-top: 32px; }
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .summary-card { background: #E0F2F3; border-radius: 8px; padding: 12px; }
-  .label { font-size: 12px; color: #888; text-transform: uppercase; }
-  .value { font-size: 16px; font-weight: bold; color: #333; margin-top: 4px; }
+  .summary-card { background: #FFE0E6; border-radius: 14px; padding: 12px; }
+  .label { font-size: 12px; color: #6B6271; text-transform: uppercase; }
+  .value { font-size: 16px; font-weight: bold; color: #1C1720; margin-top: 4px; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  th { background: #81bec1; color: white; padding: 8px 12px; text-align: left; font-size: 13px; }
+  th { background: #9C1F45; color: white; padding: 8px 12px; text-align: left; font-size: 13px; }
   td { padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
-  tr:nth-child(even) { background: #f9f9f9; }
-  .empty { color: #aaa; font-style: italic; padding: 16px 0; }
-  .footer { margin-top: 40px; font-size: 11px; color: #aaa; text-align: center; }
+  tr:nth-child(even) { background: #FFFBFA; }
+  .empty { color: #6B6271; font-style: italic; padding: 16px 0; }
+  .footer { margin-top: 40px; font-size: 11px; color: #6B6271; text-align: center; }
 </style>
 </head>
 <body>

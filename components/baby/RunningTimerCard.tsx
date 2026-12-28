@@ -29,13 +29,13 @@ export function RunningTimerCard({ activity }: { activity: BabyActivity }) {
   };
 
   return (
-    <Card tone="tinted" tint={sleep ? 'plumTint' : 'primaryLight'} style={styles.card}>
-      <IconTile name={look.icon} tone={look.tone} size={40} />
+    <Card tone="tinted" tint={sleep ? 'plumTint' : 'orangeTint'} style={styles.card}>
+      <IconTile name={look.icon} tone={look.tone} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="footnote" color="textSecondary">
           {sleep ? 'Asleep for' : `${activityTitle(activity)}${activity.feeding?.side ? ` · ${activity.feeding.side}` : ''}`}
         </Text>
-        <ElapsedText startedAt={activity.startedAt.toMillis()} format={formatClock} variant="title2" tabular />
+        <ElapsedText startedAt={activity.startedAt.toMillis()} format={formatClock} variant="number" tabular />
       </View>
       <Button title={sleep ? 'Woke up' : 'Stop'} icon="stop-outline" size="sm" variant="secondary" onPress={stop} />
     </Card>

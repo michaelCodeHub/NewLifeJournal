@@ -9,8 +9,8 @@ export type { SwitchProps } from './Switch.types';
 /**
  * Kit Switch — Android: a native Material 3 Switch (Jetpack Compose) via @expo/ui.
  *
- * - Every colour comes from theme tokens; on = `primaryDark` track with an
- *   `onPrimary` thumb (white on the brand teal `primary` is only 3:1).
+ * - Every colour comes from theme tokens; on = `switchOn` track with a
+ *   white thumb.
  * - `colorScheme` follows the app's ThemeMode (not only the phone setting).
  * - `accessibilityLabel` becomes the TalkBack content description.
  */
@@ -20,18 +20,18 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel, tes
   const switchColors = useMemo(() => {
     const offThumb = isDark ? colors.textSecondary : colors.textMuted;
     return {
-      checkedTrackColor: colors.primaryDark,
-      checkedBorderColor: colors.primaryDark,
-      checkedThumbColor: colors.onPrimary,
-      checkedIconColor: colors.primaryDark,
+      checkedTrackColor: colors.switchOn,
+      checkedBorderColor: colors.switchOn,
+      checkedThumbColor: colors.tabBarIcon,
+      checkedIconColor: colors.switchOn,
       uncheckedTrackColor: colors.surfaceTertiary,
       uncheckedBorderColor: offThumb,
       uncheckedThumbColor: offThumb,
       uncheckedIconColor: colors.surfaceTertiary,
-      disabledCheckedTrackColor: colors.primaryLight,
-      disabledCheckedBorderColor: colors.primaryLight,
+      disabledCheckedTrackColor: colors.greenTint,
+      disabledCheckedBorderColor: colors.greenTint,
       disabledCheckedThumbColor: colors.surface,
-      disabledCheckedIconColor: colors.primaryLight,
+      disabledCheckedIconColor: colors.greenTint,
       disabledUncheckedTrackColor: colors.surfaceSecondary,
       disabledUncheckedBorderColor: colors.borderStrong,
       disabledUncheckedThumbColor: colors.borderStrong,

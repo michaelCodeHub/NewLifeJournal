@@ -19,7 +19,7 @@ Zamevi is a private journal that goes from pregnancy into the first years with a
 | | Free | Plus |
 |---|---|---|
 | Weekly baby & body updates | ✓ | ✓ |
-| Timeline, symptoms, hospital visits, milestones | ✓ | ✓ |
+| Journal, symptoms, hospital visits, milestones | ✓ | ✓ |
 | Kick counter, contraction timer | ✓ | ✓ |
 | Baby checklist, reminders | ✓ | ✓ |
 | Baby mode: feeds, diapers, sleep, growth, health, baby timeline | ✓ | ✓ |
@@ -46,26 +46,27 @@ The current week is always worked out from the due date, so it updates by itself
 
 ## The five tabs
 
-The bottom bar is icons only: **Home · Timeline · Community · Tools · Profile**. Plus members can swap the second and third tabs (see "Bottom bar" under Profile).
+The bottom bar is icons only: **Home · Journal · Community · Ask · Tools**, with a round plus beside it that adds an entry from any tab. Profile opens from the round photo button at the top. Plus members can swap the second and third tabs (see "Bottom bar" under Profile).
 
 ### Home
-- Greeting and a **week card**: "Week N of 40", trimester, days to go, baby illustration, and baby's size, length and weight. Tap it for the **growth gallery**, which lets you browse every week.
-- **Log today:** one-tap shortcuts that follow the pregnancy: symptom and visit always, kicks from week 20, contractions from week 28 (a milestone shortcut before that).
+- Greeting, the last days at a glance, and the **week ring**: the baby (or a same-size picture) inside a ring of 40 weeks, days to go and trimester, then the baby's size, length and weight. Tap it for the **week page**, which lets you browse every week.
+- **Log how you feel** opens a new symptom. The round **plus** beside the bottom bar logs everything else: symptom, visit, kicks, contraction, milestone or a question.
 - **Your baby this week:** development highlights. "More" opens the week in detail with four tabs: Baby, You (body changes), Tips, and Care (appointments and tests to expect).
 - After the due date: "Has your baby arrived?"
 
-### Timeline
+### Journal
 - Every visit, symptom and milestone in one list, grouped by pregnancy week, newest first.
 - Filter by All, Visits or Symptoms. "Jump to week" goes straight to a week.
-- **+** adds a symptom, a hospital visit or a milestone (for example "First kick" or "Baby shower").
+- The round **plus** adds a symptom, a hospital visit or a milestone (for example "First kick" or "Baby shower").
 - Tap an entry to edit it. Press and hold to edit or delete it.
 
 ### Tools
 All features in one place:
-- **Views** (only when you've taken them off the bottom bar): Timeline and/or Community. While one of them is open, the Tools tab is highlighted.
-- **Track:** Symptoms, Hospital visits, Kick counter, Contraction timer, Health charts (Plus)
-- **Prepare:** Baby checklist, Birth plan (Plus), Reminders
-- **Share:** Export report (Plus), Share timeline (Plus), Community (Plus)
+- **Views** (only when you've taken them off the bottom bar): Journal and/or Community. While one of them is open, the Tools tab is highlighted.
+- **Kick counter** and **Contractions**, as large tiles
+- **Your health:** Symptoms, Visits, Charts (Plus)
+- **Get ready:** Baby checklist, Birth plan (Plus), Reminders
+- **Share:** PDF report (Plus), Share journal (Plus)
 
 ### Ask (AI assistant)
 - The first time, a short screen explains what's shared with the AI provider (your question, your pregnancy week and recent journal entries), that it's never sold or used for ads, and that **the assistant is not a doctor**.
@@ -81,7 +82,7 @@ All features in one place:
 - **Baby has arrived:** see below.
 - **Your babies** (open a baby's journal) and **Past pregnancies** (read-only journals).
 - **Appearance:** System, Light or Dark.
-- **Bottom bar (Plus):** choose the second and third tabs for the journal you're in. Pregnancy offers Timeline, Community, Symptoms, Hospital visits, Kick counter, Contraction timer, Baby checklist, Health charts and Birth plan; baby mode offers Timeline, Community, Growth and Health & vaccines. Picking the item already in the other tab swaps the two. **Reset to default** brings back Timeline and Community. A tool in the bar opens just as it does from Tools, and Back returns to the tab you were on. The choice is saved to your account, so it follows you to other devices. Free users see a sample of the screen; if Plus ends, the bar goes back to the default and your choice returns if you subscribe again.
+- **Bottom bar (Plus):** choose the second and third tabs for the journal you're in. Pregnancy offers Journal, Community, Symptoms, Hospital visits, Kick counter, Contraction timer, Baby checklist, Health charts and Birth plan; baby mode offers Journal, Community, Growth and Health & vaccines. Picking the item already in the other tab swaps the two. **Reset to default** brings back Journal and Community. A tool in the bar opens just as it does from Tools, and Back returns to the tab you were on. The choice is saved to your account, so it follows you to other devices. Free users see a sample of the screen; if Plus ends, the bar goes back to the default and your choice returns if you subscribe again.
 - Reminders, Export my data, Contact support.
 - **Privacy:** "Share anonymous usage" and "Send crash reports" (both off by default), Blocked accounts, Privacy policy, Terms.
 - **Sign out** and **Delete account** (type DELETE to confirm).
@@ -183,7 +184,7 @@ Baby mode has the same five tabs as pregnancy mode.
 - Past naps can be entered with times.
 - Daily sleep totals split overnight sleep at midnight.
 
-**Timeline**
+**Journal**
 - Everything grouped by day (Today, Yesterday, …), each day with a summary line, e.g. "6 feeds · 4 diapers · 8h 20m sleep".
 - Filters: All, Feeds, Diapers, Sleep, Health.
 - Tap an entry to edit it; use "…" to delete it.

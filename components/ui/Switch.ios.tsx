@@ -9,7 +9,7 @@ export type { SwitchProps } from './Switch.types';
 /**
  * Kit Switch — iOS: a native SwiftUI Toggle (switch style) via @expo/ui.
  *
- * - On track = `primaryDark` (`tint`). The off track and white thumb are drawn by iOS.
+ * - On track = `switchOn` (`tint`). The off track and white thumb are drawn by iOS.
  * - `colorScheme` follows the app's ThemeMode (not only the phone setting).
  * - The label is hidden visually but still read by VoiceOver.
  * All APIs used here exist on iOS 16.4 (our deployment target).
@@ -20,10 +20,10 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel, tes
     () => [
       toggleStyle('switch'),
       labelsHidden(),
-      tint(colors.primaryDark),
+      tint(colors.switchOn),
       ...(disabled ? [disabledModifier(true)] : []),
     ],
-    [colors.primaryDark, disabled]
+    [colors.switchOn, disabled]
   );
 
   return (

@@ -1,22 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { useTheme, RADIUS, elevation } from '../../context/ThemeContext';
+import { useTheme, CONTROL, RADIUS, elevation } from '../../context/ThemeContext';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 
 /**
- * Kit SegmentedControl — web version (the original custom control, unchanged).
- * iOS and Android use native controls from @expo/ui: see SegmentedControl.ios.tsx /
- * SegmentedControl.android.tsx.
+ * Kit SegmentedControl: a white pill that glides along a soft track. The same drawing on
+ * every platform (the system controls can't take our type or shapes).
  */
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
   const { colors, isDark } = useTheme();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const x = useSharedValue(0);
-  const segW = width > 0 ? (width - 4) / options.length : 0;
+  const segW = width > 0 ? (width - PAD * 2) / options.length : 0;
   const lastIndex = useRef(index);
   const lastSegW = useRef(0);
 
@@ -84,8 +83,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
   );
 }
 
+const PAD = 4;
+
 const styles = StyleSheet.create({
-  seg: { flexDirection: 'row', borderRadius: RADIUS.sm, padding: 2, height: 30 },
-  thumb: { position: 'absolute', top: 2, left: 2, bottom: 2, borderRadius: RADIUS.xs },
+  seg: { flexDirection: 'row', borderRadius: RADIUS.pill, padding: PAD, height: CONTROL.segment + PAD * 2 },
+  thumb: { position: 'absolute', top: PAD, left: PAD, bottom: PAD, borderRadius: RADIUS.pill },
   segItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

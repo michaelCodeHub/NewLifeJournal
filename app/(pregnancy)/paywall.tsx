@@ -4,9 +4,9 @@ import { Icon, IconName } from '../../components/ui/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSubscription } from '../../context/SubscriptionContext';
-import { Theme, useTheme, useThemedStyles, GUTTER, RADIUS, SPACE } from '../../context/ThemeContext';
+import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, cornerCurveStyle, elevation } from '../../context/ThemeContext';
 import { FREE_AI_MESSAGE_LIMIT } from '../../types/subscription';
-import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Screen, SectionHeader, Text, useToast } from '../../components/ui';
+import { Button, Card, HeaderAction, IconTile, ListRow, Pill, PressableScale, Screen, SectionHeader, Text, useToast } from '../../components/ui';
 import { FooterBar } from '../../components/insights/FooterBar';
 import { LegalLink } from '../../components/shared/LegalLinks';
 import { noPlansCopy } from '../../lib/paywallCopy';
@@ -24,7 +24,7 @@ const FEATURES: { title: string; free: Cell; plus: Cell }[] = [
   { title: 'Health charts', free: false, plus: true },
   { title: 'PDF report', free: false, plus: true },
   { title: 'Birth plan builder', free: false, plus: true },
-  { title: 'Share timeline', free: false, plus: true },
+  { title: 'Share journal', free: false, plus: true },
   { title: 'Community', free: false, plus: true },
 ];
 
@@ -125,7 +125,7 @@ export default function PaywallScreen() {
     try {
       await purchase(selected.pkg);
       trackEvent('purchase_completed', { item, source });
-      toast.show('Welcome to Plus — enjoy the full app');
+      toast.show('Welcome to Plus. Enjoy the full app');
       close();
     } catch (err: any) {
       // Backing out of the store sheet isn't an error worth shouting about.
@@ -133,7 +133,7 @@ export default function PaywallScreen() {
         trackEvent('purchase_cancelled', { item });
       } else {
         trackEvent('purchase_failed', { item, error_code: purchaseErrorCode(err) });
-        toast.show(err?.message || 'Purchase failed — please try again', 'error');
+        toast.show(err?.message || 'Purchase failed. Please try again', 'error');
       }
     } finally {
       setBusy(null);
@@ -146,7 +146,7 @@ export default function PaywallScreen() {
       await restore();
       toast.show('Your purchases have been restored');
     } catch (err: any) {
-      toast.show(err?.message || 'Restore failed — please try again', 'error');
+      toast.show(err?.message || 'Restore failed. Please try again', 'error');
     } finally {
       setBusy(null);
     }
@@ -166,7 +166,6 @@ export default function PaywallScreen() {
     <FooterBar>
       <Button
         title={selected ? `Continue with ${selected.title}` : 'Plans unavailable'}
-        icon="sparkles"
         size="lg"
         fullWidth
         disabled={!selected || busy !== null}
@@ -186,25 +185,24 @@ export default function PaywallScreen() {
   );
 
   return (
-    <Screen contentStyle={{ paddingTop: insets.top + SPACE.sm }} footer={footer}>
+    <Screen hills={{ tone: 'gold', height: 380 }} contentStyle={{ paddingTop: insets.top + SPACE.md }} footer={footer}>
       <View style={styles.topBar}>
-        <IconButton name="close" onPress={close} accessibilityLabel="Close" />
+        <HeaderAction name="close" onPress={close} accessibilityLabel="Close" />
       </View>
 
-      <Card tone="tinted" tint="plumTint" style={styles.hero}>
-        <IconTile name="sparkles" tone="plum" size={56} />
-        <View style={{ gap: SPACE.xs, alignItems: 'center' }}>
-          <Text variant="title1" align="center">
+      <View style={styles.hero}>
+        <View style={{ gap: SPACE.xs }}>
+          <Text variant="display" accessibilityRole="header">
             {isPremium ? 'You’re on Plus' : 'Zamevi Plus'}
           </Text>
-          <Text variant="callout" color="textSecondary" align="center" style={{ maxWidth: 300 }}>
+          <Text variant="callout" color="textSecondary">
             {isPremium
               ? 'Thank you for supporting Zamevi. Everything is unlocked.'
               : 'Unlimited answers, health charts, your birth plan and a PDF report for your care team.'}
           </Text>
         </View>
         {isPremium ? <Pill label="Active" tone="green" icon="checkmark-circle" /> : null}
-      </Card>
+      </View>
 
       {!isPremium ? (
         <View>
@@ -239,7 +237,7 @@ export default function PaywallScreen() {
             <Text variant="overline" color="textMuted" align="center" style={styles.col}>
               Free
             </Text>
-            <Text variant="overline" color="plum" align="center" style={styles.col}>
+            <Text variant="overline" color="textPrimary" align="center" style={styles.col}>
               Plus
             </Text>
           </View>
@@ -282,14 +280,14 @@ const CompareCell = memo(function CompareCell({ value, plus }: { value: Cell; pl
   return (
     <View style={styles.col}>
       {typeof value === 'string' ? (
-        <Text variant="caption" color={plus ? 'plum' : 'textSecondary'} align="center" numberOfLines={1}>
+        <Text variant="caption" color={plus ? 'textPrimary' : 'textSecondary'} align="center" numberOfLines={1}>
           {value}
         </Text>
       ) : value ? (
         <Icon
           name="checkmark-circle"
           size={20}
-          color={plus ? colors.plum : colors.textSecondary}
+          color={plus ? colors.textPrimary : colors.textSecondary}
           accessibilityLabel="Included"
         />
       ) : (
@@ -308,7 +306,7 @@ const PlanCard = memo(function PlanCard({
   selected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
     <PressableScale
@@ -317,17 +315,17 @@ const PlanCard = memo(function PlanCard({
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       accessibilityLabel={`${plan.title}, ${plan.price} ${plan.period}`}
-      style={[styles.plan, selected && styles.planSelected]}
+      style={[styles.plan, cornerCurveStyle(), elevation(isDark, 1), selected && styles.planSelected]}
     >
       <Icon
         name={selected ? 'radio-button-on' : 'radio-button-off'}
         size={22}
-        color={selected ? colors.plum : colors.borderStrong}
+        color={selected ? colors.textPrimary : colors.textMuted}
       />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.planTitleRow}>
           <Text variant="headline">{plan.title}</Text>
-          {plan.badge ? <Pill label={plan.badge} tone="plum" /> : null}
+          {plan.badge ? <Pill label={plan.badge} tone="gold" /> : null}
         </View>
         {plan.note ? (
           <Text variant="footnote" color="textSecondary">
@@ -336,7 +334,7 @@ const PlanCard = memo(function PlanCard({
         ) : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text variant="headline" tabular>
+        <Text variant="title2" tabular>
           {plan.price}
         </Text>
         {plan.period ? (
@@ -352,7 +350,7 @@ const PlanCard = memo(function PlanCard({
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     topBar: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: -SPACE.md },
-    hero: { alignItems: 'center', gap: SPACE.lg, paddingVertical: SPACE.xxl, paddingHorizontal: GUTTER },
+    hero: { gap: SPACE.md },
     compareHead: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -370,12 +368,12 @@ const makeStyles = ({ colors }: Theme) =>
       alignItems: 'center',
       gap: SPACE.md,
       padding: SPACE.lg,
-      borderRadius: RADIUS.lg,
-      borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.border,
+      borderRadius: RADIUS.xl,
+      borderWidth: 2.5,
+      borderColor: colors.surface,
       backgroundColor: colors.surface,
     },
-    planSelected: { borderWidth: 1.5, borderColor: colors.plum, backgroundColor: colors.plumTint },
+    planSelected: { borderColor: colors.primary },
     planTitleRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
     noPlans: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     legal: { paddingHorizontal: SPACE.sm },

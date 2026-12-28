@@ -1,6 +1,6 @@
-import { memo, useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Theme, useTheme, useThemedStyles, SPACE } from '../context/ThemeContext';
+import { memo, useEffect, useRef, useState } from 'react';
+import { FlatList, Modal, Platform, StyleSheet, View } from 'react-native';
+import { cornerCurveStyle, GUTTER, RADIUS, SPACE, Theme, useTheme, useThemedStyles } from '../context/ThemeContext';
 import { getWeekInfo, peekWeekInfo, WeekInfo } from '../services/firebase/weekInfoService';
 import { TOTAL_WEEKS, trimesterLabel } from '../lib/journal';
 import { resolveWeekView, WeekPictureLine, WeekPicture, WeekViewSwitch } from './home/WeekPictures';
@@ -9,14 +9,17 @@ import {
   Card,
   EmptyState,
   IconButton,
+  PressableScale,
+  Screen,
   SectionHeader,
   SegmentedControl,
-  Sheet,
   Skeleton,
+  stageTone,
   Text,
   TONES,
   Tone,
 } from './ui';
+import { Icon } from './ui/Icon';
 
 type TabKey = 'baby' | 'you' | 'tips' | 'care';
 
@@ -31,7 +34,7 @@ interface WeekDetailModalProps {
   visible: boolean;
   initialWeek: number;
   onClose: () => void;
-  /** After the birth: Baby view only, no switch (R13), like Home's hero. */
+  /** After the birth: Baby view only, no switch (R13), like Home. */
   isCompleted?: boolean;
 }
 
@@ -39,7 +42,7 @@ const clampWeek = (w: number) => Math.min(TOTAL_WEEKS, Math.max(1, Math.round(w)
 
 export default function WeekDetailModal({ visible, initialWeek, onClose, isCompleted = false }: WeekDetailModalProps) {
   const styles = useThemedStyles(makeStyles);
-  const { height: screenH } = useWindowDimensions();
+  const { colors } = useTheme();
 
   const [week, setWeek] = useState(() => clampWeek(initialWeek));
   const [tab, setTab] = useState<TabKey>('baby');
@@ -90,45 +93,46 @@ export default function WeekDetailModal({ visible, initialWeek, onClose, isCompl
   const facts = [info?.babyLength, info?.babyWeight].filter((v) => v && v !== 'N/A');
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={`Week ${week}`} subtitle={`${trimesterLabel(week)} · ${week} of ${TOTAL_WEEKS}`}>
-      <View style={[styles.body, { minHeight: Math.round(screenH * 0.62) }]}>
-        {/* The same picture and switch as Home's hero (shared choice), with a week stepper. */}
-        {canSwitch ? <WeekViewSwitch tone="surface" value={view} onChange={setChosenView} /> : null}
-        <View style={styles.hero}>
-          <IconButton
-            name="chevron-back"
-            variant="outline"
-            onPress={() => step(-1)}
-            disabled={week <= 1}
-            accessibilityLabel="Previous week"
-          />
-          <View style={styles.heroCenter}>
-            <WeekPicture week={week} view={view} tone="surface" />
-          </View>
-          <IconButton
-            name="chevron-forward"
-            variant="outline"
-            onPress={() => step(1)}
-            disabled={week >= TOTAL_WEEKS}
-            accessibilityLabel="Next week"
-          />
-        </View>
-        <View style={styles.size}>
-          <WeekPictureLine week={week} babySize={info?.babySize} view={view} canSwitch={canSwitch} loading={loading} tone="surface" />
-          {/* Visual only: the Length / Weight card below reads these out, so screen readers skip this. */}
-          {!loading && facts.length > 0 ? (
-            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="week-sheet-facts">
-              <Text variant="footnote" color="textMuted" align="center">
-                {facts.join(' · ')}
-              </Text>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={[styles.page, { backgroundColor: colors.background }]}>
+        <Screen
+          header={{ variant: 'bar', title: trimesterLabel(week), onBack: onClose }}
+          hills={{ tone: stageTone(week), height: 470 }}
+        >
+          <WeekStrip week={week} onSelect={(w) => setWeek(clampWeek(w))} />
+
+          {/* The same picture and switch as Home (shared choice), with a week stepper. */}
+          <View style={styles.hero}>
+            <View style={styles.heroRow}>
+              <IconButton name="chevron-back" size={40} onPress={() => step(-1)} disabled={week <= 1} accessibilityLabel="Previous week" />
+              <WeekPicture week={week} view={view} />
+              <IconButton
+                name="chevron-forward"
+                size={40}
+                onPress={() => step(1)}
+                disabled={week >= TOTAL_WEEKS}
+                accessibilityLabel="Next week"
+              />
             </View>
-          ) : null}
-          {week === 21 ? (
-            <Text variant="footnote" color="textMuted" align="center">
-              From this week, length is measured head to heel.
+            {canSwitch ? <WeekViewSwitch value={view} onChange={setChosenView} /> : null}
+            <Text variant="display" align="center" accessibilityRole="header">
+              Week {week}
             </Text>
-          ) : null}
-        </View>
+            <WeekPictureLine week={week} babySize={info?.babySize} view={view} canSwitch={canSwitch} loading={loading} />
+            {/* Visual only: the Length / Weight card below reads these out, so screen readers skip this. */}
+            {!loading && facts.length > 0 ? (
+              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="week-sheet-facts">
+                <Text variant="bodyMedium" align="center">
+                  {facts.join(' · ')}
+                </Text>
+              </View>
+            ) : null}
+            {week === 21 ? (
+              <Text variant="footnote" color="textSecondary" align="center">
+                From this week, length is measured head to heel.
+              </Text>
+            ) : null}
+          </View>
 
         <SegmentedControl options={TABS} value={tab} onChange={setTab} />
 
@@ -146,8 +150,60 @@ export default function WeekDetailModal({ visible, initialWeek, onClose, isCompl
         ) : (
           <TabBody tab={tab} info={info} />
         )}
+        </Screen>
       </View>
-    </Sheet>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------ week strip */
+
+const WEEKS = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
+const CELL = 54;
+
+/** All 40 weeks in one sliding row; the open week is an ink square kept in the middle. */
+function WeekStrip({ week, onSelect }: { week: number; onSelect: (week: number) => void }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const list = useRef<FlatList<number>>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    list.current?.scrollToIndex({ index: week - 1, viewPosition: 0.5, animated: !first.current });
+    first.current = false;
+  }, [week]);
+  return (
+    <FlatList
+      ref={list}
+      horizontal
+      data={WEEKS}
+      keyExtractor={String}
+      showsHorizontalScrollIndicator={false}
+      initialScrollIndex={Math.max(0, week - 4)}
+      initialNumToRender={12}
+      getItemLayout={(_, index) => ({ length: CELL, offset: CELL * index, index })}
+      onScrollToIndexFailed={() => {}}
+      style={styles.strip}
+      contentContainerStyle={styles.stripContent}
+      renderItem={({ item }) => {
+        const on = item === week;
+        return (
+          <PressableScale
+            onPress={() => onSelect(item)}
+            haptic="selection"
+            scaleTo={0.92}
+            accessibilityLabel={`Week ${item}`}
+            accessibilityState={{ selected: on }}
+            style={styles.cell}
+          >
+            <View style={[styles.cellInner, cornerCurveStyle(), on ? { backgroundColor: colors.action } : null]}>
+              <Text variant={on ? 'headline' : 'callout'} color={on ? 'onAction' : 'textSecondary'} tabular>
+                {item}
+              </Text>
+            </View>
+          </PressableScale>
+        );
+      }}
+    />
   );
 }
 
@@ -158,7 +214,7 @@ const TabBody = memo(function TabBody({ tab, info }: { tab: TabKey; info: WeekIn
     return (
       <>
         <StatsRow info={info} />
-        <BulletSection title="Development" items={info.babyDevelopment} tone="teal" empty="No development notes for this week." />
+        <BulletSection title="Development" items={info.babyDevelopment} tone="rose" empty="No development notes for this week." />
       </>
     );
   }
@@ -226,11 +282,11 @@ function BulletSection({ title, items, tone, empty }: { title: string; items?: s
   const { colors } = useTheme();
   const list = items ?? [];
   if (list.length === 0 && !empty) return null;
-  const dotColor = tone === 'teal' ? colors.primary : colors[TONES[tone].fg];
+  const t = TONES[tone];
   return (
     <View>
       <SectionHeader title={title} />
-      <Card style={{ gap: SPACE.md }}>
+      <Card style={{ gap: SPACE.lg }}>
         {list.length === 0 ? (
           <Text variant="callout" color="textMuted">
             {empty}
@@ -238,8 +294,10 @@ function BulletSection({ title, items, tone, empty }: { title: string; items?: s
         ) : (
           list.map((item, i) => (
             <View key={i} style={styles.bullet}>
-              <View style={[styles.dot, { backgroundColor: dotColor }]} />
-              <Text variant="callout" color="textSecondary" style={{ flex: 1 }}>
+              <View style={[styles.check, { backgroundColor: colors[t.bg] }]}>
+                <Icon name="checkmark" size={16} color={colors[t.fg]} />
+              </View>
+              <Text variant="body" style={{ flex: 1 }}>
                 {item}
               </Text>
             </View>
@@ -277,12 +335,15 @@ function LoadingBody() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    body: { gap: SPACE.lg },
-    hero: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-    heroCenter: { flex: 1, alignItems: 'center', gap: SPACE.sm },
-    size: { alignItems: 'center', gap: 2, minHeight: 38 },
+    page: { flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, alignSelf: 'center' },
+    strip: { marginHorizontal: -GUTTER, flexGrow: 0 },
+    stripContent: { paddingHorizontal: GUTTER },
+    cell: { width: CELL, alignItems: 'center' },
+    cellInner: { width: 46, height: 46, borderRadius: RADIUS.sm + 2, alignItems: 'center', justifyContent: 'center' },
+    hero: { alignItems: 'center', gap: SPACE.md },
+    heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', marginHorizontal: -SPACE.sm },
     stats: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     statDivider: { width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', backgroundColor: colors.border },
     bullet: { flexDirection: 'row', gap: SPACE.md, alignItems: 'flex-start' },
-    dot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
+    check: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   });

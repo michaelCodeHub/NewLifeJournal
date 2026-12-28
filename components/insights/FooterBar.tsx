@@ -17,7 +17,5 @@ const makeStyles = ({ colors }: Theme) =>
       paddingTop: SPACE.md,
       gap: SPACE.sm,
       backgroundColor: colors.background,
-      borderTopWidth: StyleSheet.hairlineWidth * 2,
-      borderTopColor: colors.border,
     },
   });

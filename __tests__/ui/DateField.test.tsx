@@ -99,8 +99,8 @@ describe('DateField (Android, Material 3 DatePickerDialog)', () => {
     expect(dialog.props.selectableDates).toEqual({ start: MIN, end: MAX });
     expect(dialog.props.color).toBe(LIGHT_COLORS.primaryDark);
     expect(dialog.props.elementColors).toMatchObject({
-      selectedDayContainerColor: LIGHT_COLORS.primaryDark,
-      selectedDayContentColor: LIGHT_COLORS.onPrimary,
+      selectedDayContainerColor: LIGHT_COLORS.action,
+      selectedDayContentColor: LIGHT_COLORS.onAction,
     });
   });
 

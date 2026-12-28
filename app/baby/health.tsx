@@ -37,7 +37,6 @@ export default function HealthScreen() {
         title: 'Health & vaccines',
         right: <HeaderAction name="add" onPress={() => open({ kind: 'health' })} accessibilityLabel="Add health entry" />,
       }}
-      contentStyle={{ paddingTop: SPACE.lg }}
     >
       {upcoming.length ? (
         <View>
@@ -77,7 +76,7 @@ export default function HealthScreen() {
         ) : (
           <EmptyState
             icon="medical-outline"
-            tone="red"
+            tone="rose"
             title="Nothing recorded yet"
             body="Keep vaccines, checkups and medicines in one place for appointments."
             action={<Button title="Add entry" icon="add" onPress={() => open({ kind: 'health' })} />}

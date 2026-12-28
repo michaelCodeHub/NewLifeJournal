@@ -1,41 +1,43 @@
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useBaby } from '../../../context/BabyContext';
 import { useAuth } from '../../../context/AuthContext';
-import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation, HERO_INK, BABY_GRADIENT } from '../../../context/ThemeContext';
+import { elevation, useTheme, SPACE } from '../../../context/ThemeContext';
 import {
-  BrandGradient,
   Button,
   Card,
+  DashRing,
+  DuoIcon,
   EmptyState,
-  Header,
-  PressableScale,
+  PastelTile,
+  Screen,
   ScreenState,
   SectionHeader,
+  StatTile,
   Text,
+  TileGrid,
+  TONES,
+  type Tone,
 } from '../../../components/ui';
-import { Icon, IconName } from '../../../components/ui/Icon';
+import { DayStrip } from '../../../components/home/DayStrip';
 import { RunningTimerCard } from '../../../components/baby/RunningTimerCard';
 import { useLogSheets } from '../../../components/baby/useLogSheets';
 import { useEntryOptions } from '../../../components/baby/useEntryOptions';
 import { EntryRow, fromActivity } from '../../../components/baby/entries';
-import { ageLabel, dayOfLife, formatAgo, formatMinutes, lastOfType, summarizeDay } from '../../../lib/baby';
+import { ageLabel, BABY_LOOK, dayOfLife, formatAgo, formatMinutes, hoursOfDay, lastOfType, minutesBetween, summarizeDay, timeOfDay } from '../../../lib/baby';
 import { longDate } from '../../../lib/journal';
 import { useNow } from '../../../hooks/useNow';
-import { AskButton, AskCard } from '../../../components/chat/AskEntry';
-
-/** Ink on the hero gradient: solid white text; size and weight carry the hierarchy (AA, 2026-12 contrast pass). */
-const HERO = HERO_INK;
+import { AskCard } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 
 /**
- * Baby home (F16): who and how old, today's totals, anything running, one-tap
- * logging (Feed · Diaper · Sleep · Growth), and the latest entries.
+ * Baby home (F16): who and how old, today's 24 hours as a ring, anything running,
+ * one-tap logging (Feed · Diaper · Sleep · Growth), today's totals and the latest entries.
  */
 export default function BabyHomeScreen() {
+  const { colors, isDark } = useTheme();
   const router = useRouter();
-  const { colors } = useTheme();
-  const styles = useThemedStyles(makeStyles);
   const { user, userProfile } = useAuth();
   const { baby, activities, loading, error, runningFeed, runningSleep } = useBaby();
   const now = useNow();
@@ -63,150 +65,126 @@ export default function BabyHomeScreen() {
   const birth = baby.birthDate.toDate();
   const day = dayOfLife(birth, now);
 
+  const age = ageLabel(birth, now);
+  const hours = hoursOfDay(activities, now, now).map((k) => (k ? BABY_LOOK[k].tone : null));
+  const openJournal = () => router.push('/baby/(tabs)/timeline');
+
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header brand title="Zamevi" right={<AskButton />} />
+    <>
+      <Screen
+        header={{
+          lead: `${baby.name}, `,
+          title: day === 1 ? 'born today' : age,
+          right: <ProfileButton />,
+        }}
+        hills={{ tone: 'blue', height: 500 }}
+      >
+        <DayStrip entries={activities.map((a) => a.startedAt.toDate())} onPress={openJournal} now={now} />
 
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        {/* Baby card */}
-        {/* The shadow sits on a solid wrapper: on the gradient itself, overflow:hidden clipped it on
-            iOS and RN warned it "cannot calculate shadow efficiently". */}
-        <View style={styles.heroShadow} testID="baby-hero-shadow">
-          <BrandGradient variant="baby" style={styles.hero}>
-            <View style={styles.heroChip}>
-              <Text variant="caption" style={{ color: HERO.ink }}>
-                {ageLabel(birth, now)}
+        {/* Today as 24 hours, with the question every parent asks in the middle. */}
+        <View style={styles.hero} testID="baby-hero">
+          <DashRing tones={hours} size={260} width={15}>
+            <View style={[styles.center, { backgroundColor: colors.surface }, elevation(isDark, 1)]}>
+              <DuoIcon
+                name={BABY_LOOK[runningSleep && !runningFeed ? 'sleep' : 'feeding'].icon}
+                size={40}
+                shape={TONES[BABY_LOOK[runningSleep && !runningFeed ? 'sleep' : 'feeding'].tone].mid}
+              />
+              <Text variant="callout" color="textSecondary">
+                {runningFeed ? 'Feeding' : runningSleep ? 'Asleep' : 'Last feed'}
               </Text>
+              <Text variant="title1" align="center" adjustsFontSizeToFit numberOfLines={1}>
+                {runningFeed ? 'Now' : runningSleep ? formatMinutes(minutesBetween(runningSleep.startedAt.toDate(), now)) : lastFeed ? formatAgo(lastFeed.startedAt.toDate(), now).replace(' ago', '') : 'None yet'}
+              </Text>
+              {!runningFeed && !runningSleep && lastFeed ? (
+                <Text variant="callout" color="textSecondary">
+                  {timeOfDay(lastFeed.startedAt.toDate())}
+                </Text>
+              ) : null}
             </View>
-            <Text variant="display" numberOfLines={2} style={{ color: HERO.ink }}>
-              {day === 1 ? `Welcome, ${baby.name}!` : baby.name}
-            </Text>
-            <Text variant="callout" style={{ color: HERO.ink }}>
-              Day {day} of your journey · Born {longDate(birth)}
-            </Text>
-            <View style={styles.heroStats}>
-              <HeroStat label="Feeds today" value={String(today.feeds)} />
-              <View style={styles.heroStatDivider} />
-              <HeroStat label="Diapers" value={String(today.diapers)} />
-              <View style={styles.heroStatDivider} />
-              <HeroStat label="Sleep" value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} />
-            </View>
-          </BrandGradient>
+          </DashRing>
+          <View style={styles.legend} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <LegendDot tone={BABY_LOOK.feeding.tone} label="Feed" />
+            <LegendDot tone={BABY_LOOK.sleep.tone} label="Sleep" />
+            <LegendDot tone={BABY_LOOK.diaper.tone} label="Diaper" />
+          </View>
+          <Text variant="callout" color="textSecondary" align="center">
+            Day {day} · Born {longDate(birth)}
+          </Text>
         </View>
-
-        {/* The assistant (not in the bottom bar: five tabs). */}
-        <AskCard hint="Questions about feeds, sleep, nappies or your recovery." />
 
         {runningFeed ? <RunningTimerCard activity={runningFeed} /> : null}
         {runningSleep ? <RunningTimerCard activity={runningSleep} /> : null}
 
         {/* Quick log */}
-        <View>
-          <SectionHeader title="Log" />
-          <View style={styles.shortcuts}>
-            <Shortcut icon="nutrition-outline" label="Feed" onPress={() => open({ kind: 'feeding' })} />
-            <Shortcut icon="water-outline" label="Diaper" onPress={() => open({ kind: 'diaper' })} />
-            <Shortcut icon="moon-outline" label="Sleep" onPress={() => open({ kind: 'sleep' })} />
-            <Shortcut icon="scale-outline" label="Growth" onPress={() => open({ kind: 'growth' })} />
-          </View>
-        </View>
+        <TileGrid columns={4}>
+          <PastelTile {...BABY_LOOK.feeding} label="Feed" accessibilityLabel="Log feed" onPress={() => open({ kind: 'feeding' })} />
+          <PastelTile {...BABY_LOOK.diaper} label="Diaper" accessibilityLabel="Log diaper" onPress={() => open({ kind: 'diaper' })} />
+          <PastelTile {...BABY_LOOK.sleep} label="Sleep" accessibilityLabel="Log sleep" onPress={() => open({ kind: 'sleep' })} />
+          <PastelTile {...BABY_LOOK.growth} label="Growth" accessibilityLabel="Log growth" onPress={() => open({ kind: 'growth' })} />
+        </TileGrid>
 
-        {/* Since last */}
-        <View style={styles.since}>
-          <Card style={styles.sinceCard}>
-            <Text variant="caption" color="textMuted">
-              Last feed
+        {/* Today's totals */}
+        <View>
+          <SectionHeader title="Today" />
+          <View style={styles.stats}>
+            <StatTile value={String(today.feeds)} label={today.feeds === 1 ? 'feed' : 'feeds'} tone={BABY_LOOK.feeding.tone} />
+            <StatTile value={String(today.diapers)} label={today.diapers === 1 ? 'diaper' : 'diapers'} tone={BABY_LOOK.diaper.tone} />
+            <StatTile value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} label="sleep" tone={BABY_LOOK.sleep.tone} />
+          </View>
+          {lastDiaper ? (
+            <Text variant="callout" color="textSecondary" style={styles.lastDiaper}>
+              Last diaper {formatAgo(lastDiaper.startedAt.toDate(), now)}
             </Text>
-            <Text variant="headline">{runningFeed ? 'Feeding now' : lastFeed ? formatAgo(lastFeed.startedAt.toDate(), now) : '—'}</Text>
-          </Card>
-          <Card style={styles.sinceCard}>
-            <Text variant="caption" color="textMuted">
-              Last diaper
-            </Text>
-            <Text variant="headline">{lastDiaper ? formatAgo(lastDiaper.startedAt.toDate(), now) : '—'}</Text>
-          </Card>
+          ) : null}
         </View>
 
         {/* Recent */}
         <View>
-          <SectionHeader title="Recent" action={recent.length ? 'See all' : undefined} onAction={() => router.push('/baby/(tabs)/timeline')} />
-          <Card padded={false}>
-            {recent.length ? (
-              recent.map((e, i) => (
-                <View key={e.key} style={i < recent.length - 1 ? styles.divider : undefined}>
+          <SectionHeader title="Recent" action={recent.length ? 'See all' : undefined} onAction={openJournal} />
+          {recent.length ? (
+            <View style={styles.list}>
+              {recent.map((e) => (
+                <Card key={e.key} padded={false}>
                   <EntryRow entry={e} onPress={(x) => open(x.target)} onOptions={options.show} />
-                </View>
-              ))
-            ) : (
+                </Card>
+              ))}
+            </View>
+          ) : (
+            <Card>
               <EmptyState icon="time-outline" title="Nothing logged yet" body="Tap Feed, Diaper or Sleep above — it takes a few seconds." />
-            )}
-          </Card>
+            </Card>
+          )}
         </View>
-      </ScrollView>
+
+        <AskCard hint="Questions about feeds, sleep, diapers or your recovery." />
+      </Screen>
 
       {sheets}
       {options.element}
-    </View>
+    </>
   );
 }
 
-function HeroStat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text variant="caption" style={{ color: HERO.ink }}>
-        {label}
-      </Text>
-      <Text variant="calloutMedium" numberOfLines={1} tabular style={{ color: HERO.ink }}>
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-function Shortcut({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function LegendDot({ tone, label }: { tone: Tone; label: string }) {
   const { colors } = useTheme();
   return (
-    <PressableScale onPress={onPress} scaleTo={0.94} accessibilityLabel={`Log ${label.toLowerCase()}`} style={shortcutStyles.item}>
-      <View style={[shortcutStyles.circle, { backgroundColor: colors.primaryLight }]}>
-        <Icon name={icon} size={22} color={colors.primaryDark} />
-      </View>
-      <Text variant="caption" color="textSecondary" numberOfLines={1}>
+    <View style={styles.legendItem}>
+      <View style={[styles.dot, { backgroundColor: colors[TONES[tone].mid] }]} />
+      <Text variant="footnote" color="textSecondary">
         {label}
       </Text>
-    </PressableScale>
+    </View>
   );
 }
 
-const shortcutStyles = StyleSheet.create({
-  item: { flex: 1, alignItems: 'center', gap: SPACE.sm },
-  circle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+const styles = StyleSheet.create({
+  hero: { alignItems: 'center', gap: SPACE.md },
+  center: { width: 188, height: 188, borderRadius: 94, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.md },
+  legend: { flexDirection: 'row', gap: SPACE.lg },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs + 2 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  stats: { flexDirection: 'row', gap: SPACE.sm + 2 },
+  lastDiaper: { marginTop: SPACE.md },
+  list: { gap: SPACE.sm + 2 },
 });
-
-const makeStyles = ({ colors, isDark }: Theme) =>
-  StyleSheet.create({
-    root: { flex: 1 },
-    body: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge, gap: SPACE.xxl },
-    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: BABY_GRADIENT[1], ...elevation(isDark, 2) },
-    hero: { gap: SPACE.sm, padding: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
-    heroChip: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: SPACE.sm,
-      paddingVertical: 3,
-      borderRadius: RADIUS.pill,
-      backgroundColor: HERO.pill,
-    },
-    heroStats: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: SPACE.md,
-      marginTop: SPACE.md,
-      paddingTop: SPACE.lg,
-      borderTopWidth: StyleSheet.hairlineWidth * 2,
-      borderTopColor: HERO.line,
-    },
-    heroStatDivider: { width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', backgroundColor: HERO.line },
-    shortcuts: { flexDirection: 'row', justifyContent: 'space-between' },
-    since: { flexDirection: 'row', gap: SPACE.md, marginTop: -SPACE.md },
-    sinceCard: { flex: 1, gap: 2 },
-    divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  });

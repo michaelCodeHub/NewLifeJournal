@@ -1,16 +1,17 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Icon, IconName } from '../../components/ui/Icon';
 import { Timestamp } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { usePregnancy } from '../../context/PregnancyContext';
-import { SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { SPACE, Theme, useThemedStyles } from '../../context/ThemeContext';
 import { addKickSession, subscribeToKickSessions, deleteKickSession } from '../../services/firebase/kickCounterService';
 import type { KickSession } from '../../types/pregnancy';
 import {
   Button,
   Card,
   ConfirmSheet,
+  DashRing,
+  DuoIcon,
   EmptyState,
   IconButton,
   IconTile,
@@ -49,7 +50,6 @@ const GOAL = 10;
 export default function KickCounterScreen() {
   const toast = useToast();
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
   const { user } = useAuth();
   const { pregnancy, loading, getCurrentWeek } = usePregnancy();
 
@@ -202,32 +202,32 @@ export default function KickCounterScreen() {
   return (
     <Screen
       header={{ variant: 'bar', title: 'Kick counter' }}
-      contentStyle={{ paddingTop: SPACE.xl }}
+      hills={{ tone: 'rose', height: 440 }}
     >
       <View style={styles.hero}>
         <PulseButton
-          color="plum"
+          tone="rose"
+          ring={<DashRing size={268} width={16} tones={Array.from({ length: GOAL }, (_, i) => (i < count ? 'rose' : null))} />}
+          size={196}
           active={active}
           onPress={handleTap}
           accessibilityLabel={active ? `Count a movement. ${count} counted so far` : 'Start counting movements'}
         >
+          <DuoIcon name="footsteps-outline" size={active ? 34 : 48} shape="primaryMid" />
           {active ? (
             <>
-              <Text variant="display" color="onPrimary" tabular>
+              <Text variant="numberLarge" tabular>
                 {count}
               </Text>
-              <Text variant="caption" color="onPrimary" align="center">
-                Tap for each movement
+              <Text variant="footnote" color="textSecondary" align="center">
+                {count >= GOAL ? 'kicks counted' : `of ${GOAL} kicks`}
               </Text>
             </>
           ) : (
             <>
-              <Icon name="footsteps-outline" size={32} color={colors.onPrimary} />
-              <Text variant="headline" color="onPrimary">
-                Start
-              </Text>
-              <Text variant="caption" color="onPrimary" align="center">
-                Tap to begin counting
+              <Text variant="title2">Start</Text>
+              <Text variant="footnote" color="textSecondary" align="center">
+                Tap to begin
               </Text>
             </>
           )}
@@ -236,7 +236,7 @@ export default function KickCounterScreen() {
 
       <Card style={styles.guide}>
         <View style={styles.guideTop}>
-          <IconTile name="footsteps-outline" tone="plum" size={36} />
+          <IconTile name="footsteps-outline" tone="rose" />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="headline">{active ? `${Math.min(count, GOAL)} of ${GOAL} movements` : 'How it works'}</Text>
             <Text variant="footnote" color="textSecondary">
@@ -246,7 +246,7 @@ export default function KickCounterScreen() {
         </View>
         {active ? (
           <View style={{ gap: SPACE.sm }}>
-            <ProgressBar value={count / GOAL} tone="plum" />
+            <ProgressBar value={count / GOAL} tone="rose" />
             {goalReachedInSec !== null ? (
               <Pill tone="green" icon="checkmark-circle" label={`Goal reached in ${formatShort(goalReachedInSec)}`} />
             ) : null}
@@ -262,13 +262,14 @@ export default function KickCounterScreen() {
       {active && startedAt !== null ? (
         <>
           <StatsCard
+            tone="rose"
             items={[
-              { label: 'Movements', value: String(count) },
-              { label: 'Elapsed', value: <ElapsedText startedAt={startedAt} variant="headline" /> },
+              { label: 'Kicks', value: String(count) },
+              { label: 'Elapsed', value: <ElapsedText startedAt={startedAt} variant="title2" /> },
               {
-                label: 'Last movement',
+                label: 'Last kick',
                 value:
-                  lastKickAt !== null ? <ElapsedText startedAt={lastKickAt} variant="headline" format={formatAgo} /> : '—',
+                  lastKickAt !== null ? <ElapsedText startedAt={lastKickAt} variant="title2" format={formatAgo} /> : '—',
               },
             ]}
           />
@@ -287,7 +288,7 @@ export default function KickCounterScreen() {
         <>
           {lastSession && lastSession.kickCount < GOAL ? (
             <Card tone="tinted" tint="orangeTint" style={styles.guideTop}>
-              <IconTile name="alert-circle-outline" tone="orange" size={36} />
+              <IconTile name="alert-circle-outline" tone="orange" />
               <Text variant="footnote" color="textSecondary" style={{ flex: 1 }}>
                 Your last session had {lastSession.kickCount} {lastSession.kickCount === 1 ? 'movement' : 'movements'}. If your baby
                 is moving less than usual, call your doctor or labor ward now — don't wait until tomorrow.
@@ -301,7 +302,7 @@ export default function KickCounterScreen() {
               <Card>
                 <DayBars
                   bars={week}
-                  color="plum"
+                  tone="rose"
                   accessibilityLabel={`Kicks per day, last 7 days: ${week.map((d) => d.value).join(', ')}`}
                 />
               </Card>
@@ -310,6 +311,7 @@ export default function KickCounterScreen() {
 
           {summary ? (
             <StatsCard
+            tone="rose"
               items={[
                 { label: 'Sessions', value: String(summary.n) },
                 { label: 'Avg movements', value: String(summary.avgKicks) },
@@ -326,7 +328,7 @@ export default function KickCounterScreen() {
               <Card>
                 <EmptyState
                   icon="footsteps-outline"
-                  tone="plum"
+                  tone="rose"
                   title="No sessions yet"
                   body="Your saved kick counts will appear here, so you can spot changes in your baby's pattern."
                 />

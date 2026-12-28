@@ -150,15 +150,15 @@ export const buildBirthPlanHtml = (
 <head>
 <meta charset="utf-8" />
 <style>
-  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #333; padding: 32px; }
-  h1 { color: #4a9498; font-size: 26px; margin-bottom: 2px; }
-  .date { color: #888; font-size: 13px; margin-bottom: 24px; }
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #1C1720; padding: 32px; }
+  h1 { color: #1C1720; font-size: 26px; margin-bottom: 2px; }
+  .date { color: #6B6271; font-size: 13px; margin-bottom: 24px; }
   section { margin-bottom: 20px; page-break-inside: avoid; }
-  h2 { color: #81bec1; font-size: 18px; border-bottom: 2px solid #E0F2F3; padding-bottom: 4px; }
+  h2 { color: #9C1F45; font-size: 18px; border-bottom: 2px solid #FFE0E6; padding-bottom: 4px; }
   ul { margin: 8px 0; padding-left: 22px; }
   li { margin-bottom: 4px; font-size: 14px; }
-  .empty { color: #aaa; font-style: italic; font-size: 14px; }
-  .notes { font-size: 14px; background: #f6fbfb; padding: 8px 10px; border-radius: 6px; }
+  .empty { color: #6B6271; font-style: italic; font-size: 14px; }
+  .notes { font-size: 14px; background: #F6F0F1; padding: 8px 10px; border-radius: 6px; }
 </style>
 </head>
 <body>

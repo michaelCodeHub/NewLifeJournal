@@ -135,8 +135,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundImage": "./assets/adaptive-icon-background.png",
-        "backgroundColor": "#3AA3A9"
+        "backgroundColor": "#F4587F"
       },
       "package": "com.zamevi.app",
       "googleServicesFile": "./google-services.json",
@@ -156,12 +155,12 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120,
+          "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#3AA3A9",
+          "backgroundColor": "#FFFBFA",
           "dark": {
-            "image": "./assets/splash-icon.png",
-            "backgroundColor": "#0B1011"
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#141117"
           }
         }
       ],

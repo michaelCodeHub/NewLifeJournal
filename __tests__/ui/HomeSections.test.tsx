@@ -39,13 +39,11 @@ describe('Coming up', () => {
 });
 
 describe('For you this week', () => {
-  it('shows two body notes and a tip for today', async () => {
+  it('shows two body notes', async () => {
     await wrap(<ForYouThisWeek weekInfo={WEEK_INFO} loading={false} onMore={jest.fn()} />);
     expect(screen.getByText('You may notice Braxton Hicks')).toBeOnTheScreen();
     expect(screen.getByText('Your bump is growing fast')).toBeOnTheScreen();
     expect(screen.queryByText('Third note')).toBeNull();
-    expect(screen.getByText('Tip for today')).toBeOnTheScreen();
-    expect(screen.getByText('Drink plenty of water')).toBeOnTheScreen();
   });
 
   it('hides itself when the week has nothing for you', async () => {

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme, RADIUS, SPACE } from '../../context/ThemeContext';
-import { Card, EmptyState, IconTile, ListRow, SectionHeader, Skeleton, Text } from '../ui';
+import { useTheme, SPACE } from '../../context/ThemeContext';
+import { Card, EmptyState, ListRow, SectionHeader, Skeleton, Text } from '../ui';
 import type { WeekInfo } from '../../services/firebase/weekInfoService';
 import type { HospitalVisit, Milestone, Symptom } from '../../types';
-import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry, ENTRY_TONE } from '../../lib/homeFeed';
+import { nextAppointment, recentEntries, relativeDay, type RecentEntry, ENTRY_TONE } from '../../lib/homeFeed';
 
 /**
  * The lower half of the pregnancy Home, all from data the app already has:
@@ -38,7 +38,7 @@ export function ComingUp({
           <ListRow
             icon={next.icon}
             tile
-            tone="green"
+            tone={ENTRY_TONE.visit}
             title={next.title}
             subtitle={`${longDay(next.date)} · ${relativeDay(next.date)}`}
             onPress={onOpenVisits}
@@ -48,7 +48,7 @@ export function ComingUp({
           <ListRow
             icon="calendar-outline"
             tile
-            tone="green"
+            tone={ENTRY_TONE.visit}
             title="No appointment saved"
             subtitle="Add your next visit and it will show here"
             onPress={onAddVisit}
@@ -57,7 +57,7 @@ export function ComingUp({
           />
         )}
         {usual ? (
-          <ListRow icon="clipboard-outline" tile tone="blue" title="Usually around this week" subtitle={usual} chevron={false} last />
+          <ListRow icon="clipboard-outline" tile tone="green" title="Usually around this week" subtitle={usual} chevron={false} last />
         ) : null}
       </Card>
     </View>
@@ -77,8 +77,7 @@ export function ForYouThisWeek({
 }) {
   const { colors } = useTheme();
   const changes = weekInfo?.motherChanges.slice(0, 2) ?? [];
-  const tip = weekInfo ? tipOfTheDay(weekInfo.tips) : null;
-  if (!loading && changes.length === 0 && !tip) return null;
+  if (!loading && changes.length === 0) return null;
 
   return (
     <View>
@@ -90,32 +89,15 @@ export function ForYouThisWeek({
             <Skeleton width="65%" />
           </View>
         ) : (
-          <View style={{ gap: SPACE.md }}>
-            {changes.length > 0 ? (
-              <View style={{ gap: SPACE.sm }}>
-                {changes.map((item, i) => (
-                  <View key={i} style={styles.bullet}>
-                    <View style={[styles.dot, { backgroundColor: colors.plum }]} />
-                    <Text variant="body" color="textSecondary" style={{ flex: 1 }}>
-                      {item}
-                    </Text>
-                  </View>
-                ))}
+          <View style={{ gap: SPACE.sm }}>
+            {changes.map((item, i) => (
+              <View key={i} style={styles.bullet}>
+                <View style={[styles.dot, { backgroundColor: colors.plum }]} />
+                <Text variant="body" color="textSecondary" style={{ flex: 1 }}>
+                  {item}
+                </Text>
               </View>
-            ) : null}
-            {tip ? (
-              <View style={[styles.tip, { backgroundColor: colors.surface }]}>
-                <IconTile name="sparkles-outline" tone="plum" size={30} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text variant="caption" color="plum">
-                    Tip for today
-                  </Text>
-                  <Text variant="callout" color="textPrimary">
-                    {tip}
-                  </Text>
-                </View>
-              </View>
-            ) : null}
+            ))}
           </View>
         )}
       </Card>
@@ -171,7 +153,7 @@ export function RecentlyLogged({
             body={
               afterBirth
                 ? "Nothing was logged during the pregnancy. Your baby's journal above is where new entries go."
-                : 'Symptoms, visits and milestones you log will show up here. Start with a shortcut above.'
+                : 'Symptoms, visits and milestones you log will show up here. Tap the plus to add your first one.'
             }
           />
         </Card>
@@ -183,5 +165,4 @@ export function RecentlyLogged({
 const styles = StyleSheet.create({
   bullet: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.sm },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
-  tip: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, padding: SPACE.md, borderRadius: RADIUS.md },
 });

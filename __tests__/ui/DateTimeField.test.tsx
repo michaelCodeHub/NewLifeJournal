@@ -108,7 +108,7 @@ describe('DateTimeField (Android, Material 3 date + time dialogs)', () => {
     const dialog = hostOf('DatePickerDialog');
     expect(dialog.props.initialDate).toBe('2026-11-17T00:00:00.000Z');
     expect(dialog.props.selectableDates).toEqual({ start: MIN, end: MAX });
-    expect(dialog.props.elementColors.selectedDayContainerColor).toBe(LIGHT_COLORS.primaryDark);
+    expect(dialog.props.elementColors.selectedDayContainerColor).toBe(LIGHT_COLORS.action);
 
     await fireEvent(dialog, 'dateSelected', new Date('2026-11-12T00:00:00.000Z'));
     expect(hosts('DatePickerDialog')).toHaveLength(0);
@@ -127,7 +127,7 @@ describe('DateTimeField (Android, Material 3 date + time dialogs)', () => {
     const dialog = hostOf('TimePickerDialog');
     expect(dialog.props.is24Hour).toBe(uses24);
     expect(dialog.props.initialDate).toBe(VALUE.toISOString());
-    expect(dialog.props.elementColors.selectorColor).toBe(LIGHT_COLORS.primaryDark);
+    expect(dialog.props.elementColors.selectorColor).toBe(LIGHT_COLORS.action);
   });
 
   it('falls back to the locale when the device setting is unknown', () => {

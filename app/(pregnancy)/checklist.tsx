@@ -13,6 +13,7 @@ import {
   EmptyState,
   FieldLabel,
   HeaderAction,
+  ProgressRing,
   Screen,
   ScreenState,
   Sheet,
@@ -20,7 +21,6 @@ import {
   TextField,
   useToast,
 } from '../../components/ui';
-import { AnimatedProgress } from '../../components/prep/AnimatedProgress';
 import { CategoryHeader, ChecklistRow } from '../../components/prep/ChecklistRow';
 import { haptics } from '../../lib/haptics';
 import {
@@ -255,26 +255,22 @@ export default function ChecklistScreen() {
   const listHeader = useMemo(
     () => (
       <View style={styles.listHeader}>
-        <Card style={styles.progressCard}>
-          <View style={styles.progressTop}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="overline" color="textMuted">
-                Overall progress
-              </Text>
-              <Text variant="title2" tabular>
-                {checkedItems} of {totalItems} packed
-              </Text>
-            </View>
-            <Text variant="title2" color="primaryDark" tabular>
+        <Card tone="tinted" tint="greenTint" style={styles.progressCard}>
+          <ProgressRing value={overallProgress} tone="green" size={108}>
+            <Text variant="title2" tabular>
               {Math.round(overallProgress * 100)}%
             </Text>
+          </ProgressRing>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="title2" tabular>
+              {checkedItems} of {totalItems} ready
+            </Text>
+            <Text variant="footnote" color="textSecondary">
+              {totalItems > 0 && checkedItems === totalItems
+                ? "Everything's ready for baby."
+                : `${totalItems - checkedItems} still to get. Tap an item to check it off.`}
+            </Text>
           </View>
-          <AnimatedProgress value={overallProgress} height={8} />
-          <Text variant="footnote" color="textSecondary">
-            {totalItems > 0 && checkedItems === totalItems
-              ? "Everything's ready for baby."
-              : `${totalItems - checkedItems} still to get. Tap an item to check it off.`}
-          </Text>
         </Card>
 
         <ScrollView
@@ -417,11 +413,10 @@ export default function ChecklistScreen() {
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.md },
-    emptyWrap: { paddingHorizontal: GUTTER, paddingTop: SPACE.lg },
-    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.lg },
+    emptyWrap: { paddingHorizontal: GUTTER, paddingTop: SPACE.md },
+    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.md },
     listHeader: { gap: SPACE.lg },
-    progressCard: { gap: SPACE.md },
-    progressTop: { flexDirection: 'row', alignItems: 'flex-end', gap: SPACE.md },
+    progressCard: { flexDirection: 'row', alignItems: 'center', gap: SPACE.lg },
     chipScroll: { marginHorizontal: -GUTTER, flexGrow: 0 },
     chipRow: { paddingHorizontal: GUTTER, gap: SPACE.sm },
     chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.sm },

@@ -1,8 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme, SPACE, RADIUS } from '../../context/ThemeContext';
-import type { ThemeColors } from '../../context/ThemeContext';
-import { Text } from '../ui';
+import { Text, TONES, type Tone } from '../ui';
 
 export interface DayBar {
   label: string;
@@ -17,11 +16,11 @@ const HEIGHT = 96;
  */
 export const DayBars = memo(function DayBars({
   bars,
-  color = 'plum',
+  tone = 'plum',
   accessibilityLabel,
 }: {
   bars: DayBar[];
-  color?: keyof ThemeColors;
+  tone?: Tone;
   accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
@@ -33,8 +32,8 @@ export const DayBars = memo(function DayBars({
           <Text variant="caption" color={b.value ? 'textSecondary' : 'textMuted'} tabular>
             {b.value}
           </Text>
-          <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
-            <View style={[styles.fill, { height: `${(b.value / max) * 100}%`, backgroundColor: colors[color] as string }]} />
+          <View style={[styles.track, { backgroundColor: colors[TONES[tone].bg] }]}>
+            <View style={[styles.fill, { height: `${(b.value / max) * 100}%`, backgroundColor: colors[TONES[tone].mid] }]} />
           </View>
           <Text variant="caption" color="textMuted">
             {b.label}

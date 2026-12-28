@@ -118,11 +118,11 @@ export const HEALTH_TYPES: { value: HealthEventType; label: string; icon: IconNa
 
 /** Semantic look per kind of entry (README: one icon per feature). */
 export const BABY_LOOK = {
-  feeding: { icon: 'nutrition-outline' as IconName, tone: 'teal' as Tone },
+  feeding: { icon: 'milk' as IconName, tone: 'orange' as Tone },
   diaper: { icon: 'water-outline' as IconName, tone: 'blue' as Tone },
   sleep: { icon: 'moon-outline' as IconName, tone: 'plum' as Tone },
   growth: { icon: 'scale-outline' as IconName, tone: 'green' as Tone },
-  health: { icon: 'medical-outline' as IconName, tone: 'red' as Tone },
+  health: { icon: 'medical-outline' as IconName, tone: 'rose' as Tone },
 };
 
 const labelOf = <T extends string>(list: { value: T; label: string }[], v?: T) => list.find((x) => x.value === v)?.label;
@@ -212,6 +212,32 @@ export const formatDaySummary = (s: DaySummary): string =>
   ]
     .filter(Boolean)
     .join(' · ') || 'Nothing logged';
+
+/**
+ * What each of the day's 24 hours was mostly about, for the ring on Baby home: a feed, a
+ * diaper, or sleep (at least half the hour); null = nothing logged. A feed wins over a
+ * diaper in the same hour, because it's the one parents look for.
+ */
+export const hoursOfDay = (activities: BabyActivity[], day: Date, now = new Date()): (BabyActivity['type'] | null)[] => {
+  const start = startOfDay(day).getTime();
+  const HOUR = 60 * MIN;
+  const asleep = Array<number>(24).fill(0);
+  const out = Array<BabyActivity['type'] | null>(24).fill(null);
+  for (const a of activities) {
+    const t = a.startedAt.toMillis();
+    if (a.type === 'sleep') {
+      const end = a.endedAt ? a.endedAt.toMillis() : now.getTime();
+      for (let h = 0; h < 24; h += 1) {
+        asleep[h] += Math.max(0, Math.min(end, start + (h + 1) * HOUR) - Math.max(t, start + h * HOUR));
+      }
+      continue;
+    }
+    const h = Math.floor((t - start) / HOUR);
+    if (h < 0 || h > 23) continue;
+    if (a.type === 'feeding' || out[h] === null) out[h] = a.type;
+  }
+  return out.map((v, h) => v ?? (asleep[h] >= HOUR / 2 ? 'sleep' : null));
+};
 
 /** The most recent finished-or-running activity of a type (lists are newest first). */
 export const lastOfType = (activities: BabyActivity[], type: BabyActivity['type']) => activities.find((a) => a.type === type);

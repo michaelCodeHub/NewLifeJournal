@@ -2,27 +2,27 @@ import { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useBaby } from '../../../context/BabyContext';
-import { Theme, useThemedStyles, useTheme, SPACE, GUTTER, RADIUS } from '../../../context/ThemeContext';
+import { Theme, useThemedStyles, useTheme, SPACE, GUTTER } from '../../../context/ThemeContext';
 import {
   Button,
   Card,
+  ChipRow,
   EmptyState,
   Header,
-  HeaderAction,
-  ListRow,
   ScreenState,
-  SegmentedControl,
-  Sheet,
+  StatTile,
   Text,
+  useTabBarClearance,
 } from '../../../components/ui';
 import { BabyEntry, EntryRow, fromActivity, fromGrowth, fromHealth } from '../../../components/baby/entries';
-import { useLogSheets, LogTarget } from '../../../components/baby/useLogSheets';
+import { AddSheet } from '../../../components/AddSheet';
+import { useLogSheets } from '../../../components/baby/useLogSheets';
 import { useEntryOptions } from '../../../components/baby/useEntryOptions';
-import { BABY_LOOK, dayKey, dayLabel, formatDaySummary, summarizeDay } from '../../../lib/baby';
+import { BABY_LOOK, dayKey, dayLabel, formatDaySummary, formatMinutes, summarizeDay } from '../../../lib/baby';
 import { useNow } from '../../../hooks/useNow';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { useLoadTrace } from '../../../services/monitoring/loadTrace';
-import { AskButton } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 
 type Filter = 'all' | 'feeding' | 'diaper' | 'sleep' | 'health';
 
@@ -84,6 +84,9 @@ export default function BabyTimelineScreen() {
     }));
   }, [activities, growth, health, filter, now]);
 
+  const today = useMemo(() => summarizeDay(activities, now, now), [activities, now]);
+  const bottomClearance = useTabBarClearance();
+
   if (loading) return <ScreenState loading />;
   if (!baby) {
     return (
@@ -95,34 +98,28 @@ export default function BabyTimelineScreen() {
     );
   }
 
-  const add = (t: LogTarget) => {
-    setAddOpen(false);
-    // Let the menu sheet finish closing before the form opens.
-    setTimeout(() => open(t), 300);
-  };
-
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header
-        title="Timeline"
-        right={
-          <>
-            <AskButton />
-            <HeaderAction name="add" onPress={() => setAddOpen(true)} accessibilityLabel="Add entry" />
-          </>
-        }
+        title="Journal"
+        right={<ProfileButton />}
       />
       <SectionList
         sections={sections}
         keyExtractor={(e) => e.key}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: bottomClearance }]}
         showsVerticalScrollIndicator={false}
         initialNumToRender={14}
         windowSize={11}
         ListHeaderComponent={
           <View style={styles.listHeader}>
-            <SegmentedControl<Filter>
+            <View style={styles.stats}>
+              <StatTile value={String(today.feeds)} label={today.feeds === 1 ? 'feed today' : 'feeds today'} tone={BABY_LOOK.feeding.tone} />
+              <StatTile value={String(today.diapers)} label={today.diapers === 1 ? 'diaper' : 'diapers'} tone={BABY_LOOK.diaper.tone} />
+              <StatTile value={today.sleepMinutes ? formatMinutes(today.sleepMinutes) : '0 min'} label="sleep" tone={BABY_LOOK.sleep.tone} />
+            </View>
+            <ChipRow<Filter>
               accessibilityLabel="Show entries"
               value={filter}
               onChange={(f) => {
@@ -135,27 +132,20 @@ export default function BabyTimelineScreen() {
         }
         renderSectionHeader={({ section }) => (
           <View style={styles.dayHeader}>
-            <Text variant="overline" color={section.title === 'Today' ? 'primaryDark' : 'textMuted'}>
+            <Text variant="title2" accessibilityRole="header">
               {section.title}
             </Text>
             {filter === 'all' || filter === 'feeding' || filter === 'diaper' || filter === 'sleep' ? (
-              <Text variant="caption" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
+              <Text variant="footnote" color="textSecondary" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {section.summary}
               </Text>
             ) : null}
           </View>
         )}
-        renderItem={({ item, index, section }) => (
-          <View
-            style={[
-              styles.cardSlice,
-              index === 0 && styles.cardTop,
-              index === section.data.length - 1 && styles.cardBottom,
-              index < section.data.length - 1 && styles.cardDivider,
-            ]}
-          >
+        renderItem={({ item }) => (
+          <Card padded={false} style={styles.entry}>
             <EntryRow entry={item} onPress={(e) => open(e.target)} onOptions={options.show} />
-          </View>
+          </Card>
         )}
         ListEmptyComponent={
           <Card style={{ marginTop: SPACE.lg }}>
@@ -169,24 +159,7 @@ export default function BabyTimelineScreen() {
         }
       />
 
-      <Sheet visible={addOpen} onClose={() => setAddOpen(false)} title="Add to timeline">
-        <Card padded={false}>
-          {/* Same icon and colour as each kind's entries in the timeline (BABY_LOOK). */}
-          <ListRow icon={BABY_LOOK.feeding.icon} tile tone={BABY_LOOK.feeding.tone} title="Feed" subtitle="Breast, bottle or solids" onPress={() => add({ kind: 'feeding' })} />
-          <ListRow icon={BABY_LOOK.diaper.icon} tile tone={BABY_LOOK.diaper.tone} title="Diaper" subtitle="Wet, dirty or both" onPress={() => add({ kind: 'diaper' })} />
-          <ListRow icon={BABY_LOOK.sleep.icon} tile tone={BABY_LOOK.sleep.tone} title="Sleep" subtitle="Start a timer or log a nap" onPress={() => add({ kind: 'sleep' })} />
-          <ListRow icon={BABY_LOOK.growth.icon} tile tone={BABY_LOOK.growth.tone} title="Growth" subtitle="Weight, length, head" onPress={() => add({ kind: 'growth' })} />
-          <ListRow
-            icon={BABY_LOOK.health.icon}
-            tile
-            tone={BABY_LOOK.health.tone}
-            title="Health"
-            subtitle="Vaccine, checkup, illness, medicine"
-            last
-            onPress={() => add({ kind: 'health' })}
-          />
-        </Card>
-      </Sheet>
+      <AddSheet mode="baby" visible={addOpen} onClose={() => setAddOpen(false)} />
 
       {sheets}
       {options.element}
@@ -194,21 +167,19 @@ export default function BabyTimelineScreen() {
   );
 }
 
-const makeStyles = ({ colors }: Theme) =>
+const makeStyles = (_: Theme) =>
   StyleSheet.create({
     root: { flex: 1 },
-    listContent: { paddingHorizontal: GUTTER, paddingBottom: SPACE.huge },
-    listHeader: { paddingTop: SPACE.sm, marginBottom: SPACE.sm },
+    listContent: { paddingHorizontal: GUTTER },
+    listHeader: { gap: SPACE.lg, paddingTop: SPACE.sm, marginBottom: SPACE.sm },
     dayHeader: {
       flexDirection: 'row',
       alignItems: 'baseline',
       justifyContent: 'space-between',
       gap: SPACE.md,
       paddingTop: SPACE.xl,
-      paddingBottom: SPACE.sm,
+      paddingBottom: SPACE.md,
     },
-    cardSlice: { backgroundColor: colors.card },
-    cardTop: { borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg },
-    cardBottom: { borderBottomLeftRadius: RADIUS.lg, borderBottomRightRadius: RADIUS.lg },
-    cardDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    entry: { marginBottom: SPACE.sm + 2 },
+    stats: { flexDirection: 'row', gap: SPACE.sm + 2 },
   });

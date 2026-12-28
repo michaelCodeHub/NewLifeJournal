@@ -1,10 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
-import { Icon, IconName } from '../../components/ui/Icon';
 import { Timestamp } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { usePregnancy } from '../../context/PregnancyContext';
-import { SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { cornerCurveStyle, RADIUS, SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
 import {
   saveContractionSession,
   subscribeToContractionSessions,
@@ -18,10 +17,13 @@ import {
   Button,
   Card,
   ConfirmSheet,
+  DuoIcon,
   EmptyState,
+  Icon,
   IconButton,
   IconTile,
   ListRow,
+  ProgressBar,
   Screen,
   ScreenState,
   SectionHeader,
@@ -290,29 +292,35 @@ export default function ContractionTimerScreen() {
 
   const inSession = sessionStart !== null;
   const timing = activeStart !== null;
+  // Bars compare the contractions with each other; a minute is the least a full bar means.
+  const longest = Math.max(60, ...contractions.map((c) => c.durationSeconds));
 
   return (
     <Screen
       header={{ variant: 'bar', title: 'Contraction timer' }}
-      contentStyle={{ paddingTop: SPACE.xl }}
+      hills={{ tone: 'plum', height: 400 }}
     >
       {show511 ? (
-        <Card tone="tinted" tint="redTint" style={styles.alert} accessibilityRole="alert" accessibilityLiveRegion="assertive">
-          <IconTile name="alert-circle" tone="red" size={40} />
+        <View
+          style={[styles.alert, cornerCurveStyle(), { backgroundColor: colors.red }]}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          <Icon name="alert-circle" size={28} color={colors.onRed} />
           <View style={styles.alertText}>
-            <Text variant="headline" color="red">
+            <Text variant="title2" color="onRed">
               Time to call
             </Text>
-            <Text variant="callout">
+            <Text variant="callout" color="onRed">
               Contractions have come every 5 minutes or less, lasting a minute or more, for an hour. Call your doctor or labor ward.
             </Text>
           </View>
-        </Card>
+        </View>
       ) : null}
 
       <View style={styles.hero}>
         <PulseButton
-          color={timing ? 'red' : 'primaryDark'}
+          tone="plum"
           active={timing}
           onPress={handleTap}
           accessibilityLabel={timing ? 'Contraction ended' : 'Contraction started'}
@@ -320,18 +328,18 @@ export default function ContractionTimerScreen() {
         >
           {timing && activeStart !== null ? (
             <>
-              <ElapsedText startedAt={activeStart} variant="display" color="onPrimary" />
-              <Text variant="caption" color="onPrimary" align="center">
+              <ElapsedText startedAt={activeStart} variant="display" />
+              <Text variant="footnote" color="textSecondary" align="center">
                 Tap when it ends
               </Text>
             </>
           ) : (
             <>
-              <Icon name="play" size={30} color={colors.onPrimary} />
-              <Text variant="headline" color="onPrimary">
+              <DuoIcon name="timer-outline" size={48} shape="plumMid" />
+              <Text variant="title2">
                 Start
               </Text>
-              <Text variant="caption" color="onPrimary" align="center">
+              <Text variant="footnote" color="textSecondary" align="center">
                 Tap when one begins
               </Text>
             </>
@@ -341,7 +349,7 @@ export default function ContractionTimerScreen() {
         {inSession ? (
           <View style={styles.phase}>
             {timing ? (
-              <Text variant="calloutMedium" color="red">
+              <Text variant="bodyMedium">
                 Contraction in progress
               </Text>
             ) : live.lastEndedAt !== null ? (
@@ -360,7 +368,7 @@ export default function ContractionTimerScreen() {
         <>
           <StatsCard
             items={[
-              { label: 'Session', value: <ElapsedText startedAt={sessionStart} variant="headline" /> },
+              { label: 'Session', value: <ElapsedText startedAt={sessionStart} variant="title2" /> },
               { label: 'Avg length', value: live.avgDuration ? formatShort(live.avgDuration) : '—' },
               { label: 'Avg apart', value: live.avgInterval ? formatShort(live.avgInterval) : '—' },
             ]}
@@ -384,20 +392,20 @@ export default function ContractionTimerScreen() {
               <SectionHeader
                 title={`${contractions.length} contraction${contractions.length === 1 ? '' : 's'} this session`}
               />
-              <Card padded={false}>
-                {live.newestFirst.map(({ c, n, apart, rest }, i) => (
-                  <ListRow
-                    key={c.startTime.toMillis()}
-                    icon="pulse-outline"
-                    title={`${formatShort(c.durationSeconds)} long`}
-                    subtitle={
-                      formatTimeOfDay(c.startTime.toDate()) +
-                      (apart !== undefined ? ` · ${formatShort(Math.round(apart))} apart` : '') +
-                      (rest !== undefined ? ` · ${formatShort(Math.round(rest))} rest` : '')
-                    }
-                    value={`#${n}`}
-                    last={i === live.newestFirst.length - 1}
-                  />
+              <Card style={styles.sessionList}>
+                {live.newestFirst.map(({ c, n, apart, rest }) => (
+                  <View key={c.startTime.toMillis()} accessible style={styles.sessionRow}>
+                    <View style={styles.sessionTop}>
+                      <Text variant="bodyMedium">{`${formatShort(c.durationSeconds)} long`}</Text>
+                      <Text variant="footnote" color="textSecondary">{`#${n}`}</Text>
+                    </View>
+                    <ProgressBar value={c.durationSeconds / longest} tone="plum" height={10} />
+                    <Text variant="footnote" color="textSecondary">
+                      {formatTimeOfDay(c.startTime.toDate()) +
+                        (apart !== undefined ? ` · ${formatShort(Math.round(apart))} apart` : '') +
+                        (rest !== undefined ? ` · ${formatShort(Math.round(rest))} rest` : '')}
+                    </Text>
+                  </View>
                 ))}
               </Card>
             </View>
@@ -406,7 +414,7 @@ export default function ContractionTimerScreen() {
       ) : (
         <>
           <Card style={styles.explainer}>
-            <IconTile name="information-circle-outline" tone="teal" size={36} />
+            <IconTile name="timer-outline" tone="plum" />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="headline">How it works</Text>
               <Text variant="callout" color="textSecondary">
@@ -425,7 +433,7 @@ export default function ContractionTimerScreen() {
               <Card>
                 <EmptyState
                   icon="timer-outline"
-                  tone="red"
+                  tone="plum"
                   title="No sessions yet"
                   body="Saved contraction sessions appear here with their average length and spacing."
                 />
@@ -498,9 +506,12 @@ const HistoryRow = memo(function HistoryRow({
 
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
-    alert: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md },
+    alert: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md, padding: SPACE.lg + 2, borderRadius: RADIUS.xl },
+    sessionList: { gap: SPACE.lg },
+    sessionRow: { gap: SPACE.sm },
+    sessionTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
     alertText: { flex: 1, gap: SPACE.xs },
-    hero: { alignItems: 'center', gap: SPACE.xs },
+    hero: { alignItems: 'center', gap: SPACE.md },
     phase: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, minHeight: 20 },
     explainer: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md },
   });

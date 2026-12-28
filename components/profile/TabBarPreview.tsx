@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
-import { Card, Text } from '../ui';
+import { RADIUS, SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { Text } from '../ui';
 import { Icon } from '../ui/Icon';
 import type { SlotItem } from '../../constants/tabBar';
 
@@ -16,25 +16,34 @@ export function TabBarPreview({ slots }: { slots: [SlotItem, SlotItem] }) {
   const items = [
     { key: 'home', label: 'Home', icon: 'home-outline' as const, chosen: false },
     ...slots.map((s) => ({ key: s.id, label: s.title, icon: s.icon, chosen: true })),
+    { key: 'chat', label: 'Ask', icon: 'sparkles-outline' as const, chosen: false },
     { key: 'tools', label: 'Tools', icon: 'grid-outline' as const, chosen: false },
-    { key: 'profile', label: 'Profile', icon: 'person-circle-outline' as const, chosen: false },
   ];
   return (
-    <Card style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {items.map((i) => (
         <View key={i.key} style={styles.item} testID={`bar-preview-${i.key}`}>
-          <Icon name={i.icon} size={22} color={i.chosen ? colors.primaryDark : colors.textMuted} />
-          <Text variant="caption" color={i.chosen ? 'primaryDark' : 'textMuted'} numberOfLines={1} align="center">
+          <View style={[styles.icon, i.chosen && { backgroundColor: colors.primary }]}>
+            <Icon name={i.icon} size={22} color={i.chosen ? colors.onRose : colors.tabBarIcon} />
+          </View>
+          <Text variant="caption" color="tabBarIcon" numberOfLines={1} adjustsFontSizeToFit align="center">
             {i.label}
           </Text>
         </View>
       ))}
-    </Card>
+    </View>
   );
 }
 
-const makeStyles = (_t: Theme) =>
+const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    bar: { flexDirection: 'row', paddingVertical: SPACE.md, paddingHorizontal: SPACE.xs },
+    bar: {
+      flexDirection: 'row',
+      paddingVertical: SPACE.md,
+      paddingHorizontal: SPACE.sm,
+      borderRadius: RADIUS.xl,
+      backgroundColor: colors.tabBar,
+    },
+    icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
     item: { flex: 1, alignItems: 'center', gap: SPACE.xs, paddingHorizontal: 2 },
   });

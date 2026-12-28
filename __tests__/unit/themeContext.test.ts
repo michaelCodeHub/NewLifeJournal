@@ -20,9 +20,9 @@ const themes: [string, ThemeColors][] = [
 ];
 
 describe('brand', () => {
-  it('uses the exact logo teal as the brand primary in both themes', () => {
-    expect(LIGHT_COLORS.primary.toLowerCase()).toBe('#3aa3a9');
-    expect(DARK_COLORS.primary).toBe(LIGHT_COLORS.primary);
+  it('uses the logo rose as the brand primary, a touch lighter in dark mode', () => {
+    expect(LIGHT_COLORS.primary.toLowerCase()).toBe('#f4587f');
+    expect(luminance(DARK_COLORS.primary)).toBeGreaterThan(luminance(LIGHT_COLORS.primary));
   });
 
   it('uses a white surface in light mode and a dark canvas in dark mode', () => {
@@ -71,9 +71,9 @@ describe.each(themes)('%s theme contrast (WCAG AA)', (_name, c) => {
 });
 
 describe('type scale', () => {
-  it('every step uses an Inter face and a line height larger than the size', () => {
+  it('every step uses an Outfit face and a line height larger than the size', () => {
     for (const step of Object.values(TYPE)) {
-      expect(String(step.fontFamily)).toMatch(/^Inter_/);
+      expect(String(step.fontFamily)).toMatch(/^Outfit_/);
       expect(step.lineHeight!).toBeGreaterThan(step.fontSize!);
     }
   });

@@ -4,9 +4,9 @@ import { tabTransition } from '../../../constants/navigation';
 import { useTheme } from '../../../context/ThemeContext';
 
 /**
- * Every tab route is registered here; the bar draws Home · two chosen slots · Tools ·
- * Profile (QA F-05, components/TabBar.tsx). Unpinned tabs and Ask stay reachable
- * (Tools → Views, the ✨ button, links). Never hide a tab with `href: null`.
+ * Every tab route is registered here; the floating bar draws Home · two chosen slots · Ask ·
+ * Tools and the plus button (QA F-05, components/TabBar.tsx). Profile (the round button at the
+ * top) and unpinned tabs (Tools → Views, links) stay reachable. Never hide a tab with `href: null`.
  */
 export default function BabyTabsLayout() {
   const { colors } = useTheme();
@@ -22,7 +22,7 @@ export default function BabyTabsLayout() {
       }}
     >
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
-      <Tabs.Screen name="timeline" options={{ title: 'Timeline' }} />
+      <Tabs.Screen name="timeline" options={{ title: 'Journal' }} />
       <Tabs.Screen name="community" options={{ title: 'Community' }} />
       <Tabs.Screen name="tools" options={{ title: 'Tools' }} />
       <Tabs.Screen name="chat" options={{ title: 'Ask' }} />

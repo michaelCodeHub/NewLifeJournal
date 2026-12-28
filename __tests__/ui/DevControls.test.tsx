@@ -38,7 +38,7 @@ describe('dev-controls route', () => {
     // 5 switches + (theme + 7 segmented cases) on the iOS path that Jest resolves.
     // 5 switches + 26 checkmark items inside the 4 native menus (4 + 3 + 10 + 9).
     expect(screen.container.queryAll((n) => n.type === 'ExpoUI.Toggle')).toHaveLength(5 + 26);
-    expect(screen.container.queryAll((n) => n.type === 'ExpoUI.Picker')).toHaveLength(8);
+    expect(screen.container.queryAll((n) => n.props.accessibilityRole === 'tablist')).toHaveLength(8);
     expect(screen.getByText('Blood pressure readings over time')).toBeOnTheScreen();
     // Kit gallery (Part C): every restyled component is on the page.
     for (const text of ['Kit components', 'Plain card', 'Nothing logged yet', 'Show toast', 'Open sheet']) {

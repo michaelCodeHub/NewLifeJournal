@@ -308,14 +308,12 @@ function Separator() {
 
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
-    list: { paddingHorizontal: GUTTER, paddingTop: SPACE.lg, paddingBottom: SPACE.xl },
+    list: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.xl },
     header: { gap: SPACE.md, marginBottom: SPACE.md },
     original: {
       gap: SPACE.sm,
-      padding: SPACE.md,
-      borderRadius: RADIUS.md,
-      borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.border,
+      padding: SPACE.lg,
+      borderRadius: RADIUS.xl,
       backgroundColor: colors.surface,
     },
     originalAuthor: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
@@ -324,8 +322,8 @@ const makeStyles = ({ colors }: Theme) =>
       flex: 1,
       gap: 2,
       paddingHorizontal: SPACE.md,
-      paddingVertical: SPACE.sm,
-      borderRadius: RADIUS.md,
+      paddingVertical: SPACE.sm + 2,
+      borderRadius: RADIUS.lg,
       backgroundColor: colors.surfaceSecondary,
     },
     bubbleHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, minHeight: 24 },
@@ -335,8 +333,6 @@ const makeStyles = ({ colors }: Theme) =>
       gap: SPACE.sm,
       paddingHorizontal: GUTTER,
       paddingTop: SPACE.sm,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.border,
       backgroundColor: colors.background,
     },
   });

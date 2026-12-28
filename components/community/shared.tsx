@@ -18,7 +18,7 @@ export function timeAgo(ts: any): string {
 }
 
 /** Kit Avatar (initials) unless the person has a profile photo. */
-export function PersonAvatar({ photo, name, size = 36 }: { photo?: string | null; name?: string | null; size?: number }) {
+export function PersonAvatar({ photo, name, size = 36, plain }: { photo?: string | null; name?: string | null; size?: number; plain?: boolean }) {
   const { colors } = useTheme();
   if (photo) {
     return (
@@ -31,5 +31,5 @@ export function PersonAvatar({ photo, name, size = 36 }: { photo?: string | null
       />
     );
   }
-  return <Avatar name={name} size={size} />;
+  return <Avatar name={name} size={size} plain={plain} />;
 }

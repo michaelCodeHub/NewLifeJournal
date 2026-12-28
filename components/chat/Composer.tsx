@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardVisible } from '../../hooks/useKeyboard';
 import { Icon, IconName } from '../ui/Icon';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER, TYPE } from '../../context/ThemeContext';
+import { Theme, useTheme, useThemedStyles, RADIUS, SPACE, GUTTER, TYPE, elevation } from '../../context/ThemeContext';
 import { IconButton, PressableScale, Text } from '../ui';
 import type { PickedAttachment } from '../../context/ChatbotContext';
 import type { ChatScope } from '../../services/firebase/chatbotService';
@@ -110,17 +110,17 @@ export function Composer({
         </ScrollView>
       ) : null}
 
-      <View style={styles.row}>
+      <View style={[styles.row, focused && styles.rowFocused]}>
         <IconButton
-          name="add"
-          variant="filled"
-          size={40}
-          color="primaryDark"
+          name="camera-outline"
+          variant="plain"
+          size={SEND}
+          color="textPrimary"
           onPress={onAttach}
           disabled={sending || attachments.length >= MAX_ATTACHMENTS}
           accessibilityLabel="Add attachment"
         />
-        <View style={[styles.inputWrap, focused && styles.inputWrapFocused]}>
+        <View style={styles.inputWrap}>
           <TextInput
             value={value}
             onChangeText={onChangeText}
@@ -134,6 +134,8 @@ export function Composer({
             accessibilityLabel="Message"
             accessibilityHint="Type your question for the assistant"
             style={[styles.input, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+            // Web only: a textarea starts two lines tall.
+            {...(Platform.OS === 'web' ? { rows: 1 } : {})}
           />
           {nearLimit ? (
             <Text variant="caption" color="textMuted" tabular style={styles.counter}>
@@ -151,9 +153,9 @@ export function Composer({
           style={[styles.send, canSend || sending ? styles.sendActive : styles.sendIdle]}
         >
           {sending ? (
-            <ActivityIndicator size="small" color={colors.onPrimary} />
+            <ActivityIndicator size="small" color={colors.onRose} />
           ) : (
-            <Icon name="arrow-up" size={20} color={canSend ? colors.onPrimary : colors.textMuted} />
+            <Icon name="arrow-up" size={20} color={canSend ? colors.onRose : colors.textMuted} />
           )}
         </PressableScale>
       </View>
@@ -167,15 +169,13 @@ export function Composer({
 
 /* ----------------------------------------------------------------- Styles */
 
-const SEND = 36;
+const SEND = 44;
 
-const makeStyles = ({ colors }: Theme) =>
+const makeStyles = ({ colors, isDark }: Theme) =>
   StyleSheet.create({
     root: {
       backgroundColor: colors.background,
-      borderTopWidth: StyleSheet.hairlineWidth * 2,
-      borderTopColor: colors.border,
-      paddingTop: SPACE.sm + 2,
+      paddingTop: SPACE.sm,
       paddingBottom: SPACE.sm,
       gap: SPACE.sm,
     },
@@ -207,31 +207,32 @@ const makeStyles = ({ colors }: Theme) =>
     row: {
       flexDirection: 'row',
       alignItems: 'flex-end',
-      gap: SPACE.sm,
-      paddingHorizontal: GUTTER - SPACE.xs,
+      gap: SPACE.xs,
+      marginHorizontal: GUTTER,
+      padding: SPACE.xs + 2,
+      borderRadius: (SEND + SPACE.md) / 2,
+      borderWidth: 1.5,
+      borderColor: isDark ? colors.border : colors.surface,
+      backgroundColor: colors.surface,
+      ...elevation(isDark, 1),
     },
+    rowFocused: { borderColor: colors.textPrimary },
     inputWrap: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'flex-end',
       minHeight: SEND,
-      borderRadius: SEND / 2,
-      borderWidth: 1,
-      borderColor: colors.borderStrong,
-      backgroundColor: colors.surface,
-      paddingHorizontal: SPACE.md + 2,
+      paddingHorizontal: SPACE.xs,
     },
-    inputWrapFocused: { borderColor: colors.primaryDark },
     input: {
       flex: 1,
       ...TYPE.body,
       color: colors.textPrimary,
       maxHeight: 120,
-      paddingTop: Platform.OS === 'ios' ? 10 : 8,
-      paddingBottom: Platform.OS === 'ios' ? 10 : 8,
+      paddingVertical: Platform.OS === 'ios' ? 12 : 10,
       textAlignVertical: 'center',
     },
-    counter: { marginLeft: SPACE.xs, marginBottom: 11 },
+    counter: { marginLeft: SPACE.xs, marginBottom: 14 },
     send: {
       width: SEND,
       height: SEND,
@@ -239,7 +240,7 @@ const makeStyles = ({ colors }: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    sendActive: { backgroundColor: colors.primaryDark },
+    sendActive: { backgroundColor: colors.primary },
     sendIdle: { backgroundColor: colors.surfaceTertiary },
     disclaimer: { paddingHorizontal: GUTTER },
   });

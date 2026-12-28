@@ -15,6 +15,7 @@ import {
   ConfirmSheet,
   EmptyState,
   HeaderAction,
+  useTabBarClearance,
   IconButton,
   Screen,
   Skeleton,
@@ -35,7 +36,7 @@ import {
   subscribeToPosts,
   toggleLike,
 } from '../../services/firebase/communityService';
-import { AskButton } from '../chat/AskEntry';
+import { ProfileButton } from '../profile/ProfileButton';
 
 const keyExtractor = (p: CommunityPost) => p.id;
 
@@ -48,7 +49,7 @@ export default function CommunityScreen() {
   const { isPremium } = useSubscription();
   const { pregnancy, getCurrentWeek } = usePregnancy();
   const toast = useToast();
-  const insets = useSafeAreaInsets();
+  const tabClearance = useTabBarClearance();
   const styles = useThemedStyles(makeStyles);
 
   const [posts, setPosts] = useState<CommunityPost[]>([]);
@@ -183,7 +184,7 @@ export default function CommunityScreen() {
   if (!isPremium) {
     // A tab: the tab's own title, no back arrow.
     return (
-      <Screen header={{ title: 'Community', right: <AskButton /> }}>
+      <Screen header={{ title: 'Community', right: <ProfileButton /> }}>
         <PremiumGate
           title="Community"
           description={copy.gate}
@@ -257,7 +258,7 @@ export default function CommunityScreen() {
         title: 'Community',
         right: (
           <>
-            <AskButton />
+            <ProfileButton />
             <HeaderAction name="create-outline" onPress={() => setComposeOpen(true)} accessibilityLabel="New post" />
           </>
         ),
@@ -270,7 +271,7 @@ export default function CommunityScreen() {
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
         ItemSeparatorComponent={Separator}
-        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + SPACE.xxxl }]}
+        contentContainerStyle={[styles.listContent, { paddingBottom: tabClearance }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
@@ -323,7 +324,7 @@ function Separator() {
 
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
-    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.lg },
+    listContent: { paddingHorizontal: GUTTER, paddingTop: SPACE.sm },
     listHeader: { gap: SPACE.sm, marginBottom: SPACE.lg },
     skeletonHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   });

@@ -68,7 +68,6 @@ function EditPregnancyForm({ pregnancy }: { pregnancy: Pregnancy }) {
   return (
     <Screen
       header={{ variant: 'bar', title: 'Edit details' }}
-      contentStyle={{ paddingTop: SPACE.lg }}
       footer={
         <View style={{ paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.xxl }}>
           <Button title="Save changes" size="lg" fullWidth loading={saving} onPress={save} />

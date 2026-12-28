@@ -63,7 +63,7 @@ export function BabyForm({
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <TextField
-            label="Birth weight (kg)"
+            label="Weight (kg)"
             optional
             keyboardType="decimal-pad"
             placeholder="3.4"

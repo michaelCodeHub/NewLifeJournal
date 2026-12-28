@@ -7,11 +7,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
+  Outfit_300Light,
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
+} from '@expo-google-fonts/outfit';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { PregnancyProvider } from '../context/PregnancyContext';
 import { BabyProvider } from '../context/BabyContext';
@@ -188,12 +189,7 @@ function ThemedShell() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts({ Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold });
 
   useEffect(() => {
     initMonitoring();
@@ -214,7 +210,7 @@ export default function RootLayout() {
     };
   }, []);
 
-  // Hold the first frame until Inter is ready so text never jumps between fonts.
+  // Hold the first frame until Outfit is ready so text never jumps between fonts.
   if (!fontsLoaded && !fontError) return null;
 
   return (

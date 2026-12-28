@@ -1,36 +1,41 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { usePregnancy } from '../../../context/PregnancyContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useBaby } from '../../../context/BabyContext';
 import { babyDisplayName } from '../../../lib/arrival';
-import { Theme, useThemedStyles, useTheme, SPACE, RADIUS, GUTTER, elevation, HERO_INK, HERO_GRADIENT } from '../../../context/ThemeContext';
+import { Theme, useThemedStyles, useTheme, CONTROL, SPACE, RADIUS, elevation } from '../../../context/ThemeContext';
 import { getWeekInfo, peekWeekInfo, WeekInfo } from '../../../services/firebase/weekInfoService';
 import WeekDetailModal from '../../../components/WeekDetailModal';
-import { MilestoneSheet } from '../../../components/MilestoneSheet';
+import { DayStrip } from '../../../components/home/DayStrip';
 import { ComingUp, ForYouThisWeek, RecentlyLogged } from '../../../components/home/PregnancyHomeSections';
-import { getPregnancyGrowthImage } from '../../../constants/pregnancyGrowthImages';
-import { longDate, TOTAL_WEEKS, trimesterLabel } from '../../../lib/journal';
+import { ILLUSTRATIONS } from '../../../constants/illustrations';
+import { tipOfTheDay } from '../../../lib/homeFeed';
+import { longDate, sizeOfPhrase, TOTAL_WEEKS, trimesterLabel } from '../../../lib/journal';
 import {
-  BrandGradient,
   Button,
   Card,
-  Header,
   HeaderAction,
   IconTile,
   PressableScale,
+  Screen,
   ScreenState,
   SectionHeader,
   Skeleton,
+  stageTone,
   Text,
+  ValueRow,
+  WeekRing,
 } from '../../../components/ui';
-import { Icon, IconName } from '../../../components/ui/Icon';
-import { AskButton, AskCard } from '../../../components/chat/AskEntry';
+import { Icon } from '../../../components/ui/Icon';
+import { AskCard } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 import {
   resolveWeekView,
-  WeekPictureLine,
+  isTinyWeek,
+  TINY_CAPTION,
   WeekPicture,
   WeekViewSwitch,
   weekHeroA11yLabel,
@@ -38,13 +43,11 @@ import {
 } from '../../../components/home/WeekPictures';
 import { useIsNewWeek, useWeekHeroView } from '../../../hooks/useWeekHeroView';
 
-/** Ink on the hero gradient: solid white text; size and weight carry the hierarchy (AA, 2026-12 contrast pass). */
-const HERO = HERO_INK;
-
 /**
  * Home: one calm column, read top to bottom.
- *   1. who/what week   2. the week card   3. log something   4. coming up
- *   5. this week, in plain words   6. for you this week   7. recently logged
+ *   1. hello and this week's days   2. the week's ring   3. three facts   4. ask
+ *   5. coming up   6. this week, in plain words   7. for you this week   8. recently logged
+ * Logging lives on the plus in the bar (components/AddSheet.tsx).
  */
 export default function PregnancyHomeScreen() {
   const router = useRouter();
@@ -54,17 +57,15 @@ export default function PregnancyHomeScreen() {
     usePregnancy();
   // The linked baby's name is the fallback for the after-birth hero and journal card (no extra read).
   const { babies } = useBaby();
-  const { user, setCurrentMode } = useAuth();
+  const { user, userProfile, setCurrentMode } = useAuth();
 
   const week = getCurrentWeek();
   const [weekInfo, setWeekInfo] = useState<WeekInfo | null>(() => (week ? peekWeekInfo(week) : null));
   const [weekInfoLoading, setWeekInfoLoading] = useState(!weekInfo);
   const [showWeekDetail, setShowWeekDetail] = useState(false);
-  const [milestoneOpen, setMilestoneOpen] = useState(false);
   const [chosenView, setChosenView] = useWeekHeroView();
   const isNewWeek = useIsNewWeek(week, !!pregnancy && !isCompleted);
-  // Short screens tighten the gaps (twice with large text) so Length/Weight stay above the tab bar.
-  const heroGap = useHeroLayout().gap;
+  const heroLayout = useHeroLayout();
 
   useEffect(() => {
     if (!week) return;
@@ -95,139 +96,101 @@ export default function PregnancyHomeScreen() {
 
   const daysUntilDue = getDaysUntilDue();
   const dueDate = pregnancy.dueDate.toDate();
-  const progress = isCompleted ? 1 : Math.min(1, week / TOTAL_WEEKS);
   const babyName = babyDisplayName(pregnancy, babies);
   const birthDate = pregnancy.birthDate?.toDate() ?? pregnancy.completedAt?.toDate();
   const { canSwitch, view } = resolveWeekView(week, chosenView, isCompleted);
   const openWeek = () => setShowWeekDetail(true);
 
-  return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header
-        brand
-        title="Zamevi"
-        right={
-          <>
-            <AskButton />
-            <HeaderAction
-              name="notifications-outline"
-              onPress={() => router.push('/(pregnancy)/notifications')}
-              accessibilityLabel="Reminders"
-            />
-          </>
-        }
-      />
+  const firstName = (userProfile?.name ?? user?.displayName ?? '').trim().split(/\s+/)[0];
+  const openJournal = () => router.push('/(pregnancy)/(tabs)/timeline');
+  const size = weekInfo?.babySize && !/not yet/i.test(weekInfo.babySize) ? weekInfo.babySize : undefined;
+  const facts = [weekInfo?.babyLength, weekInfo?.babyWeight].filter((v) => v && v !== 'N/A').join(', ');
+  const tip = weekInfo ? tipOfTheDay(weekInfo.tips) : null;
 
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        {/* Week card */}
+  return (
+    <>
+      <Screen
+        header={{
+          lead: firstName ? 'Hello, ' : undefined,
+          title: firstName || 'Hello',
+          right: (
+            <>
+              <HeaderAction
+                name="notifications-outline"
+                onPress={() => router.push('/(pregnancy)/notifications')}
+                accessibilityLabel="Reminders"
+              />
+              <ProfileButton />
+            </>
+          ),
+        }}
+        hills={{ tone: isCompleted ? 'rose' : stageTone(week), height: 440 }}
+      >
+        <DayStrip
+          entries={[...hospitalVisits, ...symptoms, ...milestones].map((e) => e.date.toDate())}
+          onPress={openJournal}
+        />
+
+        {/* The week: ring, picture, days to go */}
         {isCompleted ? (
           <PressableScale
             scaleTo={0.985}
             onPress={openWeek}
             accessibilityLabel={`${babyName} is here. Opens the week details`}
-            style={styles.heroShadow}
+            style={[styles.hero, { gap: heroLayout.gap }]}
           >
-            <BrandGradient style={styles.hero}>
-              <View style={styles.heroTop}>
-                <View style={{ flex: 1, gap: SPACE.sm }}>
-                  <View style={styles.heroChip}>
-                    <Text variant="caption" style={{ color: HERO.ink }}>
-                      Born
-                    </Text>
-                  </View>
-                  <Text variant="title1" numberOfLines={2} style={{ color: HERO.ink }}>
-                    {babyName} is here
-                  </Text>
-                  <Text variant="callout" style={{ color: HERO.ink }}>
-                    {`${birthDate ? longDate(birthDate) : ''} · Week ${week}`}
-                  </Text>
-                </View>
-                <View style={styles.babyFrame}>
-                  <Image
-                    source={getPregnancyGrowthImage(TOTAL_WEEKS)}
-                    style={styles.babyImage}
-                    contentFit="contain"
-                    transition={200}
-                    accessibilityIgnoresInvertColors
-                  />
-                </View>
-              </View>
-              <View style={styles.heroTrack}>
-                <View style={[styles.heroFill, { width: '100%' }]} />
-              </View>
-            </BrandGradient>
+            <WeekRing week={TOTAL_WEEKS} size={heroLayout.size.ring}>
+              <Image
+                source={ILLUSTRATIONS.newborn}
+                style={{ width: heroLayout.size.ring * 0.62, height: heroLayout.size.ring * 0.76 }}
+                contentFit="contain"
+                transition={200}
+                accessibilityIgnoresInvertColors
+              />
+            </WeekRing>
+            <View style={styles.heroText}>
+              <Text variant="display" align="center" numberOfLines={2}>
+                {babyName} is here
+              </Text>
+              <Text variant="body" color="textSecondary" align="center">
+                {`${birthDate ? longDate(birthDate) : ''} · Week ${week}`}
+              </Text>
+            </View>
           </PressableScale>
         ) : (
-          // Three tap areas that all open the week, around the switch, which is its
-          // own control (R6). Only the first is read out, with the whole hero's
+          // Two tap areas that both open the week, around the switch, which is its
+          // own control (R6). Only the text is read out, with the whole hero's
           // label (R10); the picture is decorative.
-          <View style={styles.heroShadow}>
-            <BrandGradient style={[styles.hero, { gap: heroGap }]}>
-              <PressableScale scaleTo={0.985} onPress={openWeek} accessibilityLabel={weekHeroA11yLabel(week, weekInfo)} style={{ gap: SPACE.sm }}>
-                <View style={styles.heroChip}>
-                  <Text variant="caption" style={{ color: HERO.ink }}>
-                    {trimesterLabel(week)}
-                  </Text>
-                </View>
-                <View style={styles.weekRow}>
-                  <Text variant="display" tabular style={{ color: HERO.ink }}>
-                    Week {week}
-                  </Text>
-                  <Text variant="callout" style={{ color: HERO.ink }}>
-                    {' '}of {TOTAL_WEEKS}
-                  </Text>
-                </View>
-                <Text variant="callout" style={{ color: HERO.ink }}>
-                  {daysUntilDue > 0
-                    ? `${daysUntilDue} days to go · Due ${dueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
-                    : `Due date reached · ${longDate(dueDate)}`}
-                </Text>
-              </PressableScale>
-
-              {canSwitch ? <WeekViewSwitch tone="hero" value={view} onChange={setChosenView} /> : null}
-
-              {/* Tappable but hidden from screen readers (Android too): the main area's label covers it. */}
-              <PressableScale
-                scaleTo={1}
-                haptic={false}
-                onPress={openWeek}
-                accessible={false}
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-                testID="week-hero-pictures"
-              >
-                <WeekPicture week={week} view={view} tone="hero" entrance={isNewWeek} />
-              </PressableScale>
-
-              {/* Line, progress and stats: already in the main area's label, so hidden from screen readers entirely. */}
-              <PressableScale
-                scaleTo={1}
-                haptic={false}
-                onPress={openWeek}
-                accessible={false}
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-                testID="week-hero-details"
-                style={{ gap: heroGap }}
-              >
-                <WeekPictureLine
-                  week={week}
-                  babySize={weekInfo?.babySize}
-                  view={view}
-                  canSwitch={canSwitch}
-                  loading={weekInfoLoading}
-                  tone="hero"
-                />
-                <View style={styles.heroTrack}>
-                  <View style={[styles.heroFill, { width: `${progress * 100}%` }]} />
-                </View>
-                <View style={styles.heroStats}>
-                  <HeroStat label="Length" value={weekInfo?.babyLength} loading={weekInfoLoading} />
-                  <View style={styles.heroStatDivider} />
-                  <HeroStat label="Weight" value={weekInfo?.babyWeight} loading={weekInfoLoading} />
-                </View>
-              </PressableScale>
-            </BrandGradient>
+          <View style={[styles.hero, { gap: heroLayout.gap }]}>
+            <PressableScale
+              scaleTo={1}
+              haptic={false}
+              onPress={openWeek}
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+              testID="week-hero-pictures"
+            >
+              <WeekPicture week={week} view={view} entrance={isNewWeek} />
+            </PressableScale>
+            {canSwitch ? <WeekViewSwitch value={view} onChange={setChosenView} /> : null}
+            <PressableScale scaleTo={0.985} onPress={openWeek} accessibilityLabel={weekHeroA11yLabel(week, weekInfo)} style={styles.heroText}>
+              <Text variant="display" align="center" tabular>
+                Week {week}
+              </Text>
+              <Text variant="body" color="textSecondary" align="center">
+                {daysUntilDue > 0 ? `${daysUntilDue} days to go · ${trimesterLabel(week)}` : `Due date reached · ${longDate(dueDate)}`}
+              </Text>
+            </PressableScale>
+            <PressableScale
+              onPress={() => router.push({ pathname: '/(pregnancy)/symptoms', params: { add: '1' } })}
+              scaleTo={0.96}
+              accessibilityLabel="Log how you feel"
+              style={styles.logPill}
+            >
+              <Text variant="bodyMedium">Log how you feel</Text>
+              <Icon name="add" size={20} color={colors.textPrimary} />
+            </PressableScale>
           </View>
         )}
 
@@ -241,7 +204,7 @@ export default function PregnancyHomeScreen() {
                 Add the birth details and start your baby's journal.
               </Text>
             </View>
-            <Button title="Yes" size="sm" variant="secondary" onPress={() => router.push('/(pregnancy)/arrived')} />
+            <Button title="Yes" size="sm" onPress={() => router.push('/(pregnancy)/arrived')} />
           </Card>
         ) : null}
 
@@ -268,27 +231,48 @@ export default function PregnancyHomeScreen() {
           </Card>
         ) : null}
 
-        {/* The assistant (not in the bottom bar: five tabs). */}
-        {!isCompleted ? <AskCard hint="Questions about this week, symptoms or what's normal." /> : null}
-
-        {/* Log something. Pregnancy logging ends at the birth (Priya, v1): the baby's journal card above is the way in. */}
+        {/* The baby this week, in three facts. The hero's label already says them, so screen readers skip these. */}
         {!isCompleted ? (
-          <View>
-            <SectionHeader title="Log today" />
-            {/* Stage-aware: kicks from week 20 (PRD F13), contractions from week 28; milestones fill earlier slots. */}
-            <View style={styles.shortcuts}>
-              <Shortcut icon="thermometer-outline" label="Symptom" onPress={() => router.push({ pathname: '/(pregnancy)/symptoms', params: { add: '1' } })} />
-              <Shortcut icon="medkit-outline" label="Visit" onPress={() => router.push({ pathname: '/(pregnancy)/visits', params: { add: '1' } })} />
-              {week >= 20 ? (
-                <Shortcut icon="footsteps-outline" label="Kicks" onPress={() => router.push('/(pregnancy)/kickcounter')} />
-              ) : null}
-              {week >= 28 ? (
-                <Shortcut icon="timer-outline" label="Contractions" onPress={() => router.push('/(pregnancy)/contractiontimer')} />
-              ) : (
-                <Shortcut icon="star-outline" label="Milestone" onPress={() => setMilestoneOpen(true)} />
-              )}
-            </View>
-          </View>
+          <PressableScale
+            scaleTo={1}
+            haptic={false}
+            onPress={openWeek}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            testID="week-hero-details"
+            style={{ gap: SPACE.sm + 2 }}
+          >
+            {week < 3 ? (
+              <Card>
+                <Text variant="headline" align="center">
+                  Your journey is just beginning
+                </Text>
+              </Card>
+            ) : weekInfoLoading ? (
+              <Card style={{ gap: SPACE.md }}>
+                <Skeleton width="70%" />
+                <Skeleton width="50%" />
+              </Card>
+            ) : (
+              <>
+                {size ? (
+                  <ValueRow
+                    icon="fruit"
+                    tone="gold"
+                    label={isTinyWeek(week) ? `As big as. ${TINY_CAPTION}` : 'As big as'}
+                    value={capitalize(sizeOfPhrase(size).text)}
+                  />
+                ) : null}
+                {facts ? <ValueRow icon="ruler" tone="green" label="Size" value={facts} /> : null}
+              </>
+            )}
+          </PressableScale>
+        ) : null}
+
+        {/* The assistant, with today's tip as the way in. */}
+        {!isCompleted ? (
+          <AskCard eyebrow={tip ? 'Good to know' : 'Ask anything'} hint={tip ?? "Questions about this week, symptoms or what's normal."} />
         ) : null}
 
         {/* Next appointment and what's usually scheduled around now */}
@@ -339,96 +323,37 @@ export default function PregnancyHomeScreen() {
           symptoms={symptoms}
           milestones={milestones}
           afterBirth={isCompleted}
-          onSeeAll={() => router.push('/(pregnancy)/(tabs)/timeline')}
+          onSeeAll={openJournal}
           onOpen={(e) =>
             router.push(
               e.kind === 'visit' ? '/(pregnancy)/visits' : e.kind === 'symptom' ? '/(pregnancy)/symptoms' : '/(pregnancy)/(tabs)/timeline'
             )
           }
         />
-      </ScrollView>
+      </Screen>
 
       <WeekDetailModal visible={showWeekDetail} initialWeek={week} isCompleted={isCompleted} onClose={() => setShowWeekDetail(false)} />
-      <MilestoneSheet visible={milestoneOpen} onClose={() => setMilestoneOpen(false)} />
-    </View>
+    </>
   );
 }
 
-function HeroStat({ label, value, loading }: { label: string; value?: string; loading: boolean }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text variant="caption" style={{ color: HERO.ink }}>
-        {label}
-      </Text>
-      {loading ? (
-        <View style={{ width: '70%', height: 16, borderRadius: 6, backgroundColor: HERO.line }} />
-      ) : (
-        <Text variant="calloutMedium" numberOfLines={1} style={{ color: HERO.ink }}>
-          {value || '—'}
-        </Text>
-      )}
-    </View>
-  );
-}
-
-function Shortcut({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <PressableScale onPress={onPress} scaleTo={0.94} accessibilityLabel={`Log ${label.toLowerCase()}`} style={shortcutStyles.item}>
-      <View style={[shortcutStyles.circle, { backgroundColor: colors.primaryLight }]}>
-        <Icon name={icon} size={22} color={colors.primaryDark} />
-      </View>
-      <Text variant="caption" color="textSecondary" numberOfLines={1}>
-        {label}
-      </Text>
-    </PressableScale>
-  );
-}
-
-const shortcutStyles = StyleSheet.create({
-  item: { flex: 1, alignItems: 'center', gap: SPACE.sm },
-  circle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-});
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const makeStyles = ({ colors, isDark }: Theme) =>
   StyleSheet.create({
-    root: { flex: 1 },
-    body: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.huge, gap: SPACE.xxl },
-    // A solid fill under the gradient lets iOS draw the shadow from the shape (no "cannot
-    // calculate shadow efficiently" warning); the gradient covers it, same radius.
-    heroShadow: { borderRadius: RADIUS.xl, backgroundColor: HERO_GRADIENT[1], ...elevation(isDark, 2) },
-    hero: { gap: SPACE.lg, padding: SPACE.xl, borderRadius: RADIUS.xl, overflow: 'hidden' },
-    heroTop: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-    arrived: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-    heroChip: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: SPACE.sm,
-      paddingVertical: 3,
-      borderRadius: RADIUS.pill,
-      backgroundColor: HERO.pill,
-    },
-    weekRow: { flexDirection: 'row', alignItems: 'baseline' },
-    babyFrame: {
-      width: 88,
-      height: 88,
-      borderRadius: 44,
-      backgroundColor: 'rgba(255,255,255,0.94)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    babyImage: { width: 68, height: 68 },
-    heroTrack: { height: 5, borderRadius: 3, backgroundColor: HERO.line, overflow: 'hidden' },
-    heroFill: { height: '100%', borderRadius: 3, backgroundColor: HERO.ink },
-    heroStats: {
+    hero: { alignItems: 'center' },
+    heroText: { alignItems: 'center', gap: SPACE.xs },
+    logPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: SPACE.md,
-      paddingTop: SPACE.lg,
-      borderTopWidth: StyleSheet.hairlineWidth * 2,
-      borderTopColor: HERO.line,
+      gap: SPACE.sm,
+      height: CONTROL.buttonMd,
+      paddingHorizontal: SPACE.xl,
+      borderRadius: RADIUS.pill,
+      backgroundColor: colors.surface,
+      ...elevation(isDark, 1),
     },
-    heroStatDivider: { width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', backgroundColor: HERO.line },
-    shortcuts: { flexDirection: 'row', justifyContent: 'space-between' },
+    arrived: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     bullet: { flexDirection: 'row', gap: SPACE.md, alignItems: 'flex-start' },
-    dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary, marginTop: 8 },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primaryMid, marginTop: 7 },
   });

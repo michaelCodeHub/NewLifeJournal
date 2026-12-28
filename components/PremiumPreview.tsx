@@ -68,14 +68,14 @@ function ChartsPreview() {
           <Text variant="calloutMedium">Weight</Text>
           <Text variant="number" color="textPrimary">64.2 kg</Text>
         </View>
-        <TrendLine points={[58.1, 58.6, 59.4, 60.4, 61.2, 61.9, 62.8, 63.5, 64.2]} color={colors.primary} />
+        <TrendLine points={[58.1, 58.6, 59.4, 60.4, 61.2, 61.9, 62.8, 63.5, 64.2]} color={colors.greenMid} />
       </Card>
       <Card>
         <View style={styles.rowBetween}>
           <Text variant="calloutMedium">Blood pressure</Text>
           <Text variant="number" color="textPrimary">112/72</Text>
         </View>
-        <TrendLine points={[110, 108, 112, 109, 115, 110, 112, 111, 112]} color={colors.blue} />
+        <TrendLine points={[110, 108, 112, 109, 115, 110, 112, 111, 112]} color={colors.redMid} />
       </Card>
     </View>
   );
@@ -111,8 +111,8 @@ function BirthPlanPreview() {
 function ExportPreview() {
   const styles = useThemedStyles(makeStyles);
   const rows = [
-    { icon: 'medkit-outline' as const, tone: 'green' as const, title: 'Checkup', meta: 'Week 21 · 64.2 kg · BP 112/72' },
-    { icon: 'pulse-outline' as const, tone: 'green' as const, title: 'Anatomy scan', meta: 'Week 19 · All looks good' },
+    { icon: 'medkit-outline' as const, tone: 'blue' as const, title: 'Checkup', meta: 'Week 21 · 64.2 kg · BP 112/72' },
+    { icon: 'pulse-outline' as const, tone: 'blue' as const, title: 'Anatomy scan', meta: 'Week 19 · All looks good' },
     { icon: 'flame-outline' as const, tone: 'orange' as const, title: 'Heartburn', meta: 'Week 20 · Noticeable' },
     { icon: 'star-outline' as const, tone: 'gold' as const, title: 'First kick felt', meta: 'Week 19' },
   ];
@@ -197,7 +197,7 @@ function SharePreview() {
       <Text variant="title2" style={styles.paperTitle}>Baby Olive · Week 21</Text>
       {[
         { week: 'Week 20', items: [['star-outline', 'gold', 'First kick felt']] },
-        { week: 'Week 19', items: [['pulse-outline', 'green', 'Anatomy scan'], ['heart-outline', 'plum', 'Heard the heartbeat']] },
+        { week: 'Week 19', items: [['pulse-outline', 'blue', 'Anatomy scan'], ['heart-outline', 'plum', 'Heard the heartbeat']] },
       ].map((g) => (
         <View key={g.week} style={styles.shareGroup}>
           <Pill label={g.week} tone="neutral" />

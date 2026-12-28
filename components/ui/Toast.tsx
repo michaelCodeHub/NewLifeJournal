@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, IconName } from './Icon';
 import Animated, { FadeInDown, FadeOutDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, SPACE, elevation, kit, cornerCurveStyle } from '../../context/ThemeContext';
+import { useTheme, SPACE, TAB_BAR, elevation, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
 import { haptics } from '../../lib/haptics';
 
@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         style={[
           StyleSheet.absoluteFill,
           styles.host,
-          top ? { justifyContent: 'flex-start', paddingTop: insets.top + 8 } : { paddingBottom: insets.bottom + 84 },
+          top ? { justifyContent: 'flex-start', paddingTop: insets.top + 8 } : { paddingBottom: insets.bottom + TAB_BAR.height + TAB_BAR.bottom + SPACE.lg },
         ]}
       >
         {toast ? (
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
           >
-            <Icon name={ICON[toast.kind]} size={16} color={tint} />
+            <Icon name={ICON[toast.kind]} size={20} color={tint} />
             <Text variant="calloutMedium" color="textPrimary" numberOfLines={2} style={styles.message}>
               {toast.message}
             </Text>
@@ -99,9 +99,9 @@ const styles = StyleSheet.create({
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACE.sm - 1,
-    paddingLeft: SPACE.md,
-    paddingRight: SPACE.md + 2,
+    gap: SPACE.sm,
+    paddingLeft: SPACE.lg,
+    paddingRight: SPACE.xl,
     paddingVertical: SPACE.sm + 1,
     borderWidth: StyleSheet.hairlineWidth * 2,
     maxWidth: 360,

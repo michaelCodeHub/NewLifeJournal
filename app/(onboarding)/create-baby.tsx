@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useBaby } from '../../context/BabyContext';
 import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../services/monitoring/analytics';
-import { SPACE, GUTTER } from '../../context/ThemeContext';
-import { Button, Card, Screen, Text, useToast } from '../../components/ui';
+import { Button, useToast } from '../../components/ui';
+import { SetupScreen } from '../../components/onboarding/SetupScreen';
 import { BabyForm, babyFormState, validateBabyForm } from '../../components/baby/BabyForm';
 
 /**
@@ -40,24 +39,14 @@ export default function CreateBabyScreen() {
   };
 
   return (
-    <Screen
-      header={{ variant: 'bar', title: 'Your baby', hideBack: !router.canGoBack() }}
-      contentStyle={{ paddingTop: SPACE.xl }}
-      footer={
-        <View style={{ paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.xxl }}>
-          <Button title="Start my baby's journal" size="lg" fullWidth loading={saving} onPress={submit} />
-        </View>
-      }
+    <SetupScreen
+      step={3}
+      title="Tell us about your baby"
+      body="We use the birth date to show your baby's age and each day's feeds, diapers and sleep."
+      onBack={router.canGoBack() ? () => router.back() : undefined}
+      footer={<Button title="Start my baby's journal" size="lg" fullWidth loading={saving} onPress={submit} />}
     >
-      <View style={{ gap: SPACE.xs }}>
-        <Text variant="title1">A few details</Text>
-        <Text variant="callout" color="textSecondary">
-          We use the birth date to show your baby's age and each day's feeds, diapers and sleep.
-        </Text>
-      </View>
-      <Card>
-        <BabyForm value={form} onChange={setForm} errors={errors} />
-      </Card>
-    </Screen>
+      <BabyForm value={form} onChange={setForm} errors={errors} />
+    </SetupScreen>
   );
 }

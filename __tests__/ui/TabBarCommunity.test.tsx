@@ -2,15 +2,16 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '../../context/ThemeContext';
 import TabBar from '../../components/TabBar';
+import { ProfileButton } from '../../components/profile/ProfileButton';
 
 /**
- * Five icon-only tabs: Home, Timeline, Community, Tools, Profile. Ask isn't in the bar
- * (it opens from the ✨ button at the top of every tab); its route still exists.
+ * Five icon-only tabs: Home, Journal, Community, Ask, Tools. Profile isn't in the bar
+ * (it opens from the round photo button at the top of every tab); its route still exists.
  */
 
 const ROUTES = ['home', 'timeline', 'community', 'tools', 'chat', 'profile'];
 
-it('shows five tabs in order, Community included and Ask left out', async () => {
+it('shows five tabs in order, Ask and Community included and Profile left out', async () => {
   const state = { index: 0, routes: ROUTES.map((name) => ({ key: `${name}-k`, name })) };
   await render(
     <ThemeProvider>
@@ -18,7 +19,7 @@ it('shows five tabs in order, Community included and Ask left out', async () => 
     </ThemeProvider>
   );
   const tabs = screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel);
-  expect(tabs).toEqual(['Home', 'Timeline', 'Community', 'Tools', 'Profile']);
+  expect(tabs).toEqual(['Home', 'Journal', 'Community', 'Ask', 'Tools']);
   // Icons only: names are spoken, not shown.
   expect(screen.queryByText('Home')).toBeNull();
 });
@@ -53,17 +54,11 @@ it('both journals go back to the previous tab', () => {
 let mockAuth: unknown = null;
 jest.mock('../../context/AuthContext', () => ({ useOptionalAuth: () => mockAuth }));
 
-describe('Profile tab', () => {
-  const renderBar = (index: number) =>
+describe('Profile button', () => {
+  const renderButton = () =>
     render(
       <ThemeProvider>
-        <TabBar
-          {...({
-            state: { index, routes: ROUTES.map((name) => ({ key: `${name}-k`, name })) },
-            emitter: { emit: () => ({ defaultPrevented: false }) },
-            navigateToTab: jest.fn(),
-          } as unknown as React.ComponentProps<typeof TabBar>)}
-        />
+        <ProfileButton />
       </ThemeProvider>
     );
   const photos = () =>
@@ -73,16 +68,24 @@ describe('Profile tab', () => {
     mockAuth = null;
   });
 
-  it('shows your profile photo instead of the icon once you have one', async () => {
+  it('shows your profile photo once you have one', async () => {
     mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: { picture: 'https://example.com/me.jpg' } };
-    await renderBar(0);
+    await renderButton();
     expect(photos().length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Profile')).toBeOnTheScreen();
   });
 
-  it('keeps the icon when there is no photo', async () => {
-    mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: {} };
-    await renderBar(0);
+  it('shows your initial when there is no photo', async () => {
+    mockAuth = { user: { uid: 'u1', photoURL: null }, userProfile: { name: 'Priya' } };
+    await renderButton();
     expect(photos()).toHaveLength(0);
+    expect(screen.getByText('P')).toBeOnTheScreen();
     expect(screen.getByLabelText('Profile')).toBeOnTheScreen();
+  });
+
+  it('is in the header of every tab of both journals', () => {
+    const fs = require('fs');
+    for (const file of ['app/(pregnancy)/(tabs)/home', 'app/(pregnancy)/(tabs)/timeline', 'app/(pregnancy)/(tabs)/tools', 'app/baby/(tabs)/home', 'app/baby/(tabs)/timeline', 'app/baby/(tabs)/tools', 'components/community/CommunityScreen'])
+      expect([file, fs.readFileSync(`${file}.tsx`, 'utf8').includes('<ProfileButton />')]).toEqual([file, true]);
   });
 });

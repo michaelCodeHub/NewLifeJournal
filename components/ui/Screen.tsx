@@ -26,54 +26,61 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, GUTTER, RADIUS, SPACE, kit } from '../../context/ThemeContext';
+import { useTheme, FONT, cornerCurveStyle, elevation, GUTTER, SPACE, TAB_BAR_CLEARANCE, kit } from '../../context/ThemeContext';
 import { Text } from './Text';
 import OfflineBanner from './OfflineBanner';
-import { IconButton } from './IconButton';
-import { EmptyState } from './Surfaces';
-import { PressableScale } from './PressableScale';
+import { EmptyState, type Tone } from './Surfaces';
+import { Hills } from './Hills';
 import { Icon, IconName } from './Icon';
-import { BrandMark, BrandWordmark } from './Brand';
 
 /** Every tab root shares this exact top bar height, so switching tabs never moves the top of the screen. */
-export const TAB_HEADER_HEIGHT = 64;
+export const TAB_HEADER_HEIGHT = 72;
+
+/** Bottom padding that lets a tab screen's last item scroll clear of the floating bar. */
+export function useTabBarClearance() {
+  return useSafeAreaInsets().bottom + TAB_BAR_CLEARANCE;
+}
+
+/** Round buttons on tab screens, rounded squares on pushed ones. Set by Header. */
+const HeaderShapeContext = createContext<'round' | 'square'>('square');
 
 /**
- * Header icon button, Linear-style: a plain line icon with no fill or border.
- * A soft rounded square appears only while pressed. Used for back, add, bell,
- * calendar… on every header, so they all line up with the title.
+ * Header button: white, softly lifted, 44pt. Used for back, add, share, bell… on every
+ * header: a rounded square on pushed screens, a circle on tab screens.
  */
 export function HeaderAction({
   name,
   onPress,
   accessibilityLabel,
-  muted = true,
 }: {
   name: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  /** Secondary colour (default). Back uses the primary text colour. */
-  muted?: boolean;
 }) {
-  const { colors } = useTheme();
-  const k = kit();
-  const ripple = k.touch === 'ripple';
-  const size = k.header.actionSize;
+  const { colors, isDark } = useTheme();
+  const { actionSize: size, actionRadius } = kit().header;
+  const round = useContext(HeaderShapeContext) === 'round';
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={6}
+      hitSlop={4}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      // Android: a round Material icon button (40dp) with a ripple; elsewhere the soft square.
-      android_ripple={ripple ? { color: colors.ripple, borderless: true, radius: size / 2 } : undefined}
       style={({ pressed }) => [
         styles.action,
-        size !== 32 ? { width: size, height: size, borderRadius: k.header.actionRadius } : null,
-        pressed && !ripple ? { backgroundColor: colors.surfaceSecondary } : null,
+        cornerCurveStyle(),
+        {
+          width: size,
+          height: size,
+          borderRadius: round ? size / 2 : actionRadius,
+          backgroundColor: pressed ? colors.surfaceSecondary : colors.surface,
+          borderWidth: isDark ? 1 : 0,
+          borderColor: colors.border,
+        },
+        elevation(isDark, 1),
       ]}
     >
-      <Icon name={name} size={20} color={muted ? colors.textSecondary : colors.textPrimary} />
+      <Icon name={name} size={20} color={colors.textPrimary} />
     </Pressable>
   );
 }
@@ -96,16 +103,16 @@ export interface HeaderProps {
   /** Large = tab root (big title). Bar = pushed screen (back button + compact title). */
   variant?: 'large' | 'bar';
   right?: React.ReactNode;
-  /** Large variant only: small line above the title. */
-  eyebrow?: string;
-  /** Large variant only: show the Zamevi logo instead of the title text (Home). */
-  brand?: boolean;
+  /** Large variant only: a light first part of the title ("Hello, " + "Maya"). */
+  lead?: string;
+  /** No background, for a header over hills. Set by Screen. */
+  clear?: boolean;
   onBack?: () => void;
   /** Bar variant: hide the back button (first screen of a flow, nothing to go back to). */
   hideBack?: boolean;
 }
 
-export function Header({ title, variant = 'large', right, eyebrow, brand, onBack, hideBack }: HeaderProps) {
+export function Header({ title, variant = 'large', right, lead, clear, onBack, hideBack }: HeaderProps) {
   const { colors } = useTheme();
   const k = kit().header;
   // iOS: large tab titles collapse into a small centred title as the screen scrolls.
@@ -126,71 +133,52 @@ export function Header({ title, variant = 'large', right, eyebrow, brand, onBack
       ? interpolate(scrollY.value, [COLLAPSE.compactFrom, COLLAPSE.compactBy], [0, 1], Extrapolation.CLAMP)
       : 0,
   }));
-  // Larger action buttons (Android 40dp) pull further out so the glyphs stay on the gutter.
-  const pull = (k.actionSize - 32) / 2;
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const top = Math.max(insets.top, Platform.OS === 'web' ? SPACE.md : 0);
 
   if (variant === 'bar') {
     // Fallback: the entry route, which AuthGate sends to the right mode's Home.
     const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
-    // Inner page: round back button, title left-aligned beside it, round actions
-    // right. No divider: same calm, open look as the tab headers.
+    // Pushed screen: back on the left, the title centred on the bar whatever is on either side.
     return (
-      <View style={{ paddingTop: Math.max(insets.top, Platform.OS === 'web' ? SPACE.md : 0), backgroundColor: colors.background }}>
-        <View style={[styles.bar, k.barHeight !== 52 ? { height: k.barHeight } : null]}>
-          {hideBack ? null : (
-            <View style={[styles.back, pull ? { marginLeft: -8 - pull } : null]}>
-              <HeaderAction name={k.backIcon} onPress={back} accessibilityLabel="Back" muted={false} />
+      <HeaderShapeContext.Provider value="square">
+        <View style={[{ paddingTop: top }, clear ? null : { backgroundColor: colors.background }]}>
+          <View style={[styles.bar, { height: k.barHeight }]}>
+            <View style={[StyleSheet.absoluteFill, styles.centerTitle]} pointerEvents="none">
+              <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header">
+                {title}
+              </Text>
             </View>
-          )}
-          {k.barTitleAlign === 'center' ? (
-            <>
-              {/* iOS: the title is centred on the bar, whatever is on either side. */}
-              <View style={[StyleSheet.absoluteFill, styles.centerTitle]} pointerEvents="none">
-                <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header">
-                  {title}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }} />
-            </>
-          ) : (
-            <Text variant={k.barTitle} numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>
-              {title}
-            </Text>
-          )}
-          {right ? <View style={[styles.largeRight, pull ? { marginRight: -6 - pull } : null]}>{right}</View> : null}
+            {hideBack ? null : <HeaderAction name={k.backIcon} onPress={back} accessibilityLabel="Back" />}
+            <View style={{ flex: 1 }} />
+            {right ? <View style={styles.right}>{right}</View> : null}
+          </View>
+          <OfflineBanner />
         </View>
-        <OfflineBanner />
-      </View>
+      </HeaderShapeContext.Provider>
     );
   }
 
-  const largeTitle = brand ? (
-    <View style={styles.brand} accessibilityRole="header" accessibilityLabel={title}>
-      <BrandMark height={30} />
-      <BrandWordmark height={21} />
-    </View>
-  ) : (
+  const largeTitle = (
     <View style={{ flex: 1 }}>
-      {eyebrow ? (
-        <Text variant="footnote" color="textMuted" numberOfLines={1}>
-          {eyebrow}
-        </Text>
-      ) : null}
-      <Text variant="largeTitle" numberOfLines={1} accessibilityRole="header">
+      <Text variant={lead ? 'title1' : 'largeTitle'} numberOfLines={1} adjustsFontSizeToFit={!!lead} accessibilityRole="header">
+        {lead ? (
+          <Text variant="title1" style={{ fontFamily: FONT.light }}>
+            {lead}
+          </Text>
+        ) : null}
         {title}
       </Text>
     </View>
   );
 
-  // Tab root: one fixed block, same height on every tab, titles on a shared baseline.
-  // Bold title left, optional small eyebrow above it, round actions right.
+  // Tab root: one fixed block, same height on every tab. Title left, round buttons right.
   return (
-    <View style={{ paddingTop: Math.max(insets.top, Platform.OS === 'web' ? SPACE.md : 0), backgroundColor: colors.background }}>
-      <View style={styles.large}>
-        {collapses ? (
-          <>
+    <HeaderShapeContext.Provider value="round">
+      <View style={[{ paddingTop: top }, clear ? null : { backgroundColor: colors.background }]}>
+        <View style={styles.large}>
+          {collapses ? (
             <Animated.View
               style={[styles.compact, { borderBottomColor: colors.border }, compactStyle]}
               pointerEvents="none"
@@ -201,17 +189,13 @@ export function Header({ title, variant = 'large', right, eyebrow, brand, onBack
                 {title}
               </Text>
             </Animated.View>
-          </>
-        ) : null}
-        {collapses ? (
-          <Animated.View style={[styles.largeTitleWrap, largeStyle]}>{largeTitle}</Animated.View>
-        ) : (
-          largeTitle
-        )}
-        {right ? <View style={[styles.largeRight, pull ? { marginRight: -6 - pull } : null]}>{right}</View> : null}
+          ) : null}
+          {collapses ? <Animated.View style={[styles.largeTitleWrap, largeStyle]}>{largeTitle}</Animated.View> : largeTitle}
+          {right ? <View style={styles.right}>{right}</View> : null}
+        </View>
+        <OfflineBanner />
       </View>
-      <OfflineBanner />
-    </View>
+    </HeaderShapeContext.Provider>
   );
 }
 
@@ -245,16 +229,22 @@ export interface ScreenProps {
   /** Fixed element under the scroll area (e.g. a composer or save bar). */
   footer?: React.ReactNode;
   scrollProps?: ScrollViewProps;
+  /**
+   * Coloured hills behind the top. The header then has no background and
+   * scrolls with the page; with scroll={false} both stay put behind the screen's own list. */
+  hills?: { tone: Tone; height: number };
   children?: React.ReactNode;
 }
 
 /**
  * Standard screen scaffold: themed canvas, safe areas, consistent gutters and
- * vertical rhythm. Tab screens use the large header; pushed screens use `bar`.
+ * vertical rhythm. Tab screens use the large header and clear the floating bar; pushed
+ * screens use `bar`.
  */
-export function Screen({ header, scroll = true, contentStyle, refreshing, onRefresh, footer, scrollProps, children }: ScreenProps) {
+export function Screen({ header, scroll = true, contentStyle, refreshing, onRefresh, footer, scrollProps, hills, children }: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const tabClearance = useTabBarClearance();
   const isBar = header?.variant === 'bar';
   // Pushed screens already slide in; only tab roots and other un-barred screens fade.
   const reveal = useFirstReveal(!isBar);
@@ -270,9 +260,10 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
 
   return (
     <Root {...rootProps} style={[styles.root, { backgroundColor: colors.background }]}>
-      {header ? (
+      {hills && !scroll ? <Hills {...hills} /> : null}
+      {header && !(hills && scroll) ? (
         <HeaderScrollContext.Provider value={scroll ? scrollY : null}>
-          <Header {...header} />
+          <Header {...header} clear={!!hills} />
         </HeaderScrollContext.Provider>
       ) : null}
       {scroll ? (
@@ -285,7 +276,8 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
           style={[{ flex: 1 }, reveal]}
           contentContainerStyle={[
             styles.body,
-            { paddingTop: header && !isBar ? SPACE.sm : 0, paddingBottom: (isBar ? insets.bottom : 0) + SPACE.xxxl },
+            { paddingTop: isBar ? SPACE.md : SPACE.sm, paddingBottom: isBar ? insets.bottom + SPACE.xxxl : tabClearance },
+            hills ? { paddingTop: 0 } : null,
             contentStyle,
           ]}
           keyboardShouldPersistTaps="handled"
@@ -303,6 +295,12 @@ export function Screen({ header, scroll = true, contentStyle, refreshing, onRefr
             ) : undefined
           }
         >
+          {hills ? <Hills {...hills} /> : null}
+          {hills && header ? (
+            <View style={styles.headerInBody}>
+              <Header {...header} clear />
+            </View>
+          ) : null}
           {children}
         </Animated.ScrollView>
       ) : (
@@ -343,31 +341,22 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: GUTTER, gap: SPACE.xxl },
+  // The header brings its own gutter.
+  headerInBody: { marginHorizontal: -GUTTER, marginBottom: -SPACE.md },
   large: {
     height: TAB_HEADER_HEIGHT,
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     gap: SPACE.md,
     paddingHorizontal: GUTTER,
-    paddingBottom: SPACE.sm,
   },
-  // Icons sit on the title's centre line; the last one's glyph lines up with the gutter.
-  largeRight: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xxs, marginRight: -6 },
-  action: { width: 32, height: 32, borderRadius: RADIUS.sm, alignItems: 'center', justifyContent: 'center' },
-  bar: {
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.xs,
-    paddingHorizontal: GUTTER,
-  },
-  // Pull the back icon's padding back so the chevron sits on the gutter line.
-  back: { marginLeft: -8 },
-  brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingBottom: 2 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm + 2 },
+  action: { alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingHorizontal: GUTTER },
   // iOS: the large title in an animated box (it fades and lifts as the screen scrolls).
-  largeTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-end' },
-  // iOS bar: title centred across the whole bar, clear of the back button and actions.
-  centerTitle: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 64 },
+  largeTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  // The title is centred across the whole bar, clear of the back button and actions.
+  centerTitle: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 72 },
   // iOS collapsed tab title: a 44pt strip at the bottom of the header, with a hairline under it.
   compact: {
     position: 'absolute',

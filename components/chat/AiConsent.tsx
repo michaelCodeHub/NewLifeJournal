@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Theme, useThemedStyles, SPACE, GUTTER } from '../../context/ThemeContext';
 import { Button, Card, IconTile, SectionHeader, Text } from '../ui';
-import { AssistantAvatar } from './MessageBubble';
+import { AskDisc } from './MessageBubble';
 import { IconName } from '../ui/Icon';
 import type { Tone } from '../ui';
 import { LegalLinks } from '../shared/LegalLinks';
@@ -22,7 +22,7 @@ export const AI_CONSENT_COPY: Record<ChatScope['kind'], { title: string; persona
 const pointsFor = (kind: ChatScope['kind']): { icon: IconName; tone: Tone; title: string; text: string }[] => [
   {
     icon: 'chatbubble-ellipses-outline',
-    tone: 'teal',
+    tone: 'rose',
     title: 'Personal answers',
     text: AI_CONSENT_COPY[kind].personal,
   },
@@ -52,8 +52,8 @@ export function AiConsent({ onAgree, kind = 'pregnancies' }: { onAgree: () => vo
     <View style={styles.flex}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <AssistantAvatar size={52} />
-          <Text variant="title2" align="center">
+          <AskDisc />
+          <Text variant="title1" align="center">
             {AI_CONSENT_COPY[kind].title}
           </Text>
           <Text variant="callout" color="textSecondary" align="center" style={styles.heroBody}>
@@ -63,12 +63,12 @@ export function AiConsent({ onAgree, kind = 'pregnancies' }: { onAgree: () => vo
 
         <View>
           <SectionHeader title="Before you start" />
-          <Card padded={false}>
-            {points.map((p, i) => (
-              <View key={p.title} style={[styles.point, i < points.length - 1 && styles.pointDivider]}>
-                <IconTile name={p.icon} tone={p.tone} size={32} />
+          <Card style={styles.points}>
+            {points.map((p) => (
+              <View key={p.title} style={styles.point}>
+                <IconTile name={p.icon} tone={p.tone} />
                 <View style={styles.flex}>
-                  <Text variant="calloutMedium">{p.title}</Text>
+                  <Text variant="bodyMedium">{p.title}</Text>
                   <Text variant="footnote" color="textSecondary">
                     {p.text}
                   </Text>
@@ -87,14 +87,14 @@ export function AiConsent({ onAgree, kind = 'pregnancies' }: { onAgree: () => vo
   );
 }
 
-const makeStyles = ({ colors }: Theme) =>
+const makeStyles = (_: Theme) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    content: { paddingHorizontal: GUTTER, paddingTop: SPACE.xxl, paddingBottom: SPACE.xl, gap: SPACE.xxl },
-    hero: { alignItems: 'center', gap: SPACE.sm, paddingHorizontal: SPACE.lg },
+    content: { paddingHorizontal: GUTTER, paddingTop: SPACE.sm, paddingBottom: SPACE.xl, gap: SPACE.xxl },
+    hero: { alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg },
     heroBody: { maxWidth: 320 },
-    point: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md, padding: SPACE.lg },
-    pointDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    point: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md },
+    points: { gap: SPACE.lg },
     footer: { paddingHorizontal: GUTTER, paddingTop: SPACE.md, paddingBottom: SPACE.lg, gap: SPACE.md },
     legal: { paddingHorizontal: SPACE.lg },
   });

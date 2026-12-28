@@ -183,17 +183,17 @@ describe('PregnancyHomeScreen', () => {
     await waitFor(() => expect(screen.getAllByText(new RegExp(label as string, 'i')).length).toBeGreaterThan(0));
   });
 
-  it('shows quick-log actions for symptoms and visits', async () => {
+  it('offers one quick way to log; the rest is in the plus sheet', async () => {
     withPregnancy();
     await renderHome();
-    expect(screen.getByLabelText('Log symptom')).toBeTruthy();
-    expect(screen.getByLabelText('Log visit')).toBeTruthy();
+    expect(screen.getByLabelText('Log how you feel')).toBeTruthy();
   });
 });
 
 describe('week hero: Size and Baby views', () => {
-  // The line and stats are hidden from screen readers (the main area's label has them), so look past that.
-  const line = () => screen.getByText(/About the size of|How your baby looks this week/, { includeHiddenElements: true });
+  // The facts are hidden from screen readers (the main area's label has them), so look past that.
+  const hidden = { includeHiddenElements: true };
+  const size = (text: string) => screen.getByText(text, hidden);
 
   it('reads the whole hero as one label once the week info is in', async () => {
     withPregnancy(20, 140);
@@ -205,30 +205,30 @@ describe('week hero: Size and Baby views', () => {
     );
   });
 
-  it('without a size picture: Baby view, no switch, and the size sentence stays (R9)', async () => {
+  it('without a size picture: Baby view, no switch, and the size comparison stays (R9)', async () => {
     withPregnancy(20, 140);
     await renderHome();
-    await waitFor(() => expect(line()).toHaveTextContent('About the size of a banana'));
+    await waitFor(() => expect(size('As big as')).toBeOnTheScreen());
+    expect(size('A banana')).toBeOnTheScreen();
+    expect(size('25.6 cm, 300 g')).toBeOnTheScreen();
     expect(radioGroup()).toBeNull();
-    expect(screen.queryByLabelText(/Show the (size|baby) picture/)).toBeNull();
-    expect(screen.queryByText('Size', { includeHiddenElements: true })).toBeNull(); // the old Size stat is gone (R5)
-    expect(screen.getByText('Length', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('with a size picture: Size by default; the switch swaps the one picture without opening the week', async () => {
+  it('with a size picture: Baby by default; the switch swaps the one picture without opening the week', async () => {
     mockArt[20] = 1;
     withPregnancy(20, 140);
     await renderHome();
-    await waitFor(() => expect(line()).toHaveTextContent('About the size of a banana'));
-    expect(screen.getByRole('radio', { name: 'Size view' })).toBeChecked();
-
-    await fireEvent.press(screen.getByRole('radio', { name: 'Baby view' }));
-    expect(line()).toHaveTextContent('How your baby looks this week');
+    const picture = () => JSON.stringify(screen.getByTestId('week-picture', hidden).props.source);
     expect(screen.getByRole('radio', { name: 'Baby view' })).toBeChecked();
-    expect(await AsyncStorage.getItem('weekHero.view')).toBe('baby');
+    const baby = picture();
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Size view' }));
-    expect(line()).toHaveTextContent('About the size of a banana');
+    expect(screen.getByRole('radio', { name: 'Size view' })).toBeChecked();
+    expect(picture()).not.toBe(baby);
+    expect(await AsyncStorage.getItem('weekHero.view')).toBe('size');
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Baby view' }));
+    expect(picture()).toBe(baby);
     expect(screen.queryByTestId('week-detail-open')).toBeNull();
     // One picture only, no second "other view" chip (user feedback 2026-12-18).
     expect(screen.getAllByTestId('week-picture', { includeHiddenElements: true })).toHaveLength(1);
@@ -246,19 +246,19 @@ describe('week hero: Size and Baby views', () => {
     expect(radioGroup()).toBeNull();
   });
 
-  it('weeks 3–6 add the "Tiny! About 1 mm" caption under the size', async () => {
+  it('weeks 3–6 add "Tiny! About 1 mm" to the size', async () => {
     mockGetWeekInfo.mockResolvedValue({ ...mockWeekInfo, week: 4, babySize: 'Poppy seed' });
     withPregnancy(4, 252);
     await renderHome();
-    await waitFor(() => expect(line()).toHaveTextContent('About the size of a poppy seed'));
-    expect(screen.getByText('Tiny! About 1 mm', { includeHiddenElements: true })).toBeOnTheScreen();
+    await waitFor(() => expect(size('A poppy seed')).toBeOnTheScreen());
+    expect(screen.getByText(/Tiny! About 1 mm/, hidden)).toBeOnTheScreen();
   });
 
   it('no tiny caption from week 7', async () => {
     withPregnancy(20, 140);
     await renderHome();
-    await waitFor(() => expect(line()).toBeOnTheScreen());
-    expect(screen.queryByText('Tiny! About 1 mm', { includeHiddenElements: true })).toBeNull();
+    await waitFor(() => expect(size('As big as')).toBeOnTheScreen());
+    expect(screen.queryByText(/Tiny! About 1 mm/, hidden)).toBeNull();
   });
 });
 
@@ -296,10 +296,10 @@ describe('week hero: three tap areas (R6, R10)', () => {
     mockArt[20] = 1;
     withPregnancy(20, 140);
     await renderHome();
-    await waitFor(() => expect(screen.getByText('Length', { includeHiddenElements: true })).toBeOnTheScreen());
-    // Not exposed to accessibility at all (Android would otherwise read "How your baby looks…, Length…" again).
-    expect(screen.queryByText('Length')).toBeNull();
-    expect(screen.queryByText(/About the size of/)).toBeNull();
+    await waitFor(() => expect(screen.getByText('As big as', { includeHiddenElements: true })).toBeOnTheScreen());
+    // Not exposed to accessibility at all (Android would otherwise read "As big as, Banana…" again).
+    expect(screen.queryByText('As big as')).toBeNull();
+    expect(screen.queryByText('25.6 cm, 300 g')).toBeNull();
     expect(screen.getByTestId('week-hero-details', { includeHiddenElements: true }).props).toMatchObject({
       importantForAccessibility: 'no-hide-descendants',
       accessibilityElementsHidden: true,
@@ -334,7 +334,7 @@ describe('week hero: three tap areas (R6, R10)', () => {
   });
 });
 
-describe('Log today', () => {
+describe('Logging from Home', () => {
   const completed = (pregnancy: Record<string, unknown> = {}) =>
     mockUsePregnancy.mockReturnValue({
       hospitalVisits: [],
@@ -348,11 +348,10 @@ describe('Log today', () => {
       getDaysUntilDue: jest.fn(() => 0),
     });
 
-  it('shows the pregnancy shortcuts during the pregnancy', async () => {
+  it('"Log how you feel" is there during the pregnancy', async () => {
     withPregnancy(30, 70);
     await renderHome();
-    expect(screen.getByText('Log today')).toBeOnTheScreen();
-    for (const label of ['Symptom', 'Visit', 'Kicks', 'Contractions']) expect(screen.getByText(label)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Log how you feel' })).toBeOnTheScreen();
   });
 
   it("after the birth, falls back to the linked baby's name", async () => {
@@ -368,19 +367,18 @@ describe('Log today', () => {
     completed();
     await renderHome();
     expect(screen.getByText("Your baby's journal")).toBeOnTheScreen();
-    expect(screen.queryByText('Log today')).toBeNull();
-    for (const label of ['Symptom', 'Visit', 'Kicks', 'Contractions', 'Milestone']) expect(screen.queryByText(label)).toBeNull();
+    expect(screen.queryByText('Log how you feel')).toBeNull();
   });
 
-  it("the empty Recently logged card doesn't point at the hidden shortcuts", async () => {
+  it("after the birth, the empty Recently logged card points at the baby's journal, not the plus", async () => {
     withPregnancy(20, 140);
     const { unmount } = await renderHome();
-    expect(screen.getByText(/Start with a shortcut above/)).toBeOnTheScreen();
+    expect(screen.getByText(/Tap the plus to add your first one/)).toBeOnTheScreen();
     await unmount();
 
     completed();
     await renderHome();
-    expect(screen.queryByText(/Start with a shortcut above/)).toBeNull();
+    expect(screen.queryByText(/Tap the plus to add your first one/)).toBeNull();
     expect(screen.getByText(/Your baby's journal above is where new entries go/)).toBeOnTheScreen();
   });
 });

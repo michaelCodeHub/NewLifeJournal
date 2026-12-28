@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, IconName } from '../ui/Icon';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Theme, useTheme, useThemedStyles, SPACE, RADIUS } from '../../context/ThemeContext';
-import { Card, Pill, PressableScale, Text } from '../ui';
+import { Card, PressableScale, Text } from '../ui';
 import type { CommunityPost } from '../../services/firebase/communityService';
 import { PersonAvatar, timeAgo } from './shared';
 import { MoreMenuButton, type ModerationAction } from './MoreMenuButton';
@@ -43,19 +43,16 @@ function PostCardBase({ post, liked, isOwner, onLike, onComment, onMore }: PostC
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
-        <PersonAvatar photo={post.authorPhoto} name={post.authorName} size={38} />
+        <PersonAvatar photo={post.authorPhoto} name={post.authorName} size={42} />
         <View style={styles.headerText}>
           <Text variant="bodyMedium" numberOfLines={1}>
             {post.authorName || 'Anonymous'}
           </Text>
-          <View style={styles.meta}>
-            {post.pregnancyWeek !== undefined && post.pregnancyWeek !== null ? (
-              <Pill label={`Week ${post.pregnancyWeek}`} tone="teal" />
-            ) : null}
-            <Text variant="caption" color="textMuted">
-              {timeAgo(post.createdAt)}
-            </Text>
-          </View>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
+            {[post.pregnancyWeek !== undefined && post.pregnancyWeek !== null ? `Week ${post.pregnancyWeek}` : '', timeAgo(post.createdAt)]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
         </View>
         <MoreMenuButton
           isOwner={isOwner}
@@ -135,22 +132,18 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     card: { gap: SPACE.md },
     header: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-    headerText: { flex: 1, gap: 3 },
-    meta: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+    headerText: { flex: 1 },
     footer: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: SPACE.sm,
-      paddingTop: SPACE.md,
-      borderTopWidth: StyleSheet.hairlineWidth * 2,
-      borderTopColor: colors.border,
     },
     action: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: SPACE.md,
-      height: 32,
+      paddingHorizontal: SPACE.md + 2,
+      height: 40,
       borderRadius: RADIUS.pill,
       backgroundColor: colors.surfaceSecondary,
     },

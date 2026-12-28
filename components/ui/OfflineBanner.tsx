@@ -28,7 +28,7 @@ export default function OfflineBanner() {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
-      <Icon name="cloud-offline-outline" size={15} color={colors.orange} />
+      <Icon name="cloud-offline-outline" size={18} color={colors.orange} />
       <Text variant="caption" color="orange" numberOfLines={1} style={{ flexShrink: 1 }}>
         You&apos;re offline. Showing saved data.
       </Text>
@@ -44,9 +44,10 @@ const makeStyles = ({ colors }: Theme) =>
       justifyContent: 'center',
       gap: SPACE.sm,
       paddingVertical: SPACE.sm - 2,
-      paddingHorizontal: GUTTER,
+      paddingHorizontal: SPACE.lg,
       backgroundColor: colors.orangeTint,
-      borderBottomWidth: StyleSheet.hairlineWidth * 2,
-      borderBottomColor: colors.border,
+      borderRadius: 999,
+      marginHorizontal: GUTTER,
+      marginBottom: SPACE.sm,
     },
   });

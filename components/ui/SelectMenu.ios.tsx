@@ -25,7 +25,7 @@ export type { SelectMenuProps } from './SelectMenu.types';
  *
  * The trigger keeps the kit field box (tokens, border, height); its text uses the
  * system font at the body size. Option icons are not shown — iOS menus take SF
- * Symbols, and the app's icons are Ionicons. All APIs used exist on iOS 14+.
+ * Symbols, and ours are vector drawings. All APIs used exist on iOS 14+.
  */
 export function SelectMenu<T extends string>(props: SelectMenuProps<T>) {
   if (!canUseNativeMenu(props.options)) return <SelectMenuSheet {...props} />;
@@ -55,10 +55,10 @@ function NativeSelectMenu<T extends string>({ label, optional, title, options, v
       <View
         style={[
           styles.box,
-          // Same box as TextField / SelectField on iOS: filled, no outline, same height and corners.
+          // Same box as TextField / SelectField on iOS: same fill, line, height and corners.
           {
-            backgroundColor: kit().field.filled ? colors.surfaceSecondary : colors.surface,
-            borderColor: kit().field.filled ? 'transparent' : colors.borderStrong,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
             minHeight: kit().field.height,
             borderRadius: kit().field.radius,
           },
@@ -87,7 +87,7 @@ function NativeSelectMenu<T extends string>({ label, optional, title, options, v
 }
 
 const styles = StyleSheet.create({
-  field: { gap: SPACE.xs + 1 },
-  box: { borderWidth: 1, paddingHorizontal: SPACE.md - 1, justifyContent: 'center' },
+  field: { gap: SPACE.xs + 2 },
+  box: { borderWidth: 1.5, paddingHorizontal: SPACE.lg - 1.5, justifyContent: 'center' },
   host: { alignSelf: 'stretch' },
 });

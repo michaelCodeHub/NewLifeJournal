@@ -3,18 +3,19 @@ import { useColorScheme, Platform, TextStyle, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * Zamevi design system.
+ * Zamevi design system: "calm daylight".
  *
- * Direction: "Linear x Plum" — calm, precise, quiet. Cool near-white canvas,
- * white surfaces separated by hairline borders (not heavy shadows), Inter on a
- * strict type scale, soft tinted icon tiles for categories, and the brand teal
- * used sparingly for the things you can act on.
+ * Warm near-white canvas, white cards that lift softly off it, Outfit in light and
+ * semibold, near-black ink for the things you press, one rose accent, and six pastel
+ * families that each belong to one kind of entry (docs: components/ui/README.md).
  *
  * Rules:
  *  - Screens never use hex literals. Everything comes from `colors`.
  *  - Text sizes come from `type`, spacing from `space`, corners from `radius`.
- *  - `primary` is the brand tint (illustration, progress, selection). Buttons and
- *    links use `primaryDark` with `onPrimary` text, which keeps AA contrast.
+ *  - Filled buttons are `action` with `onAction`. Links and selected details use
+ *    `primaryDark` (deep rose, AA on every surface). `primary` is the bright rose
+ *    accent: icons on it use `onRose`, never white.
+ *  - A family is three tokens: `xTint` (fill), `xMid` (shapes, charts), `x` (text).
  */
 
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -22,151 +23,165 @@ export type ResolvedTheme = 'light' | 'dark';
 
 export interface ThemeColors {
   // Canvas & surfaces
-  background: string;       // app canvas
-  surface: string;          // sheets, bars, inputs
-  card: string;             // content cards: a soft fill that blends into the canvas
-  surfaceSecondary: string; // inputs, pressed rows, subtle fills
+  background: string;       // app canvas, sheets
+  surface: string;          // cards, fields, round buttons
+  card: string;             // content cards (same as surface: they lift with a shadow)
+  surfaceSecondary: string; // sunk fills: segmented controls, soft buttons, pressed rows
   surfaceTertiary: string;  // skeletons, tracks
   overlay: string;          // sheet backdrop
   // Text
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
+  // Actions
+  action: string;           // filled buttons, selected chips
+  onAction: string;
   // Brand
-  primary: string;          // brand teal: progress, selection, illustration
-  primaryLight: string;     // teal tint fill
-  primaryDark: string;      // interactive: buttons, links, active tab
+  primary: string;          // rose accent: selected tab, markers, dots
+  primaryMid: string;       // softer rose: charts, rings
+  primaryLight: string;     // peony tint fill
+  primaryDark: string;      // deep rose: links, text on the tint
   onPrimary: string;        // text/icons on primaryDark
-  // Semantic (+ tints for icon tiles and pills)
+  onRose: string;           // icons on `primary`
+  // Families: tint (fill), mid (shapes, charts), and the text colour
   green: string;
+  greenMid: string;
   greenTint: string;
   orange: string;
+  orangeMid: string;
   orangeTint: string;
   red: string;
+  redMid: string;
   redTint: string;
+  onRed: string;            // text on a solid `red` (urgent alerts)
   gold: string;
+  goldMid: string;
   goldTint: string;
   plum: string;
+  plumMid: string;
   plumTint: string;
   blue: string;
+  blueMid: string;
   blueTint: string;
   // Lines
   border: string;
   borderStrong: string;
-  // Legacy names kept so older screens keep compiling
   shadow: string;
+  // Bottom bar: the same dark pill in both themes
   tabBar: string;
-  tabBarBorder: string;
-  // Touch feedback (Android ripple): the pressed state layer on surfaces and on filled teal.
+  tabBarIcon: string;
+  // The unfilled part of a ring that sits on a tint
+  ringTrack: string;
+  switchOn: string;         // track of a switch that is on (white thumb)
+  // Touch feedback (Android ripple): the pressed state layer on surfaces and on filled buttons.
   ripple: string;
   rippleOnPrimary: string;
 }
 
 export const LIGHT_COLORS: ThemeColors = {
-  // Clean white canvas (Plum / Instagram). Cards sit on it with a hairline, not a shadow.
-  background: '#FFFFFF',
+  background: '#FFFBFA',
   surface: '#FFFFFF',
-  card: '#F6F8F8',
-  surfaceSecondary: '#EFF2F2',
-  surfaceTertiary: '#E8ECEC',
-  overlay: 'rgba(12, 20, 21, 0.38)',
-  textPrimary: '#0F1718',
-  textSecondary: '#5A6667',
-  textMuted: '#677274', // 4.96 on white, 4.65 on card (was #8D989A, 2.96)
-  primary: '#3AA3A9',       // exact logo teal
-  primaryLight: '#E7F4F5',
-  primaryDark: '#1F737A',   // logo teal, deepened for AA: white on it 5.54; it on primaryLight 4.92 (was #227B81, 4.42)
+  card: '#FFFFFF',
+  surfaceSecondary: '#F6F0F1',
+  surfaceTertiary: '#EEE5E8',
+  overlay: 'rgba(28, 23, 32, 0.42)',
+  textPrimary: '#1C1720',
+  textSecondary: '#6B6271',
+  textMuted: '#6B6271',
+  action: '#1C1720',
+  onAction: '#FFFFFF',
+  primary: '#F4587F',
+  primaryMid: '#F7849D',
+  primaryLight: '#FFE0E6',
+  primaryDark: '#9C1F45',
   onPrimary: '#FFFFFF',
-  green: '#277A4D', // 5.28 on white
-  greenTint: '#E9F5EE',
-  orange: '#A85A14', // 5.08 on white
-  orangeTint: '#FCF0E3',
-  red: '#C9433A',
-  redTint: '#FBEBE9',
-  gold: '#80620F', // 5.72 on white
-  goldTint: '#FAF3DC',
-  plum: '#7457B3',
-  plumTint: '#F1EDFA',
-  blue: '#3469CF', // same hue, deepened: 4.84 on card, 4.52 on blueTint (was #3C6FD1, 4.49 / 4.19)
-  blueTint: '#EAF0FC',
-  border: '#EAEDED',
-  borderStrong: '#D7DDDD',
-  shadow: '#0B1F20',
-  tabBar: '#FFFFFF',
-  tabBarBorder: '#E5E9E9',
-  ripple: 'rgba(15, 23, 24, 0.10)', // textPrimary @ 10%
-  rippleOnPrimary: 'rgba(255, 255, 255, 0.20)', // onPrimary @ 20%
+  onRose: '#1C1720',
+  green: '#30601F',
+  greenMid: '#8CCB74',
+  greenTint: '#E2F3D8',
+  orange: '#874508',
+  orangeMid: '#F9AE6B',
+  orangeTint: '#FFE8D1',
+  red: '#B3261E',
+  redMid: '#E8776F',
+  redTint: '#FDE4E1',
+  onRed: '#FFFFFF',
+  gold: '#6B5100',
+  goldMid: '#F4CE4D',
+  goldTint: '#FFF2BD',
+  plum: '#4F3BA3',
+  plumMid: '#A79BF0',
+  plumTint: '#E9E5FE',
+  blue: '#17597A',
+  blueMid: '#7CC8E6',
+  blueTint: '#DAF0FA',
+  border: '#EEE5E8',
+  borderStrong: '#E2D6DB',
+  shadow: '#3C1E2D',
+  tabBar: '#1C1720',
+  tabBarIcon: '#FFFFFF',
+  ringTrack: '#FFFFFF',
+  switchOn: '#30601F',
+  ripple: 'rgba(28, 23, 32, 0.10)', // textPrimary @ 10%
+  rippleOnPrimary: 'rgba(255, 255, 255, 0.20)', // onAction @ 20%
 };
 
 export const DARK_COLORS: ThemeColors = {
-  background: '#0B1011',
-  surface: '#121919',
-  card: '#131A1B',
-  surfaceSecondary: '#192122',
-  surfaceTertiary: '#212B2C',
+  background: '#141117',
+  surface: '#211C26',
+  card: '#211C26',
+  surfaceSecondary: '#2C2632',
+  surfaceTertiary: '#3A3341',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  textPrimary: '#ECF1F1',
-  textSecondary: '#A1ADAE',
-  textMuted: '#7F8B8C', // 5.07 on surface (was #6A7677, 3.79)
-  primary: '#3AA3A9',
-  primaryLight: '#11292B',
-  primaryDark: '#62BEC3',
-  onPrimary: '#04191A',
-  green: '#6CC38F',
-  greenTint: '#13261B',
-  orange: '#E9A15B',
-  orangeTint: '#2B1E10',
-  red: '#EE8378',
-  redTint: '#2D1614',
-  gold: '#E2C16A',
-  goldTint: '#2A2412',
-  plum: '#AE97E8',
-  plumTint: '#1F1A2E',
-  blue: '#8AAEF2',
-  blueTint: '#141E31',
-  border: '#202A2B',
-  borderStrong: '#2D3839',
+  textPrimary: '#F8F4F8',
+  textSecondary: '#BCB2C1',
+  textMuted: '#BCB2C1',
+  action: '#FFFFFF',
+  onAction: '#1C1720',
+  primary: '#FF7D9B',
+  primaryMid: '#E87892',
+  primaryLight: '#472033',
+  primaryDark: '#FFC6D8',
+  onPrimary: '#1C1720',
+  onRose: '#1C1720',
+  green: '#C2E8AF',
+  greenMid: '#7DB868',
+  greenTint: '#26381E',
+  orange: '#FFD5AC',
+  orangeMid: '#E09A5A',
+  orangeTint: '#452C16',
+  red: '#FFB4AB',
+  redMid: '#E0776E',
+  redTint: '#4A1D1A',
+  onRed: '#4A0906',
+  gold: '#FBE59A',
+  goldMid: '#CFAC38',
+  goldTint: '#3D3212',
+  plum: '#D6CCFF',
+  plumMid: '#8D80DC',
+  plumTint: '#2E2850',
+  blue: '#BFE1F8',
+  blueMid: '#5FAFD0',
+  blueTint: '#183644',
+  border: '#3A3341',
+  borderStrong: '#4A4252',
   shadow: '#000000',
-  tabBar: '#121919',
-  tabBarBorder: '#202A2B',
-  ripple: 'rgba(236, 241, 241, 0.12)', // textPrimary @ 12%
-  rippleOnPrimary: 'rgba(4, 25, 26, 0.16)', // onPrimary @ 16%
+  tabBar: '#322B39',
+  tabBarIcon: '#FFFFFF',
+  ringTrack: 'rgba(255, 255, 255, 0.13)',
+  switchOn: '#5E9A45',
+  ripple: 'rgba(248, 244, 248, 0.12)', // textPrimary @ 12%
+  rippleOnPrimary: 'rgba(28, 23, 32, 0.16)', // onAction @ 16%
 };
 
 // ---------------------------------------------------------------- typography
 
-/**
- * The logo's background gradient (top-left light to bottom-right deep). For the app-icon
- * look only (BrandTile, the profile avatar ring): it holds no text. Splash and the app
- * icon use the same teal.
- */
-export const BRAND_GRADIENT = ['#52B5B9', '#3AA3A9', '#2D969C'] as const;
-
-/**
- * Hero surfaces with text on them (pregnancy Home, Login): the logo teal in shadow, so
- * solid white text passes AA everywhere (4.85 / 5.54 / 6.61). docs/research/COLOR_SCHEME_RESEARCH.md §5.1.
- */
-export const HERO_GRADIENT = ['#237D83', '#1F737A', '#1A6670'] as const;
-
-/** Baby-mode Home hero only: warm clay (white text 4.67 / 5.47 / 6.63). Never for icons or status. §5.2. */
-export const BABY_GRADIENT = ['#B65A33', '#A94F2B', '#974424'] as const;
-
-/**
- * Ink on a hero gradient, the same in light and dark. Text is solid white (no opacity:
- * 86% white fails AA on the light corner). Pills behind text darken instead of lighten,
- * so white on them stays above 6 : 1. Opacity is only for decoration (lines, tracks).
- */
-export const HERO_INK = {
-  ink: '#FFFFFF',
-  line: 'rgba(255,255,255,0.22)',
-  pill: 'rgba(0,0,0,0.16)',
-} as const;
-
 export const FONT = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+  light: 'Outfit_300Light',
+  regular: 'Outfit_400Regular',
+  medium: 'Outfit_500Medium',
+  semibold: 'Outfit_600SemiBold',
+  bold: 'Outfit_700Bold',
 } as const;
 
 const t = (family: string, size: number, lineHeight: number, letterSpacing = 0): TextStyle => ({
@@ -178,25 +193,27 @@ const t = (family: string, size: number, lineHeight: number, letterSpacing = 0):
 
 /** One type scale for the whole app. Use these, never ad-hoc fontSize. */
 export const TYPE = {
-  // Compact, Linear/Plum-style density: 14px body, 13px secondary.
-  display: t(FONT.bold, 28, 34, -0.6),
-  largeTitle: t(FONT.bold, 26, 32, -0.6),
-  title1: t(FONT.semibold, 22, 28, -0.4),
-  title2: t(FONT.semibold, 17, 22, -0.25),
-  headline: t(FONT.semibold, 15, 20, -0.1),
-  body: t(FONT.regular, 14, 20, -0.08),
-  bodyMedium: t(FONT.medium, 14, 20, -0.08),
-  callout: t(FONT.regular, 13, 18, -0.04),
-  calloutMedium: t(FONT.medium, 13, 18, -0.04),
-  footnote: t(FONT.regular, 12, 16),
-  caption: t(FONT.medium, 11, 14, 0.05),
-  overline: { ...t(FONT.semibold, 11, 14, 0.6), textTransform: 'uppercase' } as TextStyle,
-  number: t(FONT.semibold, 26, 30, -0.7),
-  // Material 3 roles, set in Inter (used by the Android kit tokens below).
-  labelLarge: t(FONT.medium, 14, 20, 0.1),
-  titleLarge: t(FONT.regular, 22, 28),
-  // iOS (Human Interface Guidelines): the 17pt semibold label of large buttons, in Inter.
-  buttonLarge: t(FONT.semibold, 17, 22, -0.3),
+  display: t(FONT.semibold, 32, 38, -0.5),
+  // Pairs with `display`: "Hello, **Maya**", "Know what **this week brings**".
+  displayLight: t(FONT.light, 32, 38, -0.5),
+  largeTitle: t(FONT.semibold, 34, 40, -0.5),
+  title1: t(FONT.semibold, 28, 34, -0.4),
+  title: t(FONT.semibold, 24, 30, -0.3),
+  title2: t(FONT.semibold, 20, 26, -0.1),
+  headline: t(FONT.semibold, 17, 22),
+  body: t(FONT.regular, 16, 22),
+  bodyMedium: t(FONT.semibold, 16, 21),
+  callout: t(FONT.regular, 15, 21),
+  calloutMedium: t(FONT.semibold, 15, 20),
+  footnote: t(FONT.regular, 13, 18),
+  caption: t(FONT.medium, 13, 17),
+  overline: t(FONT.semibold, 13, 17),
+  number: t(FONT.semibold, 24, 29, -0.3),
+  // The counters of the kick counter, contraction timer and charts.
+  numberLarge: t(FONT.semibold, 44, 50, -1),
+  // Button labels.
+  labelLarge: t(FONT.semibold, 15, 20),
+  buttonLarge: t(FONT.semibold, 16, 22),
 } as const;
 
 export type TypeVariant = keyof typeof TYPE;
@@ -204,30 +221,28 @@ export type TypeVariant = keyof typeof TYPE;
 // ------------------------------------------------------------ spacing/radius
 
 export const SPACE = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
-export const RADIUS = { xs: 6, sm: 8, md: 10, lg: 12, xl: 18, pill: 999 } as const;
+export const RADIUS = { xs: 10, sm: 14, md: 18, lg: 22, xl: 26, xxl: 30, sheet: 36, pill: 999 } as const;
 
-/** Control heights (Linear-style density). Touch targets stay >= 44pt via hitSlop. */
-export const CONTROL = { input: 36, buttonLg: 42, buttonMd: 36, buttonSm: 28, segment: 30, chip: 28, row: 44 } as const;
-
-/**
- * iOS / Android: text fields, pickers and large buttons share one height, so a form's
- * fields and its main button line up (the web keeps its original, denser sizes).
- */
-export const CONTROL_FORM_HEIGHT = 48;
+/** Control heights. Every one is a comfortable touch target (>= 44) except `buttonSm`, which gets hitSlop. */
+export const CONTROL = { input: 54, buttonLg: 56, buttonMd: 48, buttonSm: 38, segment: 44, chip: 44, row: 60 } as const;
 
 /** Screen side gutter. */
 export const GUTTER = 20;
+
+/** The floating bottom bar: its height, and the gap under it (above the home-indicator inset). */
+export const TAB_BAR = { height: 64, bottom: 14 } as const;
+/** Bottom padding a tab screen needs so its last item scrolls clear of the bar (add the safe-area inset). */
+export const TAB_BAR_CLEARANCE = TAB_BAR.height + TAB_BAR.bottom + 30;
 
 /* ---------------------------------------------------- component tokens (kit) */
 
 type Size3 = { lg: number; md: number; sm: number };
 
 /**
- * Shape, size and behaviour tokens for the kit components, per platform.
- * KIT_DEFAULT is the web look (the values the kit always had — locked by
- * __tests__/ui/kitLook.test.tsx). KIT_ANDROID follows Material 3 and KIT_IOS
- * Apple's Human Interface Guidelines, both in our colours and Inter. Components
- * read them with `kit()`, never hard-code per-platform styles.
+ * Shape, size and behaviour tokens for the kit components. The look (heights, corners,
+ * type) is the same on every platform: that is the Zamevi design. What differs is how a
+ * platform behaves: presses, corner curves, where banners appear, touch-target sizes.
+ * Components read them with `kit()`, never hard-code per-platform styles.
  */
 export interface KitTokens {
   /**
@@ -257,11 +272,9 @@ export interface KitTokens {
     multilineMinHeight: number;
     /** Material: hint as supporting text under the field (error replaces it). */
     supportingTextBelow: boolean;
-    /** iOS: a soft grey fill with no outline (the outline appears only when focused / in error). */
-    filled: boolean;
   };
-  card: { radius: number; /** How `tone="raised"` lifts: a soft shadow, or a 1dp outline. */ raised: 'shadow' | 'outline' };
-  chip: { height: number; radius: number; /** Outline on the selected chip. */ selectedBorder: boolean };
+  card: { radius: number };
+  chip: { height: number; radius: number };
   pill: { radius: number };
   sheet: { radius: number };
   row: { minHeight: number; twoLineMinHeight: number; paddingVertical: number };
@@ -269,16 +282,13 @@ export interface KitTokens {
   header: {
     barHeight: number;
     barTitle: TypeVariant;
-    backIcon: 'chevron-back' | 'arrow-back';
+    backIcon: 'arrow-back';
     actionSize: number;
     actionRadius: number;
-    /** iOS centres the title of a pushed screen's bar. */
-    barTitleAlign: 'left' | 'center';
     /** iOS: a tab's large title gives way to a small centred title (and a hairline) as you scroll. */
     collapse: boolean;
   };
-  tabBar: { height: number; /** Material active indicator (pill behind the icon). */ indicator: boolean };
-  empty: { iconSize: number; iconRound: boolean };
+  empty: { iconSize: number };
 }
 
 export const KIT_DEFAULT: KitTokens = {
@@ -286,120 +296,46 @@ export const KIT_DEFAULT: KitTokens = {
   cornerCurve: 'circular',
   button: {
     height: { lg: CONTROL.buttonLg, md: CONTROL.buttonMd, sm: CONTROL.buttonSm },
-    radius: { lg: RADIUS.sm, md: RADIUS.sm, sm: RADIUS.xs },
-    paddingX: { lg: SPACE.lg - 2, md: SPACE.lg - 2, sm: SPACE.md - 2 },
-    text: { lg: 'bodyMedium', md: 'calloutMedium', sm: 'calloutMedium' },
-    iconSize: { lg: 16, md: 14, sm: 14 },
+    radius: { lg: RADIUS.pill, md: RADIUS.pill, sm: RADIUS.pill },
+    paddingX: { lg: 24, md: 20, sm: 16 },
+    text: { lg: 'buttonLarge', md: 'labelLarge', sm: 'labelLarge' },
+    iconSize: { lg: 20, md: 18, sm: 18 },
     outlinedText: 'textPrimary',
-    textButtonText: 'textSecondary',
-    touchTarget: 0,
-  },
-  field: { height: CONTROL.input, radius: RADIUS.sm, focusedBorderWidth: 1, multilineMinHeight: 76, supportingTextBelow: false, filled: false },
-  card: { radius: RADIUS.lg, raised: 'shadow' },
-  chip: { height: CONTROL.chip, radius: RADIUS.pill, selectedBorder: true },
-  pill: { radius: RADIUS.pill },
-  sheet: { radius: RADIUS.xl },
-  row: { minHeight: CONTROL.row, twoLineMinHeight: CONTROL.row, paddingVertical: 10 },
-  toast: { radius: RADIUS.pill, minHeight: 0, position: 'bottom' },
-  header: {
-    barHeight: 52,
-    barTitle: 'title2',
-    backIcon: 'chevron-back',
-    actionSize: 32,
-    actionRadius: RADIUS.sm,
-    barTitleAlign: 'left',
-    collapse: false,
-  },
-  tabBar: { height: 52, indicator: false },
-  empty: { iconSize: 52, iconRound: false },
-};
-
-/**
- * iPhone, after Apple's Human Interface Guidelines: 44pt minimum touch targets,
- * 50pt large buttons with a 17pt semibold label, continuous (squircle) corners,
- * filled 44pt text fields, 44pt rows (inset-grouped lists), a 44pt bar with a
- * centred title, 49pt tab bar, presses that dim instead of shrink, banners from
- * the top, and large tab titles that collapse as you scroll.
- */
-export const KIT_IOS: KitTokens = {
-  touch: 'highlight',
-  cornerCurve: 'continuous',
-  button: {
-    // lg matches the text field height (one row height for a form's fields and its button).
-    height: { lg: CONTROL_FORM_HEIGHT, md: 44, sm: 34 },
-    radius: { lg: 12, md: 12, sm: 10 },
-    paddingX: { lg: 20, md: 18, sm: 14 },
-    text: { lg: 'buttonLarge', md: 'headline', sm: 'calloutMedium' },
-    iconSize: { lg: 18, md: 16, sm: 14 },
-    // iOS bordered / plain buttons use the tint colour for their label.
-    outlinedText: 'primaryDark',
     textButtonText: 'primaryDark',
     touchTarget: 44,
   },
-  field: { height: CONTROL_FORM_HEIGHT, radius: 12, focusedBorderWidth: 1, multilineMinHeight: 96, supportingTextBelow: false, filled: true },
-  card: { radius: 14, raised: 'shadow' },
-  chip: { height: 32, radius: RADIUS.pill, selectedBorder: true },
+  field: { height: CONTROL.input, radius: RADIUS.md, focusedBorderWidth: 1.5, multilineMinHeight: 96, supportingTextBelow: false },
+  card: { radius: RADIUS.xl },
+  chip: { height: CONTROL.chip, radius: RADIUS.pill },
   pill: { radius: RADIUS.pill },
-  sheet: { radius: 22 },
-  // Table rows: 44pt, 60pt with a subtitle.
-  row: { minHeight: 44, twoLineMinHeight: 60, paddingVertical: 11 },
-  toast: { radius: RADIUS.pill, minHeight: 36, position: 'top' },
-  // UINavigationBar: 44pt, 17pt semibold centred title, chevron back, 44pt bar buttons.
-  header: {
-    barHeight: 44,
-    barTitle: 'title2',
-    backIcon: 'chevron-back',
-    actionSize: 36,
-    actionRadius: 18,
-    barTitleAlign: 'center',
-    collapse: true,
-  },
-  // UITabBar: 49pt.
-  tabBar: { height: 49, indicator: false },
-  empty: { iconSize: 56, iconRound: false },
+  sheet: { radius: RADIUS.sheet },
+  row: { minHeight: CONTROL.row, twoLineMinHeight: 68, paddingVertical: 10 },
+  toast: { radius: RADIUS.pill, minHeight: 44, position: 'bottom' },
+  header: { barHeight: 60, barTitle: 'title2', backIcon: 'arrow-back', actionSize: 44, actionRadius: 16, collapse: false },
+  empty: { iconSize: 64 },
 };
 
+/**
+ * iPhone: the Zamevi look with iOS behaviour. Continuous (squircle) corners, presses that
+ * dim instead of shrink, banners from the top, and large tab titles that collapse as you scroll.
+ */
+export const KIT_IOS: KitTokens = {
+  ...KIT_DEFAULT,
+  touch: 'highlight',
+  cornerCurve: 'continuous',
+  toast: { ...KIT_DEFAULT.toast, position: 'top' },
+  header: { ...KIT_DEFAULT.header, collapse: true },
+};
+
+/**
+ * Android: the Zamevi look with Material behaviour. 48dp touch targets, a 2dp outline on the
+ * focused field, and the hint / error as supporting text under it. No ripple: the grey
+ * Material ripple was not wanted, so presses scale + dim.
+ */
 export const KIT_ANDROID: KitTokens = {
-  // No ripple: the grey Material ripple was not wanted, so Android presses scale + dim.
-  touch: 'scale',
-  cornerCurve: 'circular',
-  button: {
-    // Fully rounded, labelLarge. lg matches the text field height (48dp, within M3's sizes);
-    // md is M3's 40dp common button, sm its 32dp.
-    height: { lg: CONTROL_FORM_HEIGHT, md: 40, sm: 32 },
-    radius: { lg: RADIUS.pill, md: RADIUS.pill, sm: RADIUS.pill },
-    paddingX: { lg: 24, md: 24, sm: 12 },
-    text: { lg: 'labelLarge', md: 'labelLarge', sm: 'labelLarge' },
-    // Material 3 button icons: 18dp (ICON_SIZE.button).
-    iconSize: { lg: 18, md: 18, sm: 18 },
-    outlinedText: 'primaryDark',
-    textButtonText: 'primaryDark',
-    touchTarget: 48,
-  },
-  // Outlined text field, 2dp outline when focused, error / hint under the field (M3). 48dp tall with
-  // 12dp corners (not M3's 56dp / 4dp) so fields line up with the large button in every form.
-  field: { height: CONTROL_FORM_HEIGHT, radius: 12, focusedBorderWidth: 2, multilineMinHeight: 96, supportingTextBelow: true, filled: false },
-  card: { radius: 12, raised: 'outline' },
-  chip: { height: 32, radius: 8, selectedBorder: false },
-  pill: { radius: 8 },
-  sheet: { radius: 28 },
-  // M3 list items: 56dp one-line, 72dp two-line.
-  row: { minHeight: 56, twoLineMinHeight: 72, paddingVertical: 8 },
-  // A compact pill (not the 4dp Material snackbar), like iOS and web.
-  toast: { radius: RADIUS.pill, minHeight: 36, position: 'bottom' },
-  // M3 small top app bar: 64dp, titleLarge, arrow back, 40dp round icon buttons.
-  header: {
-    barHeight: 64,
-    barTitle: 'titleLarge',
-    backIcon: 'arrow-back',
-    actionSize: 40,
-    actionRadius: 20,
-    barTitleAlign: 'left',
-    collapse: false,
-  },
-  // Navigation bar with an active indicator; icons only, so 64dp (M3's 80dp includes labels).
-  tabBar: { height: 64, indicator: true },
-  empty: { iconSize: 64, iconRound: true },
+  ...KIT_DEFAULT,
+  button: { ...KIT_DEFAULT.button, touchTarget: 48 },
+  field: { ...KIT_DEFAULT.field, focusedBorderWidth: 2, supportingTextBelow: true },
 };
 
 /** The kit tokens for this platform (read at render time). */
@@ -410,29 +346,28 @@ export const kit = (): KitTokens =>
 export const cornerCurveStyle = (): ViewStyle =>
   kit().cornerCurve === 'continuous' ? { borderCurve: 'continuous' } : {};
 
-/** Very soft elevation, Linear-style: mostly the border does the work. */
+/**
+ * The soft lift under cards and round buttons (level 1) and floating things (level 2).
+ * None in dark mode: there a hairline does the work (see Card).
+ */
 export const elevation = (isDark: boolean, level: 0 | 1 | 2 = 1): ViewStyle => {
   if (isDark || level === 0) return {};
   // Platform.OS is read at call time (like kit()), so each platform's look is testable.
   if (Platform.OS === 'ios') {
     return {
       shadowColor: LIGHT_COLORS.shadow,
-      shadowOpacity: level === 1 ? 0.06 : 0.12,
+      shadowOpacity: level === 1 ? 0.07 : 0.16,
       shadowRadius: level === 1 ? 10 : 20,
-      shadowOffset: { width: 0, height: level === 1 ? 2 : 8 },
+      shadowOffset: { width: 0, height: level === 1 ? 5 : 10 },
     };
   }
-  if (Platform.OS === 'android') {
-    // Material 3 prefers tonal surfaces: no shadow for level 1 (the border / fill does it),
-    // a small one for floating things (toast, level 2).
-    return level === 1 ? {} : { elevation: 3, shadowColor: LIGHT_COLORS.shadow };
-  }
+  if (Platform.OS === 'android') return { elevation: level === 1 ? 2 : 6, shadowColor: LIGHT_COLORS.shadow };
   // react-native-web
   return {
     boxShadow:
       level === 1
-        ? '0 1px 2px rgba(11,31,32,0.04), 0 2px 10px rgba(11,31,32,0.05)'
-        : '0 10px 28px rgba(11,31,32,0.12)',
+        ? '0 1px 2px rgba(60,30,45,0.05), 0 6px 20px rgba(60,30,45,0.06)'
+        : '0 12px 32px rgba(60,30,45,0.16)',
   } as ViewStyle;
 };
 

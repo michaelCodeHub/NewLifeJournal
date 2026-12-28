@@ -175,7 +175,6 @@ export default function SymptomsScreen() {
         title: 'Symptoms',
         right: <HeaderAction name="add" onPress={openAdd} accessibilityLabel="Log symptom" />,
       }}
-      contentStyle={{ paddingTop: SPACE.lg }}
     >
       {top.length > 0 ? (
         <View>
@@ -183,7 +182,7 @@ export default function SymptomsScreen() {
           <View style={styles.topRow}>
             {top.map(({ s, n }) => (
               <Card key={symptomTitle(s)} style={styles.topCard}>
-                <IconTile name={symptomIcon(s)} tone="orange" size={30} />
+                <IconTile name={symptomIcon(s)} tone="orange" size={38} />
                 <Text variant="calloutMedium" numberOfLines={1}>
                   {symptomTitle(s)}
                 </Text>
@@ -209,11 +208,12 @@ export default function SymptomsScreen() {
       ) : (
         <View>
           <SectionHeader title="History" />
-          <Card padded={false}>
+          <View style={styles.list}>
             {symptoms.map((s, i) => {
               const sev = SEVERITY[s.severity];
               return (
-                <View key={s.id ?? i} style={[styles.row, i < symptoms.length - 1 && styles.divider]}>
+                <Card key={s.id ?? i} padded={false}>
+                <View style={styles.row}>
                   {/* Tap to edit; delete stays a separate sibling so web never nests buttons. */}
                   <PressableScale
                     scaleTo={0.985}
@@ -221,7 +221,7 @@ export default function SymptomsScreen() {
                     accessibilityLabel={`Edit ${symptomTitle(s)}`}
                     style={styles.rowMain}
                   >
-                  <IconTile name={symptomIcon(s)} tone="orange" size={34} />
+                  <IconTile name={symptomIcon(s)} tone="orange" />
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={styles.titleRow}>
                       <Text variant="bodyMedium" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -242,15 +242,16 @@ export default function SymptomsScreen() {
                   <IconButton
                     name="trash-outline"
                     variant="plain"
-                    size={30}
+                    size={36}
                     color="textMuted"
                     onPress={() => setToDelete(s)}
                     accessibilityLabel={`Delete ${symptomTitle(s)}`}
                   />
                 </View>
+                </Card>
               );
             })}
-          </Card>
+          </View>
         </View>
       )}
 
@@ -290,7 +291,6 @@ export default function SymptomsScreen() {
           <View style={styles.severityRow}>
             {([1, 2, 3, 4, 5] as Severity[]).map((n) => {
               const active = severity === n;
-              const t = TONES[SEVERITY[n].tone];
               return (
                 <PressableScale
                   key={n}
@@ -299,15 +299,18 @@ export default function SymptomsScreen() {
                   onPress={() => setSeverity(n)}
                   accessibilityLabel={`Severity ${n}, ${SEVERITY[n].label}`}
                   accessibilityState={{ selected: active }}
-                  style={[
-                    styles.sevItem,
-                    {
-                      backgroundColor: active ? colors[t.bg] : colors.surface,
-                      borderColor: active ? colors[t.fg] : colors.borderStrong,
-                    },
-                  ]}
+                  style={styles.sevItem}
                 >
-                  <Text variant="headline" color={active ? t.fg : 'textSecondary'}>
+                  <View
+                    style={[
+                      styles.sevBar,
+                      {
+                        height: 14 + n * 9,
+                        backgroundColor: n <= severity ? colors[TONES[SEVERITY[severity].tone].mid] : colors.surfaceTertiary,
+                      },
+                    ]}
+                  />
+                  <Text variant={active ? 'headline' : 'callout'} color={active ? 'textPrimary' : 'textSecondary'}>
                     {n}
                   </Text>
                 </PressableScale>
@@ -351,19 +354,14 @@ const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     topRow: { flexDirection: 'row', gap: SPACE.md },
     topCard: { flex: 1, gap: SPACE.sm, padding: SPACE.md },
-    row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.sm, padding: SPACE.md, paddingLeft: SPACE.lg },
-    rowMain: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md },
-    divider: { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.border },
+    list: { gap: SPACE.sm + 2 },
+    row: { flexDirection: 'row', alignItems: 'center', padding: SPACE.md, paddingRight: SPACE.xs },
+    rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.md + 1 },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.sm },
-    severityRow: { flexDirection: 'row', gap: SPACE.sm },
-    sevItem: {
-      flex: 1,
-      height: 38,
-      borderRadius: RADIUS.md,
-      borderWidth: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    severityRow: { flexDirection: 'row', alignItems: 'flex-end', gap: SPACE.sm },
+    // Five rising bars: the taller, the stronger.
+    sevItem: { flex: 1, minHeight: 88, alignItems: 'center', justifyContent: 'flex-end', gap: SPACE.xs + 2 },
+    sevBar: { alignSelf: 'stretch', borderRadius: RADIUS.xs },
     sevLegend: { flexDirection: 'row', justifyContent: 'space-between' },
   });

@@ -32,7 +32,7 @@ export const lineColor = (color: string) => (opacity = 1) => withAlpha(color, op
 
 /**
  * react-native-chart-kit config built from theme tokens: transparent background
- * (the Card is the surface), faint solid grid, muted Inter labels, small dots
+ * (the Card is the surface), faint solid grid, muted labels, small dots
  * ringed in the surface color.
  */
 export function useChartConfig(line: keyof ThemeColors, decimalPlaces = 1): ChartConfig {
@@ -47,14 +47,14 @@ export function useChartConfig(line: keyof ThemeColors, decimalPlaces = 1): Char
       decimalPlaces,
       color: lineColor(colors[line]),
       labelColor: lineColor(colors.textMuted),
-      strokeWidth: 2,
+      strokeWidth: 3,
       fillShadowGradientFrom: colors[line],
       fillShadowGradientFromOpacity: 0.14,
       fillShadowGradientTo: colors[line],
       fillShadowGradientToOpacity: 0,
       propsForBackgroundLines: { stroke: colors.border, strokeDasharray: '', strokeWidth: 1 },
       propsForLabels: { fontFamily: FONT.medium, fontSize: TYPE.caption.fontSize },
-      propsForDots: { r: '3.5', strokeWidth: '2', stroke: colors.surface },
+      propsForDots: { r: '5', strokeWidth: '2', stroke: colors.surface },
     }),
     [colors, line, decimalPlaces]
   );

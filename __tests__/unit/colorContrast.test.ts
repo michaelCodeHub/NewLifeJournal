@@ -2,7 +2,7 @@
  * WCAG AA for the key colour pairs (docs/research/COLOR_SCHEME_RESEARCH.md §5, 2026-12 contrast pass).
  * 4.5 : 1 for normal text, 3 : 1 for large text (≥ 24 px, or ≥ 18.66 px bold).
  */
-import { BABY_GRADIENT, DARK_COLORS, HERO_GRADIENT, HERO_INK, LIGHT_COLORS } from '../../context/ThemeContext';
+import { DARK_COLORS, LIGHT_COLORS } from '../../context/ThemeContext';
 
 type RGB = [number, number, number];
 const parse = (c: string): { rgb: RGB; a: number } => {
@@ -63,7 +63,7 @@ describe('light theme text', () => {
     ['gold', L.gold, L.goldTint],
     ['blue', L.blue, L.blueTint],
     ['plum', L.plum, L.plumTint],
-    ['primaryDark (tinted button, teal pill)', L.primaryDark, L.primaryLight],
+    ['primaryDark (tinted button, rose pill)', L.primaryDark, L.primaryLight],
   ])('%s passes AA on its own tint (pills, tiles)', (_name, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA);
   });
@@ -93,22 +93,27 @@ describe('dark theme text', () => {
   });
 });
 
-describe('hero surfaces (same in light and dark)', () => {
-  it.each([
-    ['pregnancy / login teal', HERO_GRADIENT],
-    ['baby-mode clay', BABY_GRADIENT],
-  ])('%s: white text passes AA on every stop, and on the dark pills', (_name, stops) => {
-    for (const stop of stops) {
-      expect(contrast(HERO_INK.ink, stop)).toBeGreaterThanOrEqual(AA);
-      expect(contrast(HERO_INK.ink, over(HERO_INK.pill, stop))).toBeGreaterThanOrEqual(AA);
+describe.each([
+  ['light', LIGHT_COLORS],
+  ['dark', DARK_COLORS],
+])('%s theme: Zamevi surfaces', (_name, c) => {
+  it('filled buttons, selected chips and your chat bubble', () => {
+    expect(contrast(c.onAction, c.action)).toBeGreaterThanOrEqual(AA);
+  });
+
+  it('text and secondary text on every hill and pastel card', () => {
+    for (const tint of [c.primaryLight, c.greenTint, c.orangeTint, c.goldTint, c.blueTint, c.plumTint]) {
+      expect(contrast(c.textPrimary, tint)).toBeGreaterThanOrEqual(AA);
+      expect(contrast(c.textSecondary, tint)).toBeGreaterThanOrEqual(AA);
     }
   });
 
-  it("login headline's softer second line (display size) passes AA large", () => {
-    for (const stop of HERO_GRADIENT) expect(contrast('rgba(255,255,255,0.8)', stop)).toBeGreaterThanOrEqual(AA_LARGE);
+  it('the urgent alert: text on solid red', () => {
+    expect(contrast(c.onRed, c.red)).toBeGreaterThanOrEqual(AA);
   });
 
-  it('selected Size|Baby option: deep teal on white', () => {
-    expect(contrast(HERO_GRADIENT[2], '#FFFFFF')).toBeGreaterThanOrEqual(AA);
+  it('the bottom bar: icons on the dark pill, and the selected icon on rose', () => {
+    expect(contrast(c.tabBarIcon, c.tabBar)).toBeGreaterThanOrEqual(AA_LARGE);
+    expect(contrast(c.onRose, c.primary)).toBeGreaterThanOrEqual(AA_LARGE);
   });
 });

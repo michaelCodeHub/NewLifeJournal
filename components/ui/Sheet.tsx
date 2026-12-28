@@ -129,8 +129,7 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
               // footer stay visible) and its body scrolls; fields keep their size.
               Platform.OS === 'android' ? ANDROID_SHRINK : null,
               {
-                backgroundColor: colors.surface,
-                // Material 3 (Android): 28dp top corners. Visual only.
+                backgroundColor: colors.background,
                 borderTopLeftRadius: kit().sheet.radius,
                 borderTopRightRadius: kit().sheet.radius,
                 ...cornerCurveStyle(),
@@ -146,9 +145,9 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
                 {title ? (
                   <View style={styles.header}>
                     <View style={{ flex: 1 }}>
-                      <Text variant="title2">{title}</Text>
+                      <Text variant="title" accessibilityRole="header">{title}</Text>
                       {subtitle ? (
-                        <Text variant="footnote" color="textSecondary" style={{ marginTop: 2 }}>
+                        <Text variant="callout" color="textSecondary" style={{ marginTop: 2 }}>
                           {subtitle}
                         </Text>
                       ) : null}
@@ -168,7 +167,7 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
               {scroll ? children : <View style={styles.content}>{children}</View>}
             </Body>
 
-            {footer ? <View style={[styles.footer, { borderTopColor: colors.border }]}>{footer}</View> : null}
+            {footer ? <View style={styles.footer}>{footer}</View> : null}
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
@@ -185,7 +184,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   grabArea: { paddingTop: SPACE.sm },
-  handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: SPACE.sm },
+  handle: { width: 44, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: SPACE.sm },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -195,12 +194,8 @@ const styles = StyleSheet.create({
     gap: SPACE.md,
   },
   scroll: { flexGrow: 0 },
-  content: { paddingHorizontal: GUTTER, paddingBottom: SPACE.lg, gap: SPACE.lg },
-  footer: {
-    paddingHorizontal: GUTTER,
-    paddingTop: SPACE.md,
-    borderTopWidth: StyleSheet.hairlineWidth * 2,
-  },
+  content: { paddingHorizontal: GUTTER, paddingTop: SPACE.xs, paddingBottom: SPACE.lg, gap: SPACE.lg + 2 },
+  footer: { paddingHorizontal: GUTTER, paddingTop: SPACE.sm },
 });
 
 const ANDROID_SHRINK = { flexShrink: 1 } as const;

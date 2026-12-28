@@ -10,13 +10,12 @@ import { ThemeProvider } from '../../context/ThemeContext';
 const baseProps = {
   title: 'Weight',
   icon: 'scale' as const,
-  tone: 'teal' as const,
+  tone: 'rose' as const,
   emptyTitle: 'No readings yet',
   emptyBody: 'Log two readings to see a trend.',
 };
 
-async function renderCard(props: Partial<React.ComponentProps<typeof TrendChartCard>> = {}) {
-  return render(
+const card = (props: Partial<React.ComponentProps<typeof TrendChartCard>> = {}) => (
     <ThemeProvider>
       <TrendChartCard
         {...baseProps}
@@ -27,8 +26,11 @@ async function renderCard(props: Partial<React.ComponentProps<typeof TrendChartC
         {...props}
       />
     </ThemeProvider>
-  );
-}
+);
+const renderCard = (props?: Partial<React.ComponentProps<typeof TrendChartCard>>) => render(card(props));
+
+// The metric's icon is drawn with SVG paths too, so count paths instead of looking for one.
+const paths = (json: unknown) => (JSON.stringify(json).match(/RNSVGPath/g) ?? []).length;
 
 // The chart's measuring wrapper: the only host view with an onLayout handler.
 function chartWrap() {
@@ -43,11 +45,20 @@ describe('TrendChartCard (react-native-chart-kit)', () => {
     expect(screen.getByText('68.4')).toBeOnTheScreen();
 
     // The chart waits for onLayout before rendering at the measured width.
-    expect(JSON.stringify(toJSON())).not.toContain('RNSVGPath');
+    const before = paths(toJSON());
     await fireEvent(chartWrap(), 'layout', {
       nativeEvent: { layout: { width: 320, height: 200, x: 0, y: 0 } },
     });
-    expect(JSON.stringify(toJSON())).toContain('RNSVGPath');
+    expect(paths(toJSON())).toBeGreaterThan(before);
+  });
+
+  it('still draws the chart when the second reading arrives after the first', async () => {
+    const one = { labels: ['W20'], series: [{ label: 'Weight', data: [66.1], color: 'primaryDark' as const }] };
+    const { rerender } = await renderCard(one);
+    expect(screen.container.queryAll((n) => typeof n.props.onLayout === 'function')).toHaveLength(0);
+    await rerender(card());
+    // A fresh view, so its first layout is reported and the chart gets a width.
+    chartWrap();
   });
 
   it('renders a legend for multi-line charts', async () => {

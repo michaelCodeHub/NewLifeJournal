@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Icon, IconName } from '../../components/ui/Icon';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -18,9 +19,12 @@ import {
   Screen,
   ScreenState,
   SectionHeader,
+  stageTone,
   Text,
+  TONES,
   useToast,
 } from '../../components/ui';
+import { getPregnancyGrowthImage } from '../../constants/pregnancyGrowthImages';
 import { FooterBar } from '../../components/insights/FooterBar';
 import { JournalCounts } from '../../components/insights/JournalCounts';
 import { buildTimelineSummary, generateTimelineText, generateTimelineHTML } from '../../utils/shareUtils';
@@ -78,15 +82,15 @@ export default function ShareTimelineScreen() {
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(uri, {
             mimeType: 'application/pdf',
-            dialogTitle: 'Share your pregnancy timeline',
+            dialogTitle: 'Share your pregnancy journal',
             UTI: 'com.adobe.pdf',
           });
         } else {
-          toast.show('Sharing isn’t available here — the PDF was saved on this device', 'info');
+          toast.show('Sharing isn’t available here. The PDF was saved on this device', 'info');
         }
       }
     } catch (err: any) {
-      toast.show(err?.message || 'Share failed — please try again', 'error');
+      toast.show(err?.message || 'Share failed. Please try again', 'error');
     } finally {
       setSharing(false);
     }
@@ -95,7 +99,7 @@ export default function ShareTimelineScreen() {
   if (!isPremium) {
     return (
       <PremiumGate
-        title="Share timeline"
+        title="Share journal"
         description="Create a beautifully formatted summary of your pregnancy journey to share with family, with Plus."
         icon="share-social-outline"
         preview="sharetimeline"
@@ -111,7 +115,7 @@ export default function ShareTimelineScreen() {
       <ScreenState
         icon="share-social-outline"
         title="No active pregnancy"
-        body="Create a pregnancy profile to share your timeline."
+        body="Create a pregnancy profile to share your journal."
       />
     );
   }
@@ -120,8 +124,7 @@ export default function ShareTimelineScreen() {
 
   return (
     <Screen
-      header={{ variant: 'bar', title: 'Share timeline' }}
-      contentStyle={{ paddingTop: SPACE.lg }}
+      header={{ variant: 'bar', title: 'Share journal' }}
       footer={
         <FooterBar>
           <Button
@@ -135,9 +138,9 @@ export default function ShareTimelineScreen() {
         </FooterBar>
       }
     >
-      <Card style={styles.summary}>
+      <Card tone="tinted" tint={TONES[stageTone(week)].bg} style={styles.summary}>
         <View style={styles.summaryHead}>
-          <IconTile name="heart-outline" tone="plum" size={44} />
+          <WeekPictureDisc week={week} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="headline" numberOfLines={1}>
               {pregnancy.motherName}
@@ -149,7 +152,7 @@ export default function ShareTimelineScreen() {
               Due {longDate(pregnancy.dueDate.toDate())}
             </Text>
           </View>
-          {pregnancy.babyName ? <Pill label={pregnancy.babyName} tone="plum" icon="happy-outline" /> : null}
+          {pregnancy.babyName ? <Pill label={pregnancy.babyName} tone="rose" icon="happy-outline" /> : null}
         </View>
 
         <JournalCounts visits={summary.totalVisits} symptoms={summary.totalSymptoms} milestones={summary.totalMilestones} />
@@ -201,7 +204,7 @@ export default function ShareTimelineScreen() {
                   <Icon
                     name={active ? 'checkmark-circle' : 'ellipse-outline'}
                     size={22}
-                    color={active ? colors.primaryDark : colors.borderStrong}
+                    color={active ? colors.textPrimary : colors.textMuted}
                   />
                 }
                 last={i === FORMATS.length - 1}
@@ -221,7 +224,7 @@ export default function ShareTimelineScreen() {
           </Card>
         ) : (
           <Card style={styles.pdfPreview}>
-            <IconTile name="document-text-outline" tone="teal" size={40} />
+            <IconTile name="document-text-outline" tone="rose" size={40} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyMedium">{pregnancy.motherName}’s Pregnancy Journey</Text>
               <Text variant="footnote" color="textSecondary">
@@ -235,9 +238,21 @@ export default function ShareTimelineScreen() {
       </View>
 
       <Text variant="footnote" color="textMuted" align="center">
-        Your data stays private — it’s only shared when you tap Share.
+        Your data stays private. It’s only shared when you tap Share.
       </Text>
     </Screen>
+  );
+}
+
+/** This week's picture in a white-edged circle. */
+function WeekPictureDisc({ week }: { week: number }) {
+  const { colors } = useTheme();
+  return (
+    <Image
+      source={getPregnancyGrowthImage(week)}
+      style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: colors.surface }}
+      accessible={false}
+    />
   );
 }
 

@@ -9,12 +9,14 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { PressableScale } from '../ui';
-import { elevation, ThemeColors, useTheme } from '../../context/ThemeContext';
+import { PressableScale, TONES, type Tone } from '../ui';
+import { elevation, useTheme } from '../../context/ThemeContext';
 
 export interface PulseButtonProps {
-  /** Fill color token. Text inside should use `onPrimary`. */
-  color: keyof ThemeColors;
+  /** Colour of the circles around the white button. */
+  tone: Tone;
+  /** Drawn around the button instead of the still circles (a progress ring). */
+  ring?: React.ReactNode;
   /** Pulse ring runs while true. */
   active: boolean;
   onPress: () => void;
@@ -49,7 +51,7 @@ function Ring({ size, color, active, delay }: { size: number; color: string; act
   }, [active, delay]);
 
   const style = useAnimatedStyle(() => ({
-    opacity: visible.value * 0.28 * (1 - progress.value),
+    opacity: visible.value * 0.5 * (1 - progress.value),
     transform: [{ scale: 1 + 0.38 * progress.value }],
   }));
 
@@ -62,11 +64,13 @@ function Ring({ size, color, active, delay }: { size: number; color: string; act
 }
 
 /**
- * The big round tap target used by the kick counter and contraction timer.
+ * The big round tap target used by the kick counter and contraction timer: a white disc on
+ * soft circles of the tool's colour.
  * A soft pulse ring breathes around it while a session/contraction is live.
  */
 export function PulseButton({
-  color,
+  tone,
+  ring,
   active,
   onPress,
   accessibilityLabel,
@@ -76,11 +80,20 @@ export function PulseButton({
   children,
 }: PulseButtonProps) {
   const { colors, isDark } = useTheme();
-  const fill = colors[color];
-  const room = Math.round(size * 0.22);
+  const fill = colors[TONES[tone].mid];
+  const room = Math.round(size * 0.28);
+  const circle = (d: number, opacity: number) => ({ position: 'absolute' as const, width: d, height: d, borderRadius: d / 2, backgroundColor: fill, opacity });
 
   return (
     <View style={[styles.wrap, { width: size + room * 2, height: size + room * 2 }]}>
+      {ring ? (
+        <View style={styles.ring}>{ring}</View>
+      ) : (
+        <>
+          <View style={circle(size + room * 2, 0.22)} />
+          <View style={circle(size + room, 0.4)} />
+        </>
+      )}
       <Ring size={size} color={fill} active={active} delay={0} />
       <Ring size={size} color={fill} active={active} delay={PULSE_MS / 2} />
       <PressableScale
@@ -92,7 +105,7 @@ export function PulseButton({
         accessibilityHint={accessibilityHint}
         style={[
           styles.button,
-          { width: size, height: size, borderRadius: size / 2, backgroundColor: fill, opacity: disabled ? 0.5 : 1 },
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, opacity: disabled ? 0.5 : 1 },
           elevation(isDark, 2),
         ]}
       >
@@ -103,6 +116,7 @@ export function PulseButton({
 }
 
 const styles = StyleSheet.create({
+  ring: { position: 'absolute' },
   wrap: { alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   button: { alignItems: 'center', justifyContent: 'center', gap: 4 },
 });

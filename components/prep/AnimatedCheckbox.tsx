@@ -12,10 +12,10 @@ import Animated, {
 import { useTheme, RADIUS } from '../../context/ThemeContext';
 
 /**
- * Rounded checkbox that fills with the brand color and pops the checkmark in
+ * Round checkbox that fills with green and pops the checkmark in
  * when checked. Purely visual: the parent row owns the press + haptics.
  */
-export function AnimatedCheckbox({ checked, size = 24 }: { checked: boolean; size?: number }) {
+export function AnimatedCheckbox({ checked, size = 28 }: { checked: boolean; size?: number }) {
   const { colors } = useTheme();
   const progress = useSharedValue(checked ? 1 : 0);
   const scale = useSharedValue(1);
@@ -37,8 +37,8 @@ export function AnimatedCheckbox({ checked, size = 24 }: { checked: boolean; siz
   }, [checked, progress, scale]);
 
   const off = colors.surface;
-  const on = colors.primaryDark;
-  const border = colors.borderStrong;
+  const on = colors.green;
+  const border = colors.textMuted;
 
   const boxStyle = useAnimatedStyle(
     () => ({
@@ -56,11 +56,11 @@ export function AnimatedCheckbox({ checked, size = 24 }: { checked: boolean; siz
 
   return (
     <Animated.View
-      style={[styles.box, { width: size, height: size, borderRadius: Math.round(size * 0.3) }, boxStyle]}
+      style={[styles.box, { width: size, height: size, borderRadius: size / 2 }, boxStyle]}
       importantForAccessibility="no-hide-descendants"
     >
       <Animated.View style={checkStyle}>
-        <Icon name="checkmark" size={containerIconSize(Math.round(size * 0.68))} color={colors.onPrimary} />
+        <Icon name="checkmark" size={containerIconSize(Math.round(size * 0.68))} color={colors.surface} />
       </Animated.View>
     </Animated.View>
   );

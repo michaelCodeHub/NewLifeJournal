@@ -1,17 +1,17 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme, SPACE, RADIUS, GUTTER, cornerCurveStyle, HERO_INK } from '../../context/ThemeContext';
+import { useTheme, FONT, SPACE, RADIUS, GUTTER, cornerCurveStyle } from '../../context/ThemeContext';
 import {
-  BrandGradient,
-  BrandLogo,
-  BrandMark,
   Button,
+  GoogleIcon,
+  HeaderAction,
   IconButton,
   PressableScale,
+  SegmentedControl,
   Sheet,
   Text,
   TextField,
@@ -19,6 +19,8 @@ import {
 } from '../../components/ui';
 import { LegalLinks } from '../../components/shared/LegalLinks';
 import { Icon } from '../../components/ui/Icon';
+import { AuthScene } from '../../components/auth/scenes';
+import { Welcome } from '../../components/auth/Welcome';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -37,7 +39,7 @@ const friendlyError = (msg?: string) => {
 };
 
 /**
- * Sign in / create account. Navigation after success is handled by the AuthGate
+ * Get started, then sign in / create account. Navigation after success is handled by the AuthGate
  * in app/_layout.tsx, so returning users land on Home, not onboarding.
  */
 export default function LoginScreen() {
@@ -46,6 +48,8 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
 
+  /** The first screen introduces the app; the form follows from "Get started" or "Sign in". */
+  const [started, setStarted] = useState(false);
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -117,76 +121,68 @@ export default function LoginScreen() {
     }
   };
 
+  // Android back on the form returns to the first screen instead of leaving the app.
+  useEffect(() => {
+    if (!started) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStarted(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [started]);
+
+  if (!started) {
+    const start = (m: AuthMode) => {
+      switchMode(m);
+      setStarted(true);
+    };
+    return <Welcome onGetStarted={() => start('signup')} onSignIn={() => start('signin')} />;
+  }
+
   return (
     <KeyboardAvoidingView
       behavior={keyboardAvoidBehavior()}
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: isSignIn ? colors.blueTint : colors.primaryLight }}
     >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + SPACE.xl }]}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Hero: brand gradient, logo and a bold two-tone promise. No illustration:
-            the brand mark sits large and faint behind the text. */}
-        <Animated.View entering={FadeIn.duration(360)}>
-          <BrandGradient style={[styles.hero, cornerCurveStyle(), { paddingTop: insets.top + SPACE.xl }]}>
-            <View
-              style={styles.watermark}
-              pointerEvents="none"
-              importantForAccessibility="no-hide-descendants"
-              accessibilityElementsHidden
-            >
-              <BrandMark height={260} tone="white" />
-            </View>
-            <BrandLogo height={40} tone="white" />
-            <View style={styles.heroText}>
-              <Text variant="display" style={{ color: HERO.ink }}>
-                {'Your pregnancy,\n'}
-                <Text variant="display" style={{ color: HERO.accent }}>
-                  beautifully kept.
-                </Text>
+        {/* The moon baby over the mode's colour; the form is a sheet slid up over it. */}
+        <Animated.View entering={FadeIn.duration(360)} style={[styles.hero, { height: insets.top + HERO_HEIGHT }]}>
+          <AuthScene />
+          <View style={{ marginTop: insets.top + SPACE.md, alignSelf: 'flex-start' }}>
+            <HeaderAction name="arrow-back" onPress={() => setStarted(false)} accessibilityLabel="Back" />
+          </View>
+          <Animated.View key={mode} entering={FadeIn.duration(220)} style={styles.heading}>
+            <Text variant="display" accessibilityRole="header" accessibilityLabel={isSignIn ? 'Welcome back' : 'Let’s get started'}>
+              <Text variant="display" style={{ fontFamily: FONT.light }}>
+                {isSignIn ? 'Welcome\n' : 'Let’s get\n'}
               </Text>
-              <Text variant="body" style={{ color: HERO.ink }}>
-                Visits, symptoms and milestones in one calm, private place.
-              </Text>
-            </View>
-          </BrandGradient>
+              {isSignIn ? 'back' : 'started'}
+            </Text>
+          </Animated.View>
         </Animated.View>
 
         <Animated.View
           entering={FadeInDown.duration(420).delay(80)}
-          style={[styles.sheet, cornerCurveStyle(), { backgroundColor: colors.background }]}
+          style={[styles.sheet, cornerCurveStyle(), { backgroundColor: colors.background, paddingBottom: insets.bottom + SPACE.xl }]}
         >
-          <Animated.View key={mode} entering={FadeIn.duration(220)} style={styles.heading}>
-            <Text variant="title1">{isSignIn ? 'Welcome back' : 'Create your account'}</Text>
-            <Text variant="callout" color="textSecondary">
-              {isSignIn ? 'Sign in to pick up where you left off.' : 'It takes less than a minute.'}
-            </Text>
-          </Animated.View>
+          <SegmentedControl<AuthMode>
+            accessibilityLabel="Sign in or create an account"
+            value={mode}
+            onChange={switchMode}
+            options={[
+              { value: 'signin', label: 'Sign in' },
+              { value: 'signup', label: 'Create account' },
+            ]}
+          />
 
           <View style={styles.form}>
-            <Button
-              title="Continue with Google"
-              icon="logo-google"
-              variant="secondary"
-              size="lg"
-              fullWidth
-              loading={busy === 'google'}
-              disabled={anyBusy && busy !== 'google'}
-              onPress={handleGoogle}
-            />
-
-            <View style={styles.dividerRow}>
-              <View style={[styles.hr, { backgroundColor: colors.border }]} />
-              <Text variant="caption" color="textMuted">
-                or with email
-              </Text>
-              <View style={[styles.hr, { backgroundColor: colors.border }]} />
-            </View>
-
             <TextField
               label="Email"
+              icon="mail-outline"
               placeholder="you@example.com"
               autoCapitalize="none"
               autoCorrect={false}
@@ -198,6 +194,7 @@ export default function LoginScreen() {
             />
             <TextField
               label="Password"
+              icon="lock-closed-outline"
               action={
                 isSignIn
                   ? {
@@ -232,6 +229,7 @@ export default function LoginScreen() {
               <Animated.View entering={FadeInDown.duration(220)} exiting={FadeOut.duration(120)}>
                 <TextField
                   label="Confirm password"
+                  icon="lock-closed-outline"
                   placeholder="Type it again"
                   secureTextEntry={!showPassword}
                   autoComplete="new-password"
@@ -262,32 +260,30 @@ export default function LoginScreen() {
               loading={busy === 'email'}
               disabled={anyBusy && busy !== 'email'}
               onPress={handleEmail}
-              style={{ marginTop: SPACE.xs }}
             />
 
-          </View>
-
-        <View style={styles.bottom}>
-          <View style={styles.switch}>
-            <Text variant="callout" color="textSecondary">
-              {isSignIn ? 'New to Zamevi?' : 'Already have an account?'}
-            </Text>
-            {/* Only the link words are tappable; the slop adds height, not width into the question. */}
-            <PressableScale
-              onPress={() => switchMode(isSignIn ? 'signup' : 'signin')}
-              scaleTo={0.97}
-              hitSlop={SWITCH_HIT_SLOP}
-              accessibilityLabel={isSignIn ? 'Create an account' : 'Sign in instead'}
-            >
-              <Text variant="calloutMedium" color="primaryDark">
-                {isSignIn ? 'Create an account' : 'Sign in'}
+            <View style={styles.dividerRow}>
+              <View style={[styles.hr, { backgroundColor: colors.border }]} />
+              <Text variant="footnote" color="textMuted">
+                or continue with
               </Text>
-            </PressableScale>
+              <View style={[styles.hr, { backgroundColor: colors.border }]} />
+            </View>
+
+            <Button
+              title="Google"
+              accessibilityLabel="Continue with Google"
+              leading={<GoogleIcon size={20} />}
+              variant="secondary"
+              size="lg"
+              fullWidth
+              loading={busy === 'google'}
+              disabled={anyBusy && busy !== 'google'}
+              onPress={handleGoogle}
+            />
           </View>
 
           <LegalLinks lead="By continuing you agree to" style={styles.legal} />
-
-        </View>
         </Animated.View>
       </ScrollView>
 
@@ -318,51 +314,25 @@ export default function LoginScreen() {
 }
 
 
-
-/** Text on the hero gradient: solid white in light and dark, as on the Home week card (AA, 2026-12 contrast pass). */
-const HERO = {
-  ink: HERO_INK.ink,
-  // The second line of the display headline: softer, still ≥ 3 : 1 for large text (3.7 on the light corner).
-  accent: 'rgba(255,255,255,0.8)',
-} as const;
-
-/** Taller tap target for the "Create an account" / "Sign in" link without reaching into the question. */
-const SWITCH_HIT_SLOP = { top: 12, bottom: 12, left: 2, right: 8 };
-
-/** How far the form sheet slides up over the hero. */
-const SHEET_OVERLAP = 28;
+/** Height of the picture area, before the status bar inset. */
+const HERO_HEIGHT = 272;
+/** How far the form sheet slides up over it. */
+const SHEET_OVERLAP = 36;
 
 const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 1,
-    maxWidth: 480,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  // Full-bleed gradient. Tall enough to breathe; the headline sits near its bottom,
-  // above the part the sheet covers.
-  hero: {
-    minHeight: 300,
-    justifyContent: 'space-between',
-    paddingHorizontal: GUTTER + 4,
-    paddingBottom: SHEET_OVERLAP + SPACE.xxl,
-    overflow: 'hidden',
-    gap: SPACE.xxl,
-  },
-  heroText: { gap: SPACE.sm },
-  // The brand mark, large and faint, tucked into the bottom-right corner.
-  watermark: { position: 'absolute', right: -64, bottom: SHEET_OVERLAP - 48, opacity: 0.06 },
-  // The form is a full-width sheet with rounded top corners, slid up over the hero.
+  scroll: { flexGrow: 1, maxWidth: 480, width: '100%', alignSelf: 'center' },
+  hero: { paddingHorizontal: GUTTER, justifyContent: 'space-between', overflow: 'hidden' },
+  heading: { paddingBottom: SHEET_OVERLAP + SPACE.xl, paddingLeft: SPACE.xs },
+  // The form is a full-width sheet with rounded top corners, slid up over the picture.
   sheet: {
     flexGrow: 1,
     marginTop: -SHEET_OVERLAP,
-    paddingHorizontal: GUTTER + 4,
-    paddingTop: SPACE.xxl,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    paddingHorizontal: GUTTER,
+    paddingTop: SPACE.xl,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     gap: SPACE.xl,
   },
-  heading: { gap: SPACE.xs },
   form: { gap: SPACE.lg },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   hr: { flex: 1, height: StyleSheet.hairlineWidth * 2 },
@@ -375,8 +345,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
   },
   // Pinned to the bottom of the sheet on tall screens.
-  bottom: { marginTop: 'auto', paddingTop: SPACE.lg, alignItems: 'center', gap: SPACE.md },
-  switch: { flexDirection: 'row', gap: SPACE.xs, alignItems: 'center', paddingVertical: SPACE.xs },
-  legal: { paddingHorizontal: SPACE.xl },
-  verify: { gap: SPACE.xxl, alignItems: 'center', maxWidth: 400, width: '100%' },
+  legal: { marginTop: 'auto', paddingHorizontal: SPACE.xl },
 });

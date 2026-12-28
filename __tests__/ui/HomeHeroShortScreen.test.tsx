@@ -1,4 +1,4 @@
-/** Short screens (iPhone SE 375×667): a smaller picture and tighter gaps keep Length/Weight above the tab bar. */
+/** Short screens (iPhone SE 375×667): a smaller picture and tighter gaps keep the week and days to go in the first screen. */
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react-native';
 import PregnancyHomeScreen from '../../app/(pregnancy)/(tabs)/home';
@@ -42,19 +42,19 @@ const home = () =>
   );
 
 it.each([
-  [667, 1, 136, SPACE.md],
-  [852, 1, 168, SPACE.lg],
-  [852, 1.3, 128, SPACE.lg],
-  [667, 1.3, 112, SPACE.sm],
-  [640, 1.3, 112, SPACE.sm], // Rosa: 360×640 dp Android at font 1.3 cut off Length/Weight
-  [640, 1, 136, SPACE.md],
-])('window %i pt, text ×%f: disc %i, gap %i', async (height, fontScale, disc, gap) => {
+  [667, 1, 220, SPACE.md],
+  [852, 1, 268, SPACE.lg],
+  [852, 1.3, 232, SPACE.lg],
+  [667, 1.3, 196, SPACE.sm],
+  [640, 1.3, 196, SPACE.sm], // Rosa: 360×640 dp Android at font 1.3 cut off the hero
+  [640, 1, 220, SPACE.md],
+])('window %i pt, text ×%f: ring %i, gap %i', async (height, fontScale, ring, gap) => {
   Object.assign(mockDims, { height, fontScale });
   await home();
-  await waitFor(() => expect(screen.getByText('Length', hidden)).toBeOnTheScreen());
-  // The art box is 80% of its disc.
-  expect(flat(screen.getByTestId('week-picture', hidden).props.style).width).toBe(Math.round(disc * 0.8));
-  expect(flat(screen.getByTestId('week-hero-details', hidden).props.style).gap).toBe(gap);
+  await waitFor(() => expect(screen.getByText('As big as', hidden)).toBeOnTheScreen());
+  // The art box is 80% of its ring.
+  expect(flat(screen.getByTestId('week-picture', hidden).props.style).width).toBe(Math.round(ring * 0.8));
+  expect(flat(screen.getByTestId('week-hero-pictures', hidden).parent!.props.style).gap).toBe(gap);
   // Centred in the hero (Rosa: it sat at the left edge on the SE).
-  expect(flat(screen.getByTestId('week-picture-disc', hidden).props.style)).toMatchObject({ alignSelf: 'center', width: disc });
+  expect(flat(screen.getByTestId('week-picture-ring', hidden).props.style)).toMatchObject({ alignSelf: 'center', width: ring });
 });

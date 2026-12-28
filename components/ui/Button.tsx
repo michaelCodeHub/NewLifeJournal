@@ -14,6 +14,8 @@ export interface ButtonProps {
   variant?: Variant;
   size?: Size;
   icon?: IconName;
+  /** Drawn instead of `icon` (a brand logo). */
+  leading?: React.ReactNode;
   iconRight?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -30,6 +32,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  leading,
   iconRight,
   loading,
   disabled,
@@ -42,13 +45,13 @@ export function Button({
   const k = kit();
   const height = k.button.height[size];
 
-  // Variants map to Material 3 on Android: primary = filled, tinted = tonal,
-  // secondary = outlined, ghost = text. Colours stay brand tokens.
+  // primary = ink pill, secondary = white pill with a line, ghost = a deep rose link,
+  // tinted = peony pill, danger = red (confirming a delete).
   const palette: Record<Variant, { bg: string; fg: keyof typeof colors; border?: string }> = {
-    primary: { bg: colors.primaryDark, fg: 'onPrimary' },
-    secondary: { bg: colors.surface, fg: k.button.outlinedText, border: colors.borderStrong },
+    primary: { bg: colors.action, fg: 'onAction' },
+    secondary: { bg: colors.surface, fg: k.button.outlinedText, border: colors.border },
     ghost: { bg: 'transparent', fg: k.button.textButtonText },
-    danger: { bg: colors.redTint, fg: 'red' },
+    danger: { bg: colors.red, fg: 'onRed' },
     tinted: { bg: colors.primaryLight, fg: 'primaryDark' },
   };
   const p = palette[variant];
@@ -76,7 +79,7 @@ export function Button({
           borderRadius: k.button.radius[size],
           ...cornerCurveStyle(),
           backgroundColor: p.bg,
-          borderWidth: p.border ? StyleSheet.hairlineWidth * 2 : 0,
+          borderWidth: p.border ? 1.5 : 0,
           borderColor: p.border,
           opacity: isDisabled ? 0.5 : 1,
           alignSelf: fullWidth ? 'stretch' : 'auto',
@@ -88,6 +91,7 @@ export function Button({
         <ActivityIndicator size="small" color={fg} />
       ) : (
         <View style={styles.row}>
+          {leading}
           {icon ? <Icon name={icon} size={k.button.iconSize[size]} color={fg} /> : null}
           <Text variant={k.button.text[size]} color={p.fg} numberOfLines={1}>
             {title}
@@ -101,5 +105,5 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs + 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
 });

@@ -98,7 +98,7 @@ export const EntryRow = memo(function EntryRow({
         accessibilityHint="Tap to edit, long press for options"
         style={styles.row}
       >
-        <IconTile name={entry.icon} tone={entry.tone} size={36} />
+        <IconTile name={entry.icon} tone={entry.tone} />
         <View style={styles.body}>
           <View style={styles.title}>
             <Text variant="bodyMedium" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -135,7 +135,7 @@ export const EntryRow = memo(function EntryRow({
 const makeStyles = (_: Theme) =>
   StyleSheet.create({
     wrap: { flexDirection: 'row', alignItems: 'flex-start' },
-    row: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.md, padding: SPACE.md, paddingLeft: SPACE.lg },
+    row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.md + 1, padding: SPACE.md, paddingRight: 0 },
     more: { marginTop: SPACE.sm, marginRight: SPACE.sm },
     body: { flex: 1, gap: 2, paddingTop: 1 },
     title: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },

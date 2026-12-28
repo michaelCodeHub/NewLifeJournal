@@ -24,7 +24,7 @@ export const NATIVE_MENU_MAX = 10;
 
 /**
  * The rule: a native menu for simple lists of up to 10 options. Native menus show text
- * only (option icons are not drawn — they're Ionicons, menus take SF Symbols / drawables);
+ * only (option icons are not drawn — they're vector drawings, menus take SF Symbols / drawables);
  * the fallback sheet still shows them. Longer lists or rich options (descriptions) keep
  * the sheet. Search isn't supported by either, so it never applies here.
  */

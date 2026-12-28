@@ -47,7 +47,7 @@ export default function ExportScreen() {
         await Sharing.shareAsync(uri, SHARE_OPTIONS);
         return true;
       }
-      toast.show('Sharing isn’t available here — the PDF was saved on this device', 'info');
+      toast.show('Sharing isn’t available here. The PDF was saved on this device', 'info');
       return false;
     },
     [toast]
@@ -134,8 +134,7 @@ export default function ExportScreen() {
 
   return (
     <Screen
-      header={{ variant: 'bar', title: 'Export report' }}
-      contentStyle={{ paddingTop: SPACE.lg }}
+      header={{ variant: 'bar', title: 'PDF report' }}
       footer={
         <FooterBar>
           <Button
@@ -161,7 +160,7 @@ export default function ExportScreen() {
     >
       <Card>
         <View style={styles.summaryHead}>
-          <IconTile name="document-text-outline" tone="teal" size={44} />
+          <IconTile name="document-text-outline" tone="rose" size={44} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="headline" numberOfLines={1}>
               {pregnancy.motherName}

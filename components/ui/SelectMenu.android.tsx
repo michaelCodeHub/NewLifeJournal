@@ -16,7 +16,7 @@ export type { SelectMenuProps } from './SelectMenu.types';
  *
  * The trigger is the kit SelectField (same look, label and accessibility). A Compose
  * Host laid over it, with no touch handling, gives the menu its anchor. Option icons
- * are not shown — Compose menus need drawable icons, and the app's icons are Ionicons.
+ * are not shown — Compose menus need drawable icons, and ours are vector drawings.
  */
 export function SelectMenu<T extends string>(props: SelectMenuProps<T>) {
   if (!canUseNativeMenu(props.options)) return <SelectMenuSheet {...props} />;
@@ -30,8 +30,8 @@ function NativeSelectMenu<T extends string>({ label, optional, options, value, p
     () => ({
       textColor: colors.textPrimary,
       containerColor: colors.surface,
-      selectedTextColor: colors.onPrimary,
-      selectedContainerColor: colors.primaryDark,
+      selectedTextColor: colors.onAction,
+      selectedContainerColor: colors.action,
     }),
     [colors]
   );

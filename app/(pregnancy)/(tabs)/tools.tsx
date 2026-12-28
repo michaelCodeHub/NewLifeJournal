@@ -1,38 +1,42 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, ListRow, Screen, SectionHeader, Tone } from '../../../components/ui';
+import { FeatureTile, Screen, SectionHeader, TileGrid, ToolTile, type Tone } from '../../../components/ui';
 import { useSubscription } from '../../../context/SubscriptionContext';
 import { FEATURE_BY_NAME } from '../../../lib/featurePriority';
-import { AskButton } from '../../../components/chat/AskEntry';
+import { ProfileButton } from '../../../components/profile/ProfileButton';
 import { ViewsSection } from '../../../components/tools/ViewsSection';
 
-type Group = { title: string; items: { name: string; tone: Tone; premium?: boolean }[] };
+type Group = { title: string; items: { name: string; tone: Tone; label?: string; premium?: boolean }[] };
 
-/** Every feature, grouped by job — replaces the old 14-item reshuffling tab bar. */
+/** The two timers people reach for in a hurry, as large tiles. */
+const FEATURED: { name: string; tone: Tone; title: string; subtitle: string }[] = [
+  { name: 'kickcounter', tone: 'rose', title: 'Kick counter', subtitle: 'Count to ten' },
+  { name: 'contractiontimer', tone: 'plum', title: 'Contractions', subtitle: 'Time the gaps' },
+];
+
+/** Every other tool, grouped by job. */
 const GROUPS: Group[] = [
   {
-    title: 'Track',
+    title: 'Your health',
     items: [
       { name: 'symptoms', tone: 'orange' },
-      { name: 'visits', tone: 'green' },
-      { name: 'kickcounter', tone: 'plum' },
-      { name: 'contractiontimer', tone: 'red' },
-      { name: 'charts', tone: 'blue', premium: true },
+      { name: 'visits', tone: 'blue', label: 'Visits' },
+      { name: 'charts', tone: 'green', label: 'Charts', premium: true },
     ],
   },
   {
-    title: 'Prepare',
+    title: 'Get ready',
     items: [
-      { name: 'checklist', tone: 'teal' },
-      { name: 'birthplan', tone: 'gold', premium: true },
-      { name: 'notifications', tone: 'neutral' },
+      { name: 'checklist', tone: 'gold', label: 'Checklist' },
+      { name: 'birthplan', tone: 'rose', premium: true },
+      { name: 'notifications', tone: 'plum' },
     ],
   },
   {
     title: 'Share',
     items: [
-      { name: 'export', tone: 'blue', premium: true },
-      { name: 'sharetimeline', tone: 'plum', premium: true },
+      { name: 'export', tone: 'blue', label: 'PDF report', premium: true },
+      { name: 'sharetimeline', tone: 'green', label: 'Share journal', premium: true },
     ],
   },
 ];
@@ -40,32 +44,38 @@ const GROUPS: Group[] = [
 export default function ToolsScreen() {
   const router = useRouter();
   const { isPremium } = useSubscription();
+  const open = (name: string) => () => router.push(FEATURE_BY_NAME[name].route as any);
 
   return (
-    <Screen header={{ title: 'Tools', right: <AskButton /> }}>
+    <Screen header={{ title: 'Tools', right: <ProfileButton /> }}>
       <ViewsSection mode="pregnancy" />
+      <TileGrid columns={2}>
+        {FEATURED.map((f) => (
+          <FeatureTile
+            key={f.name}
+            icon={FEATURE_BY_NAME[f.name].icon}
+            tone={f.tone}
+            title={f.title}
+            subtitle={f.subtitle}
+            onPress={open(f.name)}
+          />
+        ))}
+      </TileGrid>
       {GROUPS.map((g) => (
         <View key={g.title}>
           <SectionHeader title={g.title} />
-          <Card padded={false}>
-            {g.items.map((item, i) => {
-              const f = FEATURE_BY_NAME[item.name];
-              if (!f) return null;
-              return (
-                <ListRow
-                  key={f.name}
-                  icon={f.icon}
-                  tone={item.tone}
-                  tile
-                  title={f.title}
-                  subtitle={f.description}
-                  value={item.premium && !isPremium ? 'Plus' : undefined}
-                  onPress={() => router.push(f.route as any)}
-                  last={i === g.items.length - 1}
-                />
-              );
-            })}
-          </Card>
+          <TileGrid>
+            {g.items.map((item) => (
+              <ToolTile
+                key={item.name}
+                icon={FEATURE_BY_NAME[item.name].icon}
+                tone={item.tone}
+                label={item.label ?? FEATURE_BY_NAME[item.name].title}
+                locked={item.premium && !isPremium}
+                onPress={open(item.name)}
+              />
+            ))}
+          </TileGrid>
         </View>
       ))}
     </Screen>

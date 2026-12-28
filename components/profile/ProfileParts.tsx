@@ -3,19 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../context/AuthContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { longDate } from '../../lib/journal';
-import { useTheme, ThemeMode, SPACE, BRAND_GRADIENT } from '../../context/ThemeContext';
+import { useTheme, ThemeMode, SPACE } from '../../context/ThemeContext';
 import {
   PressableScale,
   BrandLogo,
-  Button,
   Card,
   ConfirmSheet,
   ListRow,
+  NotchCard,
   Pill,
   SectionHeader,
   SegmentedControl,
@@ -36,7 +35,7 @@ import { DeleteAccountSheet } from './DeleteAccountSheet';
 import { useIsModerator } from '../../hooks/useIsModerator';
 import { useOpenPaywall } from '../../hooks/useOpenPaywall';
 
-/** Avatar, name, plan and email, plus the Plus upsell for free users. Shared by both modes' "You" tab. */
+/** Avatar, name, plan and email, plus the Plus upsell for free users. Shared by both modes' Profile. */
 export function ProfileHeader({ displayName }: { displayName: string }) {
   const router = useRouter();
   const openPaywall = useOpenPaywall('profile');
@@ -46,50 +45,35 @@ export function ProfileHeader({ displayName }: { displayName: string }) {
   const photo = userProfile?.picture ?? user?.photoURL ?? null;
   const openEdit = () => router.push('/(pregnancy)/editprofile');
   const { isPremium } = useSubscription();
-  const { colors } = useTheme();
   return (
     <>
-      {/* One pressable for the photo and name, the button beside it: a button
-          inside a pressable nests <button>s on web (QA F-14). */}
-      <View style={[styles.profileHead, { paddingTop: SPACE.md }]}>
-        <PressableScale onPress={openEdit} accessibilityLabel={`${name}. Edit profile`} style={styles.profileHead}>
-          <LinearGradient
-            colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.avatarRing}
-          >
-            <View style={[styles.avatarGap, { backgroundColor: colors.background }]}>
-              <PersonAvatar photo={photo} name={name} size={80} />
-            </View>
-          </LinearGradient>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <View style={styles.nameRow}>
-              <Text variant="title2" numberOfLines={1}>
-                {name}
-              </Text>
-              <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'teal' : 'neutral'} />
-            </View>
-            {user?.email ? (
-              <Text variant="footnote" color="textMuted" numberOfLines={1}>
-                {user.email}
-              </Text>
-            ) : null}
+      {/* Photo and name open Edit profile, like the pencil in the header. */}
+      <PressableScale onPress={openEdit} accessibilityLabel={`${name}. Edit profile`} style={styles.profileHead}>
+        <PersonAvatar plain photo={photo} name={name} size={92} />
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <View style={styles.nameRow}>
+            <Text variant="title" numberOfLines={1}>
+              {name}
+            </Text>
+            <Pill label={isPremium ? 'Plus' : 'Free'} tone={isPremium ? 'rose' : 'neutral'} />
           </View>
-        </PressableScale>
-        <Button title="Edit profile" icon="create-outline" size="sm" variant="secondary" onPress={openEdit} />
-      </View>
+          {user?.email ? (
+            <Text variant="callout" color="textSecondary" numberOfLines={1}>
+              {user.email}
+            </Text>
+          ) : null}
+        </View>
+      </PressableScale>
 
       {!isPremium ? (
-        <Card tone="tinted" tint="plumTint" style={styles.upsell}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="headline">Zamevi Plus</Text>
-            <Text variant="footnote" color="textSecondary">
-              Unlimited AI answers, charts, birth plan and PDF export.
-            </Text>
-          </View>
-          <Button title="See plans" size="sm" variant="secondary" onPress={openPaywall} />
-        </Card>
+        <NotchCard
+          tone="gold"
+          icon="sparkles-outline"
+          eyebrow="Zamevi Plus"
+          title="Unlimited AI answers, charts, birth plan and PDF export."
+          action="See plans"
+          onPress={openPaywall}
+        />
       ) : null}
     </>
   );
@@ -251,7 +235,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
       </Card>
 
       <View style={styles.footer}>
-        <BrandLogo height={52} />
+        <BrandLogo height={34} />
         <Text variant="caption" color="textMuted">
           Version {version} · Your data stays private
         </Text>
@@ -275,10 +259,7 @@ export function AccountSections({ appRows }: { appRows?: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  profileHead: { alignItems: 'center', gap: SPACE.md },
-  avatarRing: { padding: 3, borderRadius: 999 },
-  avatarGap: { padding: 3, borderRadius: 999 },
+  profileHead: { alignItems: 'center', gap: SPACE.md, alignSelf: 'center' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
-  upsell: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-  footer: { alignItems: 'center', gap: SPACE.sm, paddingTop: SPACE.sm, opacity: 0.85 },
+  footer: { alignItems: 'center', gap: SPACE.sm, paddingTop: SPACE.sm },
 });
