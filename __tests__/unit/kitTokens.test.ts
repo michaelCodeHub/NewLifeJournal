@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { DARK_COLORS, KIT_ANDROID, KIT_IOS, KIT_DEFAULT, LIGHT_COLORS, TYPE, kit } from '../../context/ThemeContext';
 
 describe('kit tokens', () => {
@@ -86,8 +86,9 @@ describe('elevation()', () => {
 
   it('Android: 2dp under cards, 6dp under floating things', () => {
     as('android', () => {
-      expect(elevation(false, 1)).toEqual({ elevation: 2, shadowColor: LIGHT_COLORS.shadow });
-      expect(elevation(false, 2)).toEqual({ elevation: 6, shadowColor: LIGHT_COLORS.shadow });
+      // A hairline, not elevation: elevation shadows flashed as dark boxes in screen transitions.
+      expect(elevation(false, 1)).toEqual({ borderWidth: StyleSheet.hairlineWidth, borderColor: LIGHT_COLORS.border });
+      expect(elevation(false, 2)).toEqual({ borderWidth: StyleSheet.hairlineWidth, borderColor: LIGHT_COLORS.border });
     });
   });
 

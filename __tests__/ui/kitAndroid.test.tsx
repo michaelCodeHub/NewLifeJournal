@@ -157,8 +157,8 @@ describe('Card, ListRow, EmptyState', () => {
         </Card>
       </>
     );
-    expect(flat(screen.getByLabelText('plain'))).toMatchObject({ borderRadius: 26, borderWidth: 0, backgroundColor: LIGHT_COLORS.card, elevation: 2 });
-    expect(flat(screen.getByLabelText('raised'))).toMatchObject({ borderRadius: 26, borderWidth: 0, elevation: 6 });
+    expect(flat(screen.getByLabelText('plain'))).toMatchObject({ borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, backgroundColor: LIGHT_COLORS.card, borderColor: LIGHT_COLORS.border });
+    expect(flat(screen.getByLabelText('raised'))).toMatchObject({ borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, borderColor: LIGHT_COLORS.border });
   });
 
   it('list rows: 60dp one-line, 68dp two-line', async () => {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
-import { useColorScheme, Platform, TextStyle, ViewStyle } from 'react-native';
+import { useColorScheme, Platform, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
@@ -361,7 +361,9 @@ export const elevation = (isDark: boolean, level: 0 | 1 | 2 = 1): ViewStyle => {
       shadowOffset: { width: 0, height: level === 1 ? 5 : 10 },
     };
   }
-  if (Platform.OS === 'android') return { elevation: level === 1 ? 2 : 6, shadowColor: LIGHT_COLORS.shadow };
+  // Android: a hairline edge, not `elevation`. Android draws elevation shadows outside the
+  // page's fade/slide, so they flashed as dark boxes when moving between screens.
+  if (Platform.OS === 'android') return { borderWidth: StyleSheet.hairlineWidth, borderColor: LIGHT_COLORS.border };
   // react-native-web
   return {
     boxShadow:
