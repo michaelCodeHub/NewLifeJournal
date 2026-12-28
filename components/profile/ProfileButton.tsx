@@ -4,11 +4,13 @@ import { useTheme, elevation, kit } from '../../context/ThemeContext';
 import { BABY_MODE_ENABLED } from '../../constants/features';
 import { PersonAvatar } from '../community/shared';
 import { PressableScale } from '../ui';
+import { usePersonName } from '../../hooks/usePersonName';
 
 /** Your photo or initial at the top right of every tab: the way into Profile, which has its own back button. */
 export function ProfileButton() {
   const router = useRouter();
   const auth = useOptionalAuth();
+  const { name } = usePersonName();
   const { isDark } = useTheme();
   const baby = BABY_MODE_ENABLED && auth?.userProfile?.currentMode === 'baby';
   const size = kit().header.actionSize;
@@ -24,7 +26,7 @@ export function ProfileButton() {
         plain
         size={size}
         photo={auth?.userProfile?.picture ?? auth?.user?.photoURL ?? null}
-        name={auth?.userProfile?.name ?? auth?.user?.displayName}
+        name={name}
       />
     </PressableScale>
   );

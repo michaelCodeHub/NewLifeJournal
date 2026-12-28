@@ -42,6 +42,7 @@ import {
   useHeroLayout,
 } from '../../../components/home/WeekPictures';
 import { useIsNewWeek, useWeekHeroView } from '../../../hooks/useWeekHeroView';
+import { firstNameOf, personName } from '../../../lib/personName';
 
 /**
  * Home: one calm column, read top to bottom.
@@ -101,7 +102,10 @@ export default function PregnancyHomeScreen() {
   const { canSwitch, view } = resolveWeekView(week, chosenView, isCompleted);
   const openWeek = () => setShowWeekDetail(true);
 
-  const firstName = (userProfile?.name ?? user?.displayName ?? '').trim().split(/\s+/)[0];
+  // Never the "User" placeholder: falls back to the name given in onboarding.
+  const firstName = firstNameOf(
+    personName({ profileName: userProfile?.name, motherName: pregnancy.motherName, displayName: user?.displayName })
+  );
   const openJournal = () => router.push('/(pregnancy)/(tabs)/timeline');
   const size = weekInfo?.babySize && !/not yet/i.test(weekInfo.babySize) ? weekInfo.babySize : undefined;
   const facts = [weekInfo?.babyLength, weekInfo?.babyWeight].filter((v) => v && v !== 'N/A').join(', ');

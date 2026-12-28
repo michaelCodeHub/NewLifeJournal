@@ -57,10 +57,13 @@ export function FeedSheet({
   const restored = useRef(false);
 
   useFormDraft(
-    onRestoreDraft && user && baby ? `draft:feed:${user.uid}:${baby.id}` : null,
+    // Saved from every copy of this form (Home, the + button); only the copy given
+    // onRestoreDraft (Home) reads it back and reopens it on launch.
+    user && baby ? `draft:feed:${user.uid}:${baby.id}` : null,
     visible && !activity,
     { feedType, side, amount, unit, mode, start: start.getTime(), end: end.getTime(), notes },
-    (d) => {
+    onRestoreDraft &&
+    ((d) => {
       setFeedType(d.feedType);
       setSide(d.side);
       setAmount(d.amount);
@@ -71,7 +74,7 @@ export function FeedSheet({
       setNotes(d.notes);
       restored.current = true;
       onRestoreDraft?.();
-    }
+    })
   );
 
   useEffect(() => {

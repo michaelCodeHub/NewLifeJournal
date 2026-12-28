@@ -22,7 +22,7 @@ jest.mock('../../context/AuthContext', () => ({
   useOptionalAuth: () => null, // the Ask button in the header
 }));
 jest.mock('../../context/SubscriptionContext', () => ({ useSubscription: () => ({ isPremium: true }) }));
-jest.mock('../../context/PregnancyContext', () => ({ usePregnancy: () => ({ pregnancy: null, getCurrentWeek: () => 0 }) }));
+jest.mock('../../context/PregnancyContext', () => ({ useOptionalPregnancy: () => null, usePregnancy: () => ({ pregnancy: null, getCurrentWeek: () => 0 }) }));
 
 const mockTs = () => ({ toDate: () => new Date(Date.now() - 3600000), toMillis: () => Date.now() - 3600000, seconds: 0, nanoseconds: 0 });
 const mockPosts = [

@@ -282,7 +282,7 @@ export interface KitTokens {
   header: {
     barHeight: number;
     barTitle: TypeVariant;
-    backIcon: 'arrow-back';
+    backIcon: 'chevron-back';
     actionSize: number;
     actionRadius: number;
     /** iOS: a tab's large title gives way to a small centred title (and a hairline) as you scroll. */
@@ -311,7 +311,7 @@ export const KIT_DEFAULT: KitTokens = {
   sheet: { radius: RADIUS.sheet },
   row: { minHeight: CONTROL.row, twoLineMinHeight: 68, paddingVertical: 10 },
   toast: { radius: RADIUS.pill, minHeight: 44, position: 'bottom' },
-  header: { barHeight: 60, barTitle: 'title2', backIcon: 'arrow-back', actionSize: 44, actionRadius: 16, collapse: false },
+  header: { barHeight: 60, barTitle: 'title2', backIcon: 'chevron-back', actionSize: 44, actionRadius: 16, collapse: false },
   empty: { iconSize: 64 },
 };
 

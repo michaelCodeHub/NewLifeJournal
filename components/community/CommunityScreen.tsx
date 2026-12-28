@@ -37,6 +37,7 @@ import {
   toggleLike,
 } from '../../services/firebase/communityService';
 import { ProfileButton } from '../profile/ProfileButton';
+import { personName } from '../../lib/personName';
 
 const keyExtractor = (p: CommunityPost) => p.id;
 
@@ -61,7 +62,9 @@ export default function CommunityScreen() {
   const [moderation, setModeration] = useState<ModerationRequest | null>(null);
 
   const currentUserId = user?.uid ?? '';
-  const currentUserName = userProfile?.name ?? user?.displayName ?? 'Anonymous';
+  const currentUserName =
+    personName({ profileName: userProfile?.name, motherName: pregnancy?.motherName, displayName: user?.displayName }) ||
+    'Anonymous';
   const currentUserPhoto = userProfile?.picture ?? user?.photoURL ?? null;
   const babyMode = useBabyMode();
   const copy = communityCopy(babyMode);

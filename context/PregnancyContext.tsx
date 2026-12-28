@@ -459,6 +459,9 @@ export function weekForDate(dueMillis: number, date: Date): number {
   return Math.max(1, Math.min(42, w));
 }
 
+/** The pregnancy state when there is one (null outside a PregnancyProvider): for shared chrome like the avatar. */
+export const useOptionalPregnancy = () => useContext(PregnancyContext) ?? null;
+
 export const usePregnancy = () => {
   const context = useContext(PregnancyContext);
   if (context === undefined) {

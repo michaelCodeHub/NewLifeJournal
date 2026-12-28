@@ -8,6 +8,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Platform,
+  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
@@ -43,6 +44,7 @@ import { Composer, MAX_ATTACHMENTS } from './Composer';
 import { ChatEmptyState, getBabySuggestions } from './ChatEmptyState';
 import { AiConsent } from './AiConsent';
 import { setConsent, useConsent } from '../../services/monitoring/consent';
+import { firstNameOf, personName } from '../../lib/personName';
 
 // Lazy imports to avoid crash when native modules aren't built yet
 const getImagePicker = () => require('expo-image-picker') as typeof import('expo-image-picker');
@@ -87,7 +89,7 @@ export default function ChatScreen() {
     useChatbot();
   const { pregnancy, symptoms, getCurrentWeek } = usePregnancy();
   const { baby } = useBaby();
-  const { userProfile } = useAuth();
+  const { user, userProfile } = useAuth();
   const babyMode = BABY_MODE_ENABLED && userProfile?.currentMode === 'baby';
   // Whose chat this is (ChatScope); until the scope resolves, use the profile's mode.
   const scopeKind = (mode ?? (babyMode ? 'baby' : 'pregnancy')) === 'baby' ? 'babies' : 'pregnancies';
@@ -100,7 +102,9 @@ export default function ChatScreen() {
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
   const week = getCurrentWeek() || 1;
-  const firstName = (pregnancy?.motherName || (userProfile?.name !== 'User' ? userProfile?.name : '') || '').split(' ')[0];
+  const firstName = firstNameOf(
+    personName({ profileName: userProfile?.name, motherName: pregnancy?.motherName, displayName: user?.displayName })
+  );
   const babyAge = baby ? dayOfLife(baby.birthDate.toDate()) - 1 : 0;
 
   // Inverted list: newest message first, so the conversation is anchored to the composer.
@@ -363,23 +367,28 @@ export default function ChatScreen() {
         }
       >
         {!isPremium ? (
-          <Card
-            tone="tinted"
-            tint="goldTint"
+          <Pressable
             onPress={openPaywall}
-            style={styles.usage}
+            accessibilityRole="button"
             accessibilityLabel={`${aiMessagesRemaining} of ${aiMessageLimit} free messages left this month. Upgrade`}
+            style={({ pressed }) => [
+              styles.usage,
+              { backgroundColor: pressed ? colors.surfaceSecondary : colors.surface, borderColor: colors.border },
+            ]}
           >
-            <Text variant="footnote" color="textSecondary" style={styles.usageText} numberOfLines={1}>
+            <Icon name="sparkles" size={14} color={colors.gold} />
+            <Text variant="footnote" color="textSecondary" numberOfLines={1}>
               <Text variant="footnote" color="textPrimary" tabular>
-                {aiMessagesRemaining} of {aiMessageLimit}
+                {aiMessagesRemaining}
               </Text>{' '}
-              free messages left this month
+              free {aiMessagesRemaining === 1 ? 'message' : 'messages'} left
             </Text>
-            <Text variant="calloutMedium" color="primaryDark">
-              Upgrade
-            </Text>
-          </Card>
+            {aiMessagesRemaining <= 1 ? (
+              <Text variant="footnote" color="primary" style={styles.usageCta}>
+                · Get Plus
+              </Text>
+            ) : null}
+          </Pressable>
         ) : null}
 
         {messages.length === 0 && !sending ? (
@@ -470,18 +479,20 @@ export default function ChatScreen() {
 const makeStyles = ({ colors }: Theme) =>
   StyleSheet.create({
     flex: { flex: 1 },
+    // A small centred pill under the header: informative, not a warning.
     usage: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: SPACE.sm,
-      marginHorizontal: GUTTER,
+      alignSelf: 'center',
+      gap: SPACE.xs + 2,
       marginTop: SPACE.xs,
       marginBottom: SPACE.xs,
-      paddingVertical: SPACE.sm + 2,
-      paddingHorizontal: SPACE.lg,
-      borderRadius: RADIUS.lg,
+      paddingVertical: SPACE.xs + 2,
+      paddingHorizontal: SPACE.md,
+      borderRadius: RADIUS.pill,
+      borderWidth: StyleSheet.hairlineWidth,
     },
-    usageText: { flex: 1 },
+    usageCta: { fontWeight: '600' },
     listContent: { paddingVertical: SPACE.md },
     error: {
       flexDirection: 'row',

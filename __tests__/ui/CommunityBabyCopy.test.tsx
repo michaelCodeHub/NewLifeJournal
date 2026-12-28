@@ -36,7 +36,7 @@ jest.mock('../../context/SubscriptionContext', () => ({
   useOptionalSubscription: () => ({ isPremium: mockPremium }),
 }));
 // A completed pregnancy is still loaded in baby mode; its week must not leak into Community.
-jest.mock('../../context/PregnancyContext', () => ({
+jest.mock('../../context/PregnancyContext', () => ({ useOptionalPregnancy: () => null,
   usePregnancy: () => ({ pregnancy: { id: 'p1' }, pregnancies: [], getCurrentWeek: () => 30 }),
 }));
 jest.mock('../../services/firebase/communityService', () => ({

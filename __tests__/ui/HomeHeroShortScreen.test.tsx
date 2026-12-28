@@ -9,7 +9,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
   default: () => mockDims,
 }));
-jest.mock('../../context/PregnancyContext', () => ({
+jest.mock('../../context/PregnancyContext', () => ({ useOptionalPregnancy: () => null,
   usePregnancy: () => ({
     hospitalVisits: [],
     symptoms: [],

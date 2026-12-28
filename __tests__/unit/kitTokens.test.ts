@@ -7,7 +7,7 @@ describe('kit tokens', () => {
       for (const size of ['lg', 'md', 'sm'] as const) expect(k.button.radius[size]).toBeGreaterThanOrEqual(k.button.height[size] / 2);
       expect(k.card).toEqual({ radius: 26 });
       expect(k.sheet.radius).toBe(36);
-      expect(k.header).toMatchObject({ barHeight: 60, backIcon: 'arrow-back', actionSize: 44 });
+      expect(k.header).toMatchObject({ barHeight: 60, backIcon: 'chevron-back', actionSize: 44 });
       expect(k.button.text).toEqual({ lg: 'buttonLarge', md: 'labelLarge', sm: 'labelLarge' });
     }
   });

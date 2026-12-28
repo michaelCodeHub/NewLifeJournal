@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -34,6 +34,7 @@ import {
   type NameErrors,
 } from '../../services/firebase/profileService';
 import { auth } from '../../config/firebase';
+import { usePersonName } from '../../hooks/usePersonName';
 
 // Lazy: the native module isn't in every build (web, older dev clients).
 const getImagePicker = () => require('expo-image-picker') as typeof import('expo-image-picker');
@@ -60,16 +61,25 @@ export default function EditProfileScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { user, userProfile, applyProfileChanges, refreshAccount } = useAuth();
+  const { name: knownName } = usePersonName();
 
   const initial = useMemo(() => {
     if (userProfile?.firstName !== undefined) {
       return { firstName: userProfile.firstName ?? '', lastName: userProfile.lastName ?? '' };
     }
-    return splitName(userProfile?.name ?? user?.displayName);
-  }, [userProfile?.firstName, userProfile?.lastName, userProfile?.name, user?.displayName]);
+    return splitName(knownName);
+  }, [userProfile?.firstName, userProfile?.lastName, knownName]);
 
   const [firstName, setFirstName] = useState(initial.firstName);
   const [lastName, setLastName] = useState(initial.lastName);
+  // The name can arrive after the screen opens (e.g. the pregnancy's name on a fresh
+  // load): fill the fields in then, unless the person has started typing.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (touched.current) return;
+    setFirstName(initial.firstName);
+    setLastName(initial.lastName);
+  }, [initial.firstName, initial.lastName]);
   const [errors, setErrors] = useState<NameErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -92,7 +102,7 @@ export default function EditProfileScreen() {
   }, []);
 
   const photo = userProfile?.picture ?? user?.photoURL ?? null;
-  const shownName = fullName(firstName, lastName) || userProfile?.name || 'You';
+  const shownName = fullName(firstName, lastName) || knownName || 'You';
   const provider = emailProvider(auth.currentUser);
   const changed = firstName.trim() !== initial.firstName.trim() || lastName.trim() !== initial.lastName.trim();
   const uid = user?.uid;
@@ -236,6 +246,7 @@ export default function EditProfileScreen() {
           maxLength={NAME_MAX_LENGTH}
           value={firstName}
           onChangeText={(v) => {
+            touched.current = true;
             setFirstName(v);
             if (errors.firstName) setErrors((e) => ({ ...e, firstName: undefined }));
           }}
@@ -251,6 +262,7 @@ export default function EditProfileScreen() {
           maxLength={NAME_MAX_LENGTH}
           value={lastName}
           onChangeText={(v) => {
+            touched.current = true;
             setLastName(v);
             if (errors.lastName) setErrors((e) => ({ ...e, lastName: undefined }));
           }}

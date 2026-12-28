@@ -22,7 +22,6 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, SPACE, GUTTER, kit, cornerCurveStyle } from '../../context/ThemeContext';
 import { Text } from './Text';
-import { IconButton } from './IconButton';
 
 export interface SheetProps {
   visible: boolean;
@@ -152,7 +151,7 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
                         </Text>
                       ) : null}
                     </View>
-                    <IconButton name="close" onPress={onClose} accessibilityLabel="Close" />
+                    {/* No X: a sheet closes by dragging down, tapping outside, or back; the backdrop is the labelled Close for screen readers. */}
                   </View>
                 ) : null}
               </View>

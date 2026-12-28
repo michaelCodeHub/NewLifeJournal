@@ -63,7 +63,8 @@ export function BabyForm({
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <TextField
-            label="Weight (kg)"
+            // Saved as the *birth* weight (also on Edit baby, months later): say so.
+            label="Birth weight (kg)"
             optional
             keyboardType="decimal-pad"
             placeholder="3.4"
@@ -74,7 +75,7 @@ export function BabyForm({
         </View>
         <View style={{ flex: 1 }}>
           <TextField
-            label="Length (cm)"
+            label="Birth length (cm)"
             optional
             keyboardType="decimal-pad"
             placeholder="50"

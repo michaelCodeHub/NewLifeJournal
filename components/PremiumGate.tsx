@@ -8,6 +8,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { GUTTER, RADIUS, SPACE, elevation, useTheme } from '../context/ThemeContext';
 import { Button, DuoIcon, EmptyState, Pill, Screen, Text } from './ui';
 import { PremiumPreview, PremiumPreviewKind } from './PremiumPreview';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 interface PremiumGateProps {
   /** Feature name shown in the header and on the upsell card, e.g. "Health charts". */
@@ -72,6 +73,16 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
         <View style={styles.previewInner}>
           <PremiumPreview kind={preview} />
         </View>
+        {/* The sample fades into the page instead of being sliced mid-card. */}
+        <Svg style={styles.fade} width="100%" height={FADE_HEIGHT} preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="gateFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height={FADE_HEIGHT} fill="url(#gateFade)" />
+        </Svg>
       </View>
       <View style={styles.sampleTag} pointerEvents="none">
         {/* The kit's Pill pins itself left (alignSelf: flex-start); this box centres it (F-19b). */}
@@ -101,6 +112,8 @@ export default function PremiumGate({ title, description, icon = 'sparkles', pre
 }
 
 const PREVIEW_HEIGHT = 300;
+/** How much of the sample's bottom fades out into the page. */
+const FADE_HEIGHT = 140;
 /** What VoiceOver / TalkBack reads for the "Sample" pill over a faded preview. */
 export const SAMPLE_A11Y_LABEL = 'Sample preview. Available with Plus';
 /**
@@ -113,10 +126,11 @@ const styles = StyleSheet.create({
   centered: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingBottom: SPACE.huge },
   withPreview: { paddingHorizontal: GUTTER, paddingTop: SPACE.md },
   previewWrap: { height: PREVIEW_HEIGHT, overflow: 'hidden', borderRadius: RADIUS.xl },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   previewInner: { opacity: 0.85 },
   sampleTag: { position: 'absolute', top: SPACE.sm, left: 0, right: 0, alignItems: 'center' },
   sampleBox: { alignSelf: 'center' },
   disc: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
-  pitch: { alignItems: 'center', gap: SPACE.sm, marginTop: -48, paddingHorizontal: SPACE.sm },
+  pitch: { alignItems: 'center', gap: SPACE.sm, marginTop: -SPACE.xl, paddingHorizontal: SPACE.sm },
   pitchBody: { maxWidth: 320, marginBottom: SPACE.md },
 });

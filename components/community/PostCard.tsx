@@ -77,7 +77,8 @@ function PostCardBase({ post, liked, isOwner, onLike, onComment, onMore }: PostC
           style={[styles.action, liked && styles.actionLiked]}
         >
           <Animated.View style={heartStyle}>
-            <Icon name={liked ? 'heart' : 'heart-outline'} size={17} color={liked ? colors.red : colors.textSecondary} />
+            {/* Filled when liked, not just red: the state can't rely on colour alone. */}
+            <Icon name={liked ? 'heart' : 'heart-outline'} filled={liked} size={17} color={liked ? colors.red : colors.textSecondary} />
           </Animated.View>
           {likes > 0 ? (
             <Text variant="calloutMedium" color={liked ? 'red' : 'textSecondary'} tabular>

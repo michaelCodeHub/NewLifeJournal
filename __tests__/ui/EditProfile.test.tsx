@@ -10,14 +10,15 @@ import { ThemeProvider } from '../../context/ThemeContext';
 const mockApply = jest.fn();
 const mockRefresh = jest.fn(async () => {});
 let mockVerified = false;
-jest.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({
+jest.mock('../../context/AuthContext', () => {
+  const auth = () => ({
     user: { uid: 'u1', email: 'old@example.com', displayName: 'Ann Smith', photoURL: null, emailVerified: mockVerified },
     userProfile: { name: 'Ann Smith', email: 'old@example.com' },
     applyProfileChanges: mockApply,
     refreshAccount: mockRefresh,
-  }),
-}));
+  });
+  return { useAuth: auth, useOptionalAuth: auth };
+});
 jest.mock('../../config/firebase', () => ({
   db: {},
   storage: {},

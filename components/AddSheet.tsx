@@ -21,6 +21,10 @@ interface AddSheetProps {
   onClose: () => void;
 }
 
+/** Pregnancy weeks from which the kick counter and contraction timer are offered. */
+export const KICKS_FROM_WEEK = 20;
+export const CONTRACTIONS_FROM_WEEK = 28;
+
 /** "Add to your journal": everything you can log in this mode, one tap from any tab. */
 export function AddSheet({ mode, ...props }: AddSheetProps & { mode: TabBarMode }) {
   return mode === 'baby' ? <BabyAddSheet {...props} /> : <PregnancyAddSheet {...props} />;
@@ -33,13 +37,19 @@ function PregnancyAddSheet(props: AddSheetProps) {
   const add = (path: '/(pregnancy)/symptoms' | '/(pregnancy)/visits') => () => router.push({ pathname: path, params: { add: '1' } });
   const ask: AddItem = { label: 'Question', icon: 'sparkles-outline', tone: 'rose', open: () => router.navigate('/(pregnancy)/(tabs)/chat') };
   // Pregnancy logging ends at the birth (Priya, v1); the baby's journal takes over.
+  const week = getCurrentWeek();
+  // Stage-aware, like Home's old shortcuts: kicks from week 20 (PRD F13), contractions from week 28.
   const items: AddItem[] = isCompleted
     ? [ask]
     : [
         { label: 'Symptom', icon: 'thermometer-outline', tone: ENTRY_TONE.symptom, open: add('/(pregnancy)/symptoms') },
         { label: 'Visit', icon: 'medkit-outline', tone: ENTRY_TONE.visit, open: add('/(pregnancy)/visits') },
-        { label: 'Kicks', icon: 'footsteps-outline', tone: 'rose', open: () => router.push('/(pregnancy)/kickcounter') },
-        { label: 'Contraction', icon: 'timer-outline', tone: 'plum', open: () => router.push('/(pregnancy)/contractiontimer') },
+        ...(week >= KICKS_FROM_WEEK
+          ? [{ label: 'Kicks', icon: 'footsteps-outline', tone: 'rose', open: () => router.push('/(pregnancy)/kickcounter') } as AddItem]
+          : []),
+        ...(week >= CONTRACTIONS_FROM_WEEK
+          ? [{ label: 'Contraction', icon: 'timer-outline', tone: 'plum', open: () => router.push('/(pregnancy)/contractiontimer') } as AddItem]
+          : []),
         { label: 'Milestone', icon: 'star-outline', tone: ENTRY_TONE.milestone, open: () => setMilestoneOpen(true) },
         { ...ask, tone: 'green' },
       ];
@@ -47,7 +57,7 @@ function PregnancyAddSheet(props: AddSheetProps) {
     <>
       <AddTiles
         {...props}
-        subtitle={isCompleted ? 'Your pregnancy journal is complete. New entries go in the baby journal.' : `Week ${getCurrentWeek()}`}
+        subtitle={isCompleted ? 'Your pregnancy journal is complete. New entries go in the baby journal.' : `Week ${week}`}
         items={items}
       />
       <MilestoneSheet visible={milestoneOpen} onClose={() => setMilestoneOpen(false)} />

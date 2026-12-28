@@ -18,12 +18,16 @@ export function Hills({ tone, height }: { tone: Tone; height: number }) {
       {/* Pulling the page down on iOS shows the same colour, not a gap. */}
       <View style={[styles.above, { backgroundColor: fill }]} />
       <Svg width="100%" height={h} viewBox={`0 0 390 ${h}`} preserveAspectRatio="none">
-        <Path d={`M0 0H390V${h - 46}C300 ${h + 18} 190 ${h - 96} 0 ${h - 14}Z`} fill={fill} opacity={0.55} />
-        <Path d={`M0 0H390V${h - 92}C290 ${h - 20} 150 ${h - 120} 0 ${h - 58}Z`} fill={fill} />
+        {/* One gentle S-wave, with a lighter band that follows it exactly (same curve, lower), so the two move together. */}
+        <Path d={wave(h - 30)} fill={fill} opacity={0.45} />
+        <Path d={wave(h - 58)} fill={fill} />
       </Svg>
     </View>
   );
 }
+
+/** The page-wide shape down to a smooth S-curve whose ends sit at `y` (in a 390-wide box). */
+const wave = (y: number) => `M0 0H390V${y}C300 ${y + 34} 110 ${y - 40} 0 ${y}Z`;
 
 const styles = StyleSheet.create({
   above: { position: 'absolute', left: 0, right: 0, top: -600, height: 601 },

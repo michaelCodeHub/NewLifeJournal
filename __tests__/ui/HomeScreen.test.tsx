@@ -6,7 +6,7 @@ import { ThemeProvider } from '../../context/ThemeContext';
 const mockGetCurrentWeek = jest.fn(() => 20);
 const mockGetDaysUntilDue = jest.fn(() => 140);
 
-jest.mock('../../context/PregnancyContext', () => ({
+jest.mock('../../context/PregnancyContext', () => ({ useOptionalPregnancy: () => null,
   usePregnancy: jest.fn(),
 }));
 

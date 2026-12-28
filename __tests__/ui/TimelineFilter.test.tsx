@@ -9,7 +9,7 @@ import { trackEvent } from '../../services/monitoring/analytics';
 // the selected chip is tapped again.
 
 jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn() }));
-jest.mock('../../context/PregnancyContext', () => ({
+jest.mock('../../context/PregnancyContext', () => ({ useOptionalPregnancy: () => null,
   usePregnancy: () => ({
     pregnancy: { id: 'p1', dueDate: { toDate: () => new Date(Date.now() + 100 * 86400000) } },
     hospitalVisits: [],

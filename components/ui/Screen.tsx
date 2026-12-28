@@ -41,12 +41,12 @@ export function useTabBarClearance() {
   return useSafeAreaInsets().bottom + TAB_BAR_CLEARANCE;
 }
 
-/** Round buttons on tab screens, rounded squares on pushed ones. Set by Header. */
-const HeaderShapeContext = createContext<'round' | 'square'>('square');
+/** Header buttons are circles: on tab screens and pushed ones alike. Set by Header. */
+const HeaderShapeContext = createContext<'round' | 'square'>('round');
 
 /**
- * Header button: white, softly lifted, 44pt. Used for back, add, share, bell… on every
- * header: a rounded square on pushed screens, a circle on tab screens.
+ * Header button: a softly lifted 44pt circle. Used for back (a slim chevron), add, share,
+ * bell… on every header.
  */
 export function HeaderAction({
   name,
@@ -142,7 +142,7 @@ export function Header({ title, variant = 'large', right, lead, clear, onBack, h
     const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
     // Pushed screen: back on the left, the title centred on the bar whatever is on either side.
     return (
-      <HeaderShapeContext.Provider value="square">
+      <HeaderShapeContext.Provider value="round">
         <View style={[{ paddingTop: top }, clear ? null : { backgroundColor: colors.background }]}>
           <View style={[styles.bar, { height: k.barHeight }]}>
             <View style={[StyleSheet.absoluteFill, styles.centerTitle]} pointerEvents="none">

@@ -11,6 +11,7 @@ import { canUndoArrival } from '../../../lib/arrival';
 import { ageLabel } from '../../../lib/baby';
 import { longDate } from '../../../lib/journal';
 import type { IconName } from '../../../components/ui/Icon';
+import { personName } from '../../../lib/personName';
 
 /** "You" in baby mode (F31): the baby, other babies, the pregnancy journal, then the shared account sections. */
 export default function BabyProfileScreen() {
@@ -20,7 +21,7 @@ export default function BabyProfileScreen() {
   const { baby, babies, selectBaby } = useBaby();
 
   const displayName =
-    pregnancy?.motherName || (userProfile?.name && userProfile.name !== 'User' ? userProfile.name : '') || user?.displayName || 'You';
+    personName({ profileName: userProfile?.name, motherName: pregnancy?.motherName, displayName: user?.displayName }) || 'You';
   const others = babies.filter((b) => b.id !== baby?.id);
   const [confirmUndo, setConfirmUndo] = useState(false);
   // The finished pregnancy this baby came from, if the undo is allowed for it (F-01).

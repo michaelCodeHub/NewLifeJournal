@@ -33,6 +33,7 @@ import {
   type CommunityPost,
   type PostComment,
 } from '../../../services/firebase/communityService';
+import { usePersonName } from '../../../hooks/usePersonName';
 
 /**
  * A post's comments on their own page (from Community → a post's comment
@@ -50,13 +51,14 @@ export default function CommentsScreen() {
   const toast = useToast();
   const insets = useSafeAreaInsets();
 
+  const { name: myName } = usePersonName();
   const me = useMemo(
     () => ({
       id: user?.uid ?? '',
-      name: userProfile?.name ?? user?.displayName ?? 'Anonymous',
+      name: myName || 'Anonymous',
       photo: userProfile?.picture ?? user?.photoURL ?? null,
     }),
-    [user?.uid, user?.displayName, user?.photoURL, userProfile?.name, userProfile?.picture]
+    [user?.uid, user?.photoURL, myName, userProfile?.picture]
   );
   const { blocked, hidden, hide } = useCommunitySafety(me.id, isPremium);
 
