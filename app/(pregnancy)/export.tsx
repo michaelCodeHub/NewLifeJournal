@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { errorCode, trackEvent } from '../../services/monitoring/analytics';
-import { startTrace } from '../../services/monitoring/networkTrace';
+import { startLoadTrace } from '../../services/monitoring/loadTrace';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { SPACE } from '../../context/ThemeContext';
@@ -57,19 +57,20 @@ export default function ExportScreen() {
   const handleExport = useCallback(async () => {
     if (!pregnancy) return;
     setGenerating(true);
-    const trace = startTrace('pdf_export');
+    // Tap Generate → share sheet (Firebase Performance).
+    const trace = startLoadTrace('pdf_export');
     try {
       const html = generateReportHTML(pregnancy, hospitalVisits, symptoms, milestones, getCurrentWeek());
       if (Platform.OS === 'web') {
         // expo-print on web prints the app page, not the report (QA F-09): print the report itself.
         const opened = await printReportOnWeb(html, reportFileName().replace(/\.pdf$/, ''));
         if (opened) {
-          trace.stop('success');
+          void trace.finish('success');
           trackEvent('data_exported', { action: 'pdf' });
           toast.show('Choose “Save as PDF” in the print dialog to keep a copy');
         } else {
-          trace.stop('error');
-          toast.show('PDF export is available in the Bloom & Bump app', 'info');
+          void trace.finish('error');
+          toast.show('PDF export is available in the Zamevi app', 'info');
         }
         return;
       }
@@ -79,10 +80,10 @@ export default function ExportScreen() {
       setPdfUri(uri);
       trackEvent('data_exported', { action: 'pdf' });
       const shared = await shareFile(uri);
-      trace.stop('success');
+      void trace.finish('success');
       if (shared) toast.show('Report ready');
     } catch (err) {
-      trace.stop('error');
+      void trace.finish('error');
       trackEvent('export_failed', { error_code: errorCode(err) });
       // Never show a raw error (QA F-09).
       toast.show('Couldn’t create the report. Please try again.', 'error');
@@ -128,11 +129,11 @@ export default function ExportScreen() {
     );
   }
 
-  const included: Pick<ListRowProps, 'icon' | 'tone' | 'title' | 'subtitle' | 'value'>[] = [
-    { icon: 'person-circle-outline', tone: 'teal', title: 'Pregnancy summary', subtitle: 'Due date, baby name and care team' },
-    { icon: 'medkit-outline', tone: 'green', title: 'Hospital visits', subtitle: 'Weight, blood pressure and notes', value: String(hospitalVisits.length) },
-    { icon: 'thermometer-outline', tone: 'orange', title: 'Symptoms', subtitle: 'Severity and notes by week', value: String(symptoms.length) },
-    { icon: 'star-outline', tone: 'gold', title: 'Milestones', subtitle: 'Your special moments', value: String(milestones.length) },
+  const included: Pick<ListRowProps, 'icon' | 'title' | 'subtitle' | 'value'>[] = [
+    { icon: 'person-circle-outline', title: 'Pregnancy summary', subtitle: 'Due date, baby name and care team' },
+    { icon: 'medkit-outline', title: 'Hospital visits', subtitle: 'Weight, blood pressure and notes', value: String(hospitalVisits.length) },
+    { icon: 'thermometer-outline', title: 'Symptoms', subtitle: 'Severity and notes by week', value: String(symptoms.length) },
+    { icon: 'star-outline', title: 'Milestones', subtitle: 'Your special moments', value: String(milestones.length) },
   ];
 
   const details: Pick<ListRowProps, 'icon' | 'title' | 'value'>[] = [
@@ -193,7 +194,6 @@ export default function ExportScreen() {
             <ListRow
               key={row.title}
               icon={row.icon}
-              tone={row.tone}
               title={row.title}
               subtitle={row.subtitle}
               value={row.value}
@@ -207,7 +207,7 @@ export default function ExportScreen() {
         <SectionHeader title="Report details" />
         <Card padded={false}>
           {details.map((d, i) => (
-            <ListRow key={d.title} icon={d.icon} tone="neutral" title={d.title} value={d.value} last={i === details.length - 1} />
+            <ListRow key={d.title} icon={d.icon} title={d.title} value={d.value} last={i === details.length - 1} />
           ))}
         </Card>
       </View>

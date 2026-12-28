@@ -1,10 +1,10 @@
-# Bloom & Bump — product guide
+# Zamevi — product guide
 
 A plain-language guide to what the app does, for the client, testers, support and store listings. It describes the `dev` branch (v1, November 2026).
 
 ## What it is
 
-Bloom & Bump is a private journal that goes from pregnancy into the first years with a baby, in one app and one account.
+Zamevi is a private journal that goes from pregnancy into the first years with a baby, in one app and one account.
 
 - **Pregnancy:** shows how the baby is growing week by week, keeps a record of appointments and symptoms, and has simple tools for the last weeks (kick counter, contraction timer, hospital-bag checklist, birth plan).
 - **After the birth:** a baby journal for feeds, diapers, sleep, growth and vaccines.

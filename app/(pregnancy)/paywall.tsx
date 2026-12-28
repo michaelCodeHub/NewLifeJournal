@@ -10,9 +10,9 @@ import { Button, Card, IconButton, IconTile, ListRow, Pill, PressableScale, Scre
 import { FooterBar } from '../../components/insights/FooterBar';
 import { LegalLink } from '../../components/shared/LegalLinks';
 import { noPlansCopy } from '../../lib/paywallCopy';
-import { packageItem, paywallSource } from '../../lib/plusFunnel';
-import { errorCode, trackEvent } from '../../services/monitoring/analytics';
-import { useLoadTrace } from '../../hooks/useLoadTrace';
+import { paywallSource, purchaseErrorCode, purchaseItem } from '../../lib/paywallSource';
+import { useLoadTrace } from '../../services/monitoring/loadTrace';
+import { trackEvent } from '../../services/monitoring/analytics';
 
 /* ------------------------------------------------------------ comparison */
 
@@ -97,17 +97,16 @@ export default function PaywallScreen() {
   const styles = useThemedStyles(makeStyles);
   const { isPremium, offerings, purchase, restore } = useSubscription();
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
-  // Where the paywall was opened from (a fixed id, see lib/plusFunnel.ts).
   const source = paywallSource(useLocalSearchParams<{ source?: string }>().source);
-
-  const plans = useMemo(() => toPlans(offerings?.availablePackages ?? []), [offerings]);
 
   useEffect(() => {
     trackEvent('paywall_viewed', { source });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  // Paywall open → RevenueCat offerings on screen.
-  useLoadTrace('paywall_offerings_load', plans.length > 0);
+  }, [source]);
+
+  const plans = useMemo(() => toPlans(offerings?.availablePackages ?? []), [offerings]);
+
+  // Paywall open → RevenueCat offerings on screen (Firebase Performance).
+  useLoadTrace('paywall_offerings_load', {}, plans.length > 0 ? 'success' : 'loading');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -124,20 +123,20 @@ export default function PaywallScreen() {
 
   const handlePurchase = useCallback(async () => {
     if (!selected) return;
-    const item = packageItem(selected.pkg);
     setBusy('purchase');
+    const item = purchaseItem(selected.pkg?.packageType);
     trackEvent('purchase_started', { item, source });
     try {
       await purchase(selected.pkg);
-      // RevenueCat confirmed the entitlement. (No price / revenue: RevenueCat owns that.)
       trackEvent('purchase_completed', { item, source });
       toast.show('Welcome to Plus — enjoy the full app');
       close();
     } catch (err: any) {
       // Backing out of the store sheet isn't an error worth shouting about.
-      if (err?.userCancelled) trackEvent('purchase_cancelled', { item });
-      else {
-        trackEvent('purchase_failed', { item, error_code: errorCode(err) });
+      if (err?.userCancelled) {
+        trackEvent('purchase_cancelled', { item });
+      } else {
+        trackEvent('purchase_failed', { item, error_code: purchaseErrorCode(err) });
         toast.show(err?.message || 'Purchase failed — please try again', 'error');
       }
     } finally {
@@ -203,11 +202,11 @@ export default function PaywallScreen() {
         <IconTile name="sparkles" tone="plum" size={56} />
         <View style={{ gap: SPACE.xs, alignItems: 'center' }}>
           <Text variant="title1" align="center">
-            {isPremium ? 'You’re on Plus' : 'Bloom & Bump Plus'}
+            {isPremium ? 'You’re on Plus' : 'Zamevi Plus'}
           </Text>
           <Text variant="callout" color="textSecondary" align="center" style={{ maxWidth: 300 }}>
             {isPremium
-              ? 'Thank you for supporting Bloom & Bump. Everything is unlocked.'
+              ? 'Thank you for supporting Zamevi. Everything is unlocked.'
               : 'Unlimited answers, health charts, your birth plan and a PDF report for your care team.'}
           </Text>
         </View>

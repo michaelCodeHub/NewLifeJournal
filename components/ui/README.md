@@ -1,4 +1,4 @@
-# Bloom & Bump UI kit
+# Zamevi UI kit
 
 Direction: **Linear × Plum**. Calm, precise, quiet, compact (14px body, 40px inputs, 38px buttons — see `CONTROL` tokens). Cool near-white canvas, white
 surfaces separated by hairline borders (not heavy shadows), Inter on a strict
@@ -35,7 +35,7 @@ Reference screens (copy their structure):
 | Need | Use |
 |---|---|
 | Screen scaffold | `<Screen header={{ title, right }}>` for tabs (a fixed 64px block, identical on every tab so nothing jumps: bold 26px title, optional `eyebrow` line above it, and plain `<HeaderAction>` icons on the right), `header={{ variant: 'bar', title }}` for pushed screens (adds back button). `scroll={false}` when you render your own list; `footer` for a pinned bar. |
-| Group of settings/rows | `<Card padded={false}>` + `<ListRow icon tone title subtitle value right onPress last />` Screen readers hear "title, value, subtitle"; pass `accessibilityLabel` only to say something different. |
+| Group of settings/rows | `<Card padded={false}>` + `<ListRow icon title subtitle value right onPress last />`. Icons are plain; add `tile tone="…"` only on rows that name a kind of entry the user logs, in that kind's colour everywhere (pregnancy `ENTRY_TONE`, baby `BABY_LOOK`). Screen readers hear "title, value, subtitle"; pass `accessibilityLabel` only to say something different. |
 | A button at the end of a pressable row (e.g. Delete) | `<ListRow onPress action={<IconButton … />} />`: never put a button in `right` on a pressable row; `action` keeps it beside the row's button, not inside it |
 | Section label | `<SectionHeader title="..." action="See all" onAction={...} />` |
 | Category marker | `<IconTile name="..." tone="teal|green|orange|red|gold|plum|blue|neutral" />` |
@@ -80,7 +80,7 @@ Each platform gets its own look, in our colours and Inter; web keeps the kit's o
 - Keyboard in sheets (Android): the app is edge-to-edge, so `Sheet` pads for the keyboard itself and lets the
   sheet and its body shrink; the body scrolls to the focused field. Keep `scroll` on (the default) for any sheet
   with text fields.
-- Showcase: `newlifejournal://dev-controls` → "Kit components".
+- Showcase: `zamevi://dev-controls` → "Kit components".
 
 ## Native vs custom controls
 
@@ -125,7 +125,7 @@ Rules for native controls:
 - **Tests:** `@expo/ui` is mocked in `jest.setup.js` (native views become `ExpoUI.<Name>` host
   elements). Jest resolves the `.ios.tsx` file; require the `.android.tsx` / `.tsx` files explicitly to
   test them (see `__tests__/ui/Switch.test.tsx`).
-- **Device check:** open `newlifejournal://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
+- **Device check:** open `zamevi://dev-controls` on a dev build (`app/dev-controls.tsx`, dev only).
 
 Semantic tones: visits = green, symptoms = orange, milestones = gold, kicks = plum, contractions = red, AI = teal.
 
@@ -139,13 +139,13 @@ Never redraw the logo — use the components:
 
 | Component | Use |
 |---|---|
-| `<BrandLogo height />` | Mark + serif wordmark (login, footers). Teal on light, white on dark. |
+| `<BrandLogo height />` | Mark + the name "Zamevi" in the kit's title type (login, footers). Teal on light, white on dark. |
 | `<BrandMark height />` | Silhouette only. |
 | `<BrandTile size />` | App-icon look: white mark on the brand gradient (Home header, splash route, onboarding). |
-| `<BrandGradient />` | The logo's gradient for hero surfaces (Home week card). Text on it is white. |
+| `<BrandGradient />` | Hero surfaces (Home week card, Login): deep teal `HERO_GRADIENT`; `variant="baby"` is the clay `BABY_GRADIENT` for baby-mode Home only. Text on it is **solid white** (`HERO_INK.ink`, no opacity); pills behind text use `HERO_INK.pill` (a dark tint). The bright `BRAND_GRADIENT` is only for `BrandTile` and other text-free brand marks. |
 
 Brand teal is `#3AA3A9` (exact logo colour, token `primary`). Buttons and links use `primaryDark`
-(`#227B81`), the same hue deepened so white text passes WCAG AA.
+(`#1F737A`), the same hue deepened so white text on it, and it on `primaryLight` (tinted buttons, teal pills), pass WCAG AA.
 
 ## Icons
 

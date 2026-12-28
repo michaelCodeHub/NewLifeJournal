@@ -131,7 +131,7 @@ eas submit --platform android
 
 Profiles (`eas.json`): `development` (dev client, internal), `preview` (internal), `production` (store, `autoIncrement`, app version from EAS remote).
 
-Identifiers: iOS bundle id and Android package are both `com.newlifejournal.app`; URL scheme `newlifejournal`.
+Identifiers: iOS bundle id and Android package are both `com.zamevi.app`; URL scheme `zamevi`.
 
 Before submitting:
 

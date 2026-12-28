@@ -10,7 +10,7 @@ import yaml
 from .adb import AdbDevice
 from .agent import Agent, AgentResult
 
-DEFAULT_PACKAGE = "com.newlifejournal.app"  # from app.json
+DEFAULT_PACKAGE = "com.zamevi.app"  # from app.json
 
 
 @dataclass

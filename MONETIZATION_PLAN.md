@@ -1,4 +1,4 @@
-# Bloom & Bump — Free / Premium Tier Plan
+# Zamevi — Free / Premium Tier Plan
 
 ## Why RevenueCat
 

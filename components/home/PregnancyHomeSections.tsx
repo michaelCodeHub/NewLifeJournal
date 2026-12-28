@@ -4,7 +4,7 @@ import { useTheme, RADIUS, SPACE } from '../../context/ThemeContext';
 import { Card, EmptyState, IconTile, ListRow, SectionHeader, Skeleton, Text } from '../ui';
 import type { WeekInfo } from '../../services/firebase/weekInfoService';
 import type { HospitalVisit, Milestone, Symptom } from '../../types';
-import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry } from '../../lib/homeFeed';
+import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry, ENTRY_TONE } from '../../lib/homeFeed';
 
 /**
  * The lower half of the pregnancy Home, all from data the app already has:
@@ -125,7 +125,7 @@ export function ForYouThisWeek({
 
 /* ------------------------------------------------------ Recently logged */
 
-const KIND_TONE = { visit: 'green', symptom: 'orange', milestone: 'gold' } as const;
+const KIND_TONE = ENTRY_TONE;
 
 export function RecentlyLogged({
   visits,
@@ -133,12 +133,15 @@ export function RecentlyLogged({
   milestones,
   onSeeAll,
   onOpen,
+  afterBirth = false,
 }: {
   visits: HospitalVisit[];
   symptoms: Symptom[];
   milestones: Milestone[];
   onSeeAll: () => void;
   onOpen: (entry: RecentEntry) => void;
+  /** The pregnancy is complete: Log today is hidden, so the empty state points at the baby's journal. */
+  afterBirth?: boolean;
 }) {
   const recent = useMemo(() => recentEntries({ visits, symptoms, milestones }), [visits, symptoms, milestones]);
 
@@ -165,7 +168,11 @@ export function RecentlyLogged({
           <EmptyState
             icon="book-outline"
             title="Nothing logged yet"
-            body="Symptoms, visits and milestones you log will show up here. Start with a shortcut above."
+            body={
+              afterBirth
+                ? "Nothing was logged during the pregnancy. Your baby's journal above is where new entries go."
+                : 'Symptoms, visits and milestones you log will show up here. Start with a shortcut above.'
+            }
           />
         </Card>
       )}

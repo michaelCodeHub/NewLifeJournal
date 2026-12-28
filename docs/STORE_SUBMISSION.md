@@ -31,8 +31,8 @@ Lengths are checked against store limits. The client should approve the wording.
 
 | Field | Limit | Text |
 |---|---|---|
-| Name | 30 | Bloom & Bump: Pregnancy & Baby |
-| Subtitle | 30 | Private pregnancy & baby diary |
+| Name | 30 | Zamevi |
+| Subtitle | 30 | Pregnancy & Baby Journal |
 | Promotional text | 170 | Week-by-week baby updates, an AI companion that knows your journey, and one private journal from bump to baby. Never sold, never shared. |
 | Keywords | 100 | pregnancy,tracker,baby,kick counter,contraction timer,due date,newborn,feeding,diary,journal,birth |
 | Primary category | | Health & Fitness |
@@ -44,7 +44,7 @@ Lengths are checked against store limits. The client should approve the wording.
 
 | Field | Limit | Text |
 |---|---|---|
-| App name | 30 | Bloom & Bump: Pregnancy & Baby |
+| App name | 30 | Zamevi: Pregnancy & Baby |
 | Short description | 80 | Private pregnancy & baby journal with week-by-week updates and an AI companion. |
 | Category | | Health & Fitness (or Parenting) |
 | Privacy policy | | https://newlifejournal-e6826.web.app/privacy |
@@ -53,7 +53,7 @@ Lengths are checked against store limits. The client should approve the wording.
 ### Full description (both stores, ≤ 4000)
 
 ```
-Bloom & Bump is one private journal for your whole journey — from your first scan to your baby's first months.
+Zamevi is one private journal for your whole journey — from your first scan to your baby's first months.
 
 YOUR PREGNANCY, WEEK BY WEEK
 • See how big your baby is this week, what's developing and what's changing for you
@@ -83,10 +83,10 @@ PRIVATE BY DESIGN
 • Usage and crash reports are off unless you turn them on
 • Delete your account and everything in it, any time, from inside the app
 
-BLOOM & BUMP PLUS
+ZAMEVI PLUS
 Unlimited AI answers, weight and blood pressure charts, the birth plan builder, PDF reports for your care team, timeline sharing and the community. Free accounts include 15 AI questions a month.
 
-Bloom & Bump provides general information and is not a medical device. Always contact your doctor, midwife or local emergency number if you are worried about your health or your baby's.
+Zamevi provides general information and is not a medical device. Always contact your doctor, midwife or local emergency number if you are worried about your health or your baby's.
 ```
 
 Subscription disclosure for the App Store description (Apple requires it for auto-renewing subscriptions):
@@ -101,7 +101,7 @@ Required sizes:
 
 - **iPhone 6.9″:** 1320×2868. Apple accepts it in place of the 6.5″ set.
 - **iPhone 6.5″:** 1284×2778.
-- **iPad 13″:** 2064×2752. Needed because `supportsTablet` is true; or set `supportsTablet: false` to skip it (client decision).
+- **iPad:** not needed. v1 is iPhone-only (`supportsTablet: false`, decided 2026-12-15).
 - **Play:** phone screenshots, 1080×1920 or larger, plus a 1024×500 feature graphic.
 
 Take them on a simulator or device, signed in with the reviewer account, in light mode:
@@ -129,7 +129,7 @@ Overlay captions (optional):
 ```
 Demo account: review@[domain] / [password] — has Plus enabled, so every feature is available without a purchase.
 
-Bloom & Bump is a pregnancy and baby journal. It is not a medical device and makes no diagnostic claims; the AI assistant shows a consent screen before first use, states it is not a doctor, and always prefixes answers to emergency symptoms with advice to contact emergency services or a maternity unit.
+Zamevi is a pregnancy and baby journal. It is not a medical device and makes no diagnostic claims; the AI assistant shows a consent screen before first use, states it is not a doctor, and always prefixes answers to emergency symptoms with advice to contact emergency services or a maternity unit.
 
 Account deletion: Profile tab (last icon in the bottom bar) → Delete account (type DELETE). Purchases: Profile → See plans, or any Plus feature. Restore purchases is on the paywall.
 ```
@@ -209,7 +209,7 @@ Don't use `npm audit fix --force`: it downgrades Expo packages and breaks the SD
 ## Decisions still open for the client
 
 - Minimum age: 16 or 18? It goes in the legal pages and the store age rating.
-- Should the app support iPad? If not, set `ios.supportsTablet: false`; the iPad screenshot set and iPad QA then aren't needed.
+- ~~Should the app support iPad?~~ Decided 2026-12-15: no, iPhone-only for v1 (`ios.supportsTablet: false`).
 - Category: Medical as the secondary category, and Parenting vs Health & Fitness on Play.
 - Which AI provider, and does it retain or train on the data? This decides the wording in the privacy policy, section 4.
 - Moderation report retention period.

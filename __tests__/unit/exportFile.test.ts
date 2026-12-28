@@ -32,7 +32,7 @@ jest.mock('expo-file-system', () => {
 });
 
 const PRINTED = 'file:///cache/Print/92A92001-1234.pdf';
-const NAME = 'Bloom & Bump report - 2026-12-07.pdf';
+const NAME = 'Zamevi report - 2026-12-07.pdf';
 
 beforeEach(() => {
   mockFs.existing = new Set([PRINTED]);

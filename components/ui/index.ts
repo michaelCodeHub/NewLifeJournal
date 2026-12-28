@@ -1,5 +1,5 @@
 /**
- * Bloom & Bump UI kit. Build every screen from these so the app stays consistent.
+ * Zamevi UI kit. Build every screen from these so the app stays consistent.
  * Tokens live in context/ThemeContext.tsx (colors, TYPE, SPACE, RADIUS, GUTTER).
  */
 export { Text } from './Text';

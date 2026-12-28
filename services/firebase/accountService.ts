@@ -26,7 +26,7 @@ export async function deleteMyAccount(): Promise<void> {
     }
     throw err;
   }
-  // Before the privacy reset (which turns analytics off) and the sign-out.
+  // Before resetPrivacyChoices: it clears the analytics consent this event needs.
   trackEvent('account_deleted', { success: true });
   await resetPrivacyChoices();
 }

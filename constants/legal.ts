@@ -12,3 +12,7 @@ export const LEGAL = {
   termsUrl: extra.termsUrl || undefined,
   supportEmail: extra.supportEmail || undefined,
 };
+
+/** Shown under health logs (symptoms, blood pressure). Same stance as Ask's line under the composer. */
+export const HEALTH_DISCLAIMER =
+  'For your own records, not medical advice. If something worries you, contact your midwife or doctor.';

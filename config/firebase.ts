@@ -13,6 +13,7 @@ import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { emulatorPorts } from './emulators';
+import { setUpAppCheck } from './appCheck';
 
 // Firebase configuration from environment variables
 const firebaseConfig = {
@@ -31,6 +32,9 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
 
 // Initialize Firebase app (only once)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+
+// App Check before any service, so callables (aiChat) carry a token. See config/appCheck.ts.
+setUpAppCheck(app);
 
 // Initialize Auth with React Native AsyncStorage persistence
 // getReactNativePersistence is resolved from @firebase/auth's RN bundle at runtime

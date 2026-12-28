@@ -6,7 +6,7 @@ import { Button, Card, Chip, EmptyState, HeaderAction, ListRow, Screen, ScreenSt
 import { EntryRow, fromHealth } from '../../components/baby/entries';
 import { useLogSheets } from '../../components/baby/useLogSheets';
 import { useEntryOptions } from '../../components/baby/useEntryOptions';
-import { healthIcon, healthTitle, HEALTH_TYPES } from '../../lib/baby';
+import { BABY_LOOK, healthIcon, healthTitle, HEALTH_TYPES } from '../../lib/baby';
 import type { HealthEventType } from '../../types';
 
 type Filter = 'all' | HealthEventType;
@@ -47,7 +47,8 @@ export default function HealthScreen() {
               <ListRow
                 key={h.id}
                 icon={healthIcon(h.type)}
-                tone="red"
+                tile
+                tone={BABY_LOOK.health.tone}
                 title={healthTitle(h)}
                 subtitle={h.type === 'vaccine' ? 'Next dose' : 'Follow-up'}
                 value={h.nextDate!.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}

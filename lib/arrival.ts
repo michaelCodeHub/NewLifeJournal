@@ -56,3 +56,20 @@ export function undoArrivalBody(babyNames: string[]): string {
       : `${listNames(names)}'s profiles are kept. To remove one, open ${PROFILE_TAB_NAME} and tap its name, then go to ${PROFILE_TAB_NAME} → Edit → Remove this baby profile.`;
   return `${kept} ${UNDO_ARRIVAL_PREGNANCY_COPY}`;
 }
+
+/**
+ * The baby's name for pregnancy Home after the birth (the hero and the journal card).
+ * Read-only fallback (Priya, v1): the name given in the pregnancy, then the linked
+ * baby's name, then "Your baby". Works in sentences: "Mia is here", "Your baby's journal".
+ */
+export function babyDisplayName(
+  pregnancy: Pick<Pregnancy, 'babyName' | 'transitionedToBabyId'>,
+  babies: Pick<Baby, 'id' | 'name'>[]
+): string {
+  const fromPregnancy = pregnancy.babyName?.trim();
+  if (fromPregnancy) return fromPregnancy;
+  const linked = pregnancy.transitionedToBabyId
+    ? babies.find((b) => b.id === pregnancy.transitionedToBabyId)?.name?.trim()
+    : undefined;
+  return linked || 'Your baby';
+}

@@ -30,10 +30,10 @@ afterEach(() => {
 describe('printReportOnWeb (QA F-09)', () => {
   it('prints the report html in a hidden frame, titled for the PDF name', async () => {
     const { frame, frameDoc, print } = fakeDocument();
-    await expect(printReportOnWeb('<h1>Report</h1>', 'Bloom & Bump report')).resolves.toBe(true);
+    await expect(printReportOnWeb('<h1>Report</h1>', 'Zamevi report')).resolves.toBe(true);
     expect(frame.srcdoc).toBe('<h1>Report</h1>');
     expect(frame.style).toMatchObject({ width: '0', height: '0' });
-    expect(frameDoc.title).toBe('Bloom & Bump report');
+    expect(frameDoc.title).toBe('Zamevi report');
     expect(print).toHaveBeenCalledTimes(1);
     // Sandboxed before it loads: no scripts, but printable (EM hardening).
     expect(frame.setAttribute).toHaveBeenCalledWith('sandbox', 'allow-same-origin allow-modals');

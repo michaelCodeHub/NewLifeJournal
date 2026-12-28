@@ -24,8 +24,8 @@ import {
 } from '../services/ai/types';
 import { errorCode, planOf, trackEvent } from '../services/monitoring/analytics';
 import { logError } from '../services/monitoring/errorLogger';
-import { startTrace } from '../services/monitoring/networkTrace';
-import { AI_ERROR_COPY, friendlyAiError } from '../services/ai/errors';
+import { withNetworkTrace } from '../services/monitoring/networkTrace';
+import { AI_ERROR_COPY, codeOf, friendlyAiError } from '../services/ai/errors';
 
 export interface PickedAttachment {
   uri: string;
@@ -267,23 +267,13 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       };
 
       const requestStartedAt = Date.now();
-      // Whole round trip, plus the time to the first streamed word (target ≤ 3 s).
-      const trace = startTrace('ai_chat_request', mode ? { mode } : {});
-      let firstToken = false;
-      let aiResponse;
-      try {
-        aiResponse = await aiService.sendMessage(aiRequest, (text) => {
-          if (!firstToken && text) {
-            firstToken = true;
-            trace.metric('first_token_ms', Date.now() - requestStartedAt);
-          }
+      const aiResponse = await withNetworkTrace('ai_chat_request', mode ? { mode } : {}, (trace) =>
+        aiService.sendMessage(aiRequest, (text) => {
+          // Time from send to the first streamed text (PRD target ≤ 3 s).
+          if (text) trace.putMetricOnce('first_token_ms', Date.now() - requestStartedAt);
           setStream({ text });
-        });
-        trace.stop('success');
-      } catch (e) {
-        trace.stop('error');
-        throw e;
-      }
+        })
+      );
       // Keep showing the finished reply until its saved copy is in the list.
       setStream({ text: aiResponse.content, final: aiResponse.content });
       const responseTimeMs = Date.now() - requestStartedAt;
@@ -314,10 +304,10 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     } catch (err: any) {
       logError(err, { screen: 'chat', action: 'sendMessage' });
       setError(friendlyAiError(err));
-      const code = errorCode(err);
-      trackEvent('chat_message_sent', { success: false, mode: mode ?? undefined, error_code: code });
-      // The server's free / fair-use limits all answer resource-exhausted.
-      if (code === 'resource-exhausted') trackEvent('ai_limit_reached', { plan: planOf(isPremium) });
+      // mode and error_code (the code only, never the message): analytics spec v1.
+      trackEvent('chat_message_sent', { success: false, mode: mode ?? undefined, error_code: errorCode(err) });
+      // The aiChat function answers 'resource-exhausted' when the free or fair-use limit is hit.
+      if (codeOf(err) === 'resource-exhausted') trackEvent('ai_limit_reached', { plan: isPremium ? 'plus' : 'free' });
 
       // Save error message to show in chat
       if (user && scope) {

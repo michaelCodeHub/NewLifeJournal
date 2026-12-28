@@ -49,9 +49,12 @@ it.each([...names])('%s is snake_case, ≤ 40 chars, not reserved', (name) => {
   expect(RESERVED.has(name)).toBe(false);
 });
 
-it('no per-tap kick / contraction events (once per session instead)', () => {
-  expect(names.has('kick_counted')).toBe(false);
-  expect(names.has('contraction_timed')).toBe(false);
+it('kick / contraction events fire once per saved session, never per tap', () => {
+  // The counting screens record taps; only the save functions (once per session) may track.
+  for (const screen of ['app/(pregnancy)/kickcounter.tsx', 'app/(pregnancy)/contractiontimer.tsx']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', screen), 'utf8');
+    expect(src).not.toMatch(/trackEvent\(\s*'(kick_counted|contraction_timed)'/);
+  }
   expect(names.has('kick_session_completed')).toBe(true);
   expect(names.has('contraction_session_saved')).toBe(true);
 });

@@ -41,7 +41,8 @@ export const isNativeMonitoringAvailable = (): boolean => {
     if (appModule && !availabilityCache && __DEV__) {
       // eslint-disable-next-line no-console
       console.warn(
-        '[monitoring] Firebase native config missing (google-services.json / GoogleService-Info.plist was not in this build): ' +
+        '[monitoring] No native default Firebase app (GoogleService-Info.plist / google-services.json missing from this build, ' +
+          'or on iOS FirebaseApp.configure() not called — see plugins/withFirebaseConfigure.js): ' +
           'Analytics, Crashlytics and Performance are off. See docs/ENVIRONMENT.md.'
       );
     }
@@ -124,4 +125,18 @@ export const loadPerf = () => {
     perfModule = null;
   }
   return perfModule;
+};
+
+let appCheckModule: typeof import('@react-native-firebase/app-check') | null | undefined;
+/** App Check (Play Integrity / App Attest). Modular API; see config/appCheck.ts. */
+export const loadAppCheck = () => {
+  if (appCheckModule !== undefined) return appCheckModule;
+  if (!isNativeMonitoringAvailable()) return (appCheckModule = null);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    appCheckModule = require('@react-native-firebase/app-check');
+  } catch {
+    appCheckModule = null;
+  }
+  return appCheckModule;
 };

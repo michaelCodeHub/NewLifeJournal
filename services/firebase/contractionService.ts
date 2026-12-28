@@ -17,6 +17,8 @@ export const saveContractionSession = async (
   try {
     await settle(addDoc(getSessionsRef(userId, pregnancyId), { ...session, createdAt: Timestamp.now() }), 'addDoc');
     trackEvent('contraction_session_saved');
+    // PRD event: once per saved session, never per contraction.
+    trackEvent('contraction_timed');
   } catch (error) {
     logError(error, { screen: 'contractionService', action: 'saveContractionSession' });
     throw error;
@@ -104,6 +106,6 @@ export const contractionSummary = (contractions: TimedContraction[], take = 10):
     `${contractions.length} timed since ${time}.`,
   ];
   if (check511Rule(contractions)) lines.push('This meets the 5-1-1 rule (every 5 min, 1 min long, for 1 hour).');
-  lines.push('Timed with Bloom & Bump.');
+  lines.push('Timed with Zamevi.');
   return lines.join('\n');
 };

@@ -1728,7 +1728,7 @@ exports[`kit look (web) — dark components 1`] = `
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="Your name"
-        placeholderTextColor="#6A7677"
+        placeholderTextColor="#7F8B8C"
         selectionColor="#62BEC3"
         style={
           {
@@ -1779,7 +1779,7 @@ exports[`kit look (web) — dark components 1`] = `
         <Text
           style={
             {
-              "color": "#6A7677",
+              "color": "#7F8B8C",
               "fontFamily": "Inter_400Regular",
               "fontSize": 12,
               "letterSpacing": 0,
@@ -1794,7 +1794,7 @@ exports[`kit look (web) — dark components 1`] = `
       <Text
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "Inter_500Medium",
             "fontSize": 11,
             "letterSpacing": 0.05,
@@ -1824,7 +1824,7 @@ exports[`kit look (web) — dark components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#6A7677"
+        placeholderTextColor="#7F8B8C"
         selectionColor="#62BEC3"
         style={
           {
@@ -1893,7 +1893,7 @@ exports[`kit look (web) — dark components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#6A7677"
+        placeholderTextColor="#7F8B8C"
         selectionColor="#62BEC3"
         style={
           {
@@ -1976,7 +1976,7 @@ exports[`kit look (web) — dark components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#6A7677"
+        placeholderTextColor="#7F8B8C"
         selectionColor="#62BEC3"
         style={
           {
@@ -2024,7 +2024,7 @@ exports[`kit look (web) — dark components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -2040,7 +2040,7 @@ exports[`kit look (web) — dark components 1`] = `
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="No label"
-        placeholderTextColor="#6A7677"
+        placeholderTextColor="#7F8B8C"
         selectionColor="#62BEC3"
         style={
           {
@@ -2165,7 +2165,7 @@ exports[`kit look (web) — dark components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -2265,7 +2265,7 @@ exports[`kit look (web) — dark components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "flex": 1,
             "fontFamily": "Inter_400Regular",
             "fontSize": 14,
@@ -2282,7 +2282,7 @@ exports[`kit look (web) — dark components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -2503,7 +2503,7 @@ exports[`kit look (web) — dark components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#6A7677",
+                "color": "#7F8B8C",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -2628,7 +2628,7 @@ exports[`kit look (web) — dark components 1`] = `
               numberOfLines={2}
               style={
                 {
-                  "color": "#6A7677",
+                  "color": "#7F8B8C",
                   "fontFamily": "Inter_400Regular",
                   "fontSize": 12,
                   "letterSpacing": 0,
@@ -2643,7 +2643,7 @@ exports[`kit look (web) — dark components 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "#6A7677",
+                "color": "#7F8B8C",
                 "fontFamily": "Inter_400Regular",
                 "fontSize": 13,
                 "letterSpacing": -0.04,
@@ -2659,7 +2659,7 @@ exports[`kit look (web) — dark components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#6A7677",
+                "color": "#7F8B8C",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -2864,7 +2864,7 @@ exports[`kit look (web) — dark components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#6A7677",
+                "color": "#7F8B8C",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -3703,7 +3703,7 @@ exports[`kit look (web) — dark components 1`] = `
           numberOfLines={1}
           style={
             {
-              "color": "#6A7677",
+              "color": "#7F8B8C",
               "fontFamily": "Inter_400Regular",
               "fontSize": 12,
               "letterSpacing": 0,
@@ -4171,7 +4171,7 @@ exports[`kit look (web) — dark tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -4311,7 +4311,7 @@ exports[`kit look (web) — dark tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -4381,7 +4381,7 @@ exports[`kit look (web) — dark tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#6A7677",
+            "color": "#7F8B8C",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -4508,7 +4508,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -4604,7 +4604,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -4700,7 +4700,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 6,
         "borderWidth": 0,
@@ -5691,7 +5691,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -5705,7 +5705,7 @@ exports[`kit look (web) — light components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "Inter_500Medium",
             "fontSize": 14,
             "letterSpacing": -0.08,
@@ -5787,7 +5787,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -5801,7 +5801,7 @@ exports[`kit look (web) — light components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "Inter_500Medium",
             "fontSize": 13,
             "letterSpacing": -0.04,
@@ -5883,7 +5883,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -5897,7 +5897,7 @@ exports[`kit look (web) — light components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "Inter_500Medium",
             "fontSize": 13,
             "letterSpacing": -0.04,
@@ -5948,7 +5948,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -6028,7 +6028,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -6088,7 +6088,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "stretch",
-        "backgroundColor": "#227B81",
+        "backgroundColor": "#1F737A",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -6195,8 +6195,8 @@ exports[`kit look (web) — light components 1`] = `
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="Your name"
-        placeholderTextColor="#8D989A"
-        selectionColor="#227B81"
+        placeholderTextColor="#677274"
+        selectionColor="#1F737A"
         style={
           {
             "color": "#0F1718",
@@ -6246,7 +6246,7 @@ exports[`kit look (web) — light components 1`] = `
         <Text
           style={
             {
-              "color": "#8D989A",
+              "color": "#677274",
               "fontFamily": "Inter_400Regular",
               "fontSize": 12,
               "letterSpacing": 0,
@@ -6261,7 +6261,7 @@ exports[`kit look (web) — light components 1`] = `
       <Text
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "Inter_500Medium",
             "fontSize": 11,
             "letterSpacing": 0.05,
@@ -6291,8 +6291,8 @@ exports[`kit look (web) — light components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#8D989A"
-        selectionColor="#227B81"
+        placeholderTextColor="#677274"
+        selectionColor="#1F737A"
         style={
           {
             "color": "#0F1718",
@@ -6360,8 +6360,8 @@ exports[`kit look (web) — light components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#8D989A"
-        selectionColor="#227B81"
+        placeholderTextColor="#677274"
+        selectionColor="#1F737A"
         style={
           {
             "color": "#0F1718",
@@ -6443,8 +6443,8 @@ exports[`kit look (web) — light components 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#8D989A"
-        selectionColor="#227B81"
+        placeholderTextColor="#677274"
+        selectionColor="#1F737A"
         style={
           {
             "color": "#0F1718",
@@ -6491,7 +6491,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -6507,8 +6507,8 @@ exports[`kit look (web) — light components 1`] = `
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="No label"
-        placeholderTextColor="#8D989A"
-        selectionColor="#227B81"
+        placeholderTextColor="#677274"
+        selectionColor="#1F737A"
         style={
           {
             "color": "#0F1718",
@@ -6632,7 +6632,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -6732,7 +6732,7 @@ exports[`kit look (web) — light components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "flex": 1,
             "fontFamily": "Inter_400Regular",
             "fontSize": 14,
@@ -6749,7 +6749,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 16,
             "fontStyle": "normal",
@@ -6971,7 +6971,7 @@ exports[`kit look (web) — light components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#8D989A",
+                "color": "#677274",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -7096,7 +7096,7 @@ exports[`kit look (web) — light components 1`] = `
               numberOfLines={2}
               style={
                 {
-                  "color": "#8D989A",
+                  "color": "#677274",
                   "fontFamily": "Inter_400Regular",
                   "fontSize": 12,
                   "letterSpacing": 0,
@@ -7111,7 +7111,7 @@ exports[`kit look (web) — light components 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "#8D989A",
+                "color": "#677274",
                 "fontFamily": "Inter_400Regular",
                 "fontSize": 13,
                 "letterSpacing": -0.04,
@@ -7127,7 +7127,7 @@ exports[`kit look (web) — light components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#8D989A",
+                "color": "#677274",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -7168,7 +7168,7 @@ exports[`kit look (web) — light components 1`] = `
           selectable={false}
           style={
             {
-              "color": "#2F8F5B",
+              "color": "#277A4D",
               "fontFamily": "ionicons",
               "fontSize": 16,
               "fontStyle": "normal",
@@ -7332,7 +7332,7 @@ exports[`kit look (web) — light components 1`] = `
             selectable={false}
             style={
               {
-                "color": "#8D989A",
+                "color": "#677274",
                 "fontFamily": "ionicons",
                 "fontSize": 16,
                 "fontStyle": "normal",
@@ -7394,7 +7394,7 @@ exports[`kit look (web) — light components 1`] = `
       selectable={false}
       style={
         {
-          "color": "#2F8F5B",
+          "color": "#277A4D",
           "fontFamily": "ionicons",
           "fontSize": 16,
           "fontStyle": "normal",
@@ -7407,7 +7407,7 @@ exports[`kit look (web) — light components 1`] = `
     <Text
       style={
         {
-          "color": "#2F8F5B",
+          "color": "#277A4D",
           "fontFamily": "Inter_500Medium",
           "fontSize": 11,
           "letterSpacing": 0.05,
@@ -7524,7 +7524,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "backgroundColor": "#E7F4F5",
-        "borderColor": "#227B81",
+        "borderColor": "#1F737A",
         "borderRadius": 999,
         "borderWidth": 1,
         "flexDirection": "row",
@@ -7546,7 +7546,7 @@ exports[`kit look (web) — light components 1`] = `
       selectable={false}
       style={
         {
-          "color": "#227B81",
+          "color": "#1F737A",
           "fontFamily": "ionicons",
           "fontSize": 16,
           "fontStyle": "normal",
@@ -7559,7 +7559,7 @@ exports[`kit look (web) — light components 1`] = `
     <Text
       style={
         {
-          "color": "#227B81",
+          "color": "#1F737A",
           "fontFamily": "Inter_500Medium",
           "fontSize": 13,
           "letterSpacing": -0.04,
@@ -7831,7 +7831,7 @@ exports[`kit look (web) — light components 1`] = `
         selectable={false}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -7917,7 +7917,7 @@ exports[`kit look (web) — light components 1`] = `
           {
             "alignItems": "center",
             "alignSelf": "auto",
-            "backgroundColor": "#227B81",
+            "backgroundColor": "#1F737A",
             "borderColor": undefined,
             "borderRadius": 8,
             "borderWidth": 0,
@@ -8171,7 +8171,7 @@ exports[`kit look (web) — light components 1`] = `
           numberOfLines={1}
           style={
             {
-              "color": "#8D989A",
+              "color": "#677274",
               "fontFamily": "Inter_400Regular",
               "fontSize": 12,
               "letterSpacing": 0,
@@ -8520,7 +8520,7 @@ exports[`kit look (web) — light sheet 1`] = `
               {
                 "alignItems": "center",
                 "alignSelf": "stretch",
-                "backgroundColor": "#227B81",
+                "backgroundColor": "#1F737A",
                 "borderColor": undefined,
                 "borderRadius": 8,
                 "borderWidth": 0,
@@ -8639,7 +8639,7 @@ exports[`kit look (web) — light tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -8709,7 +8709,7 @@ exports[`kit look (web) — light tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#227B81",
+            "color": "#1F737A",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -8779,7 +8779,7 @@ exports[`kit look (web) — light tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -8849,7 +8849,7 @@ exports[`kit look (web) — light tab bar 1`] = `
         selectable={false}
         style={
           {
-            "color": "#8D989A",
+            "color": "#677274",
             "fontFamily": "ionicons",
             "fontSize": 22,
             "fontStyle": "normal",
@@ -8907,7 +8907,7 @@ exports[`kit look (web) — light toast 1`] = `
       selectable={false}
       style={
         {
-          "color": "#2F8F5B",
+          "color": "#277A4D",
           "fontFamily": "ionicons",
           "fontSize": 16,
           "fontStyle": "normal",

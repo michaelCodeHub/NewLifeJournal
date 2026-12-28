@@ -9,6 +9,7 @@ import { Button, Card, ListRow, Screen, ScreenState, SectionHeader, SegmentedCon
 import { TrendChartCard, TrendDelta } from '../../components/insights/TrendChartCard';
 import { getWeightDataPoints, getBPDataPoints, formatWeekLabel } from '../../utils/chartUtils';
 import { longDate, shortDate } from '../../lib/journal';
+import { HEALTH_DISCLAIMER } from '../../constants/legal';
 
 type Metric = 'weight' | 'bp';
 
@@ -170,8 +171,7 @@ export default function ChartsScreen() {
       ) : null}
 
       <Text variant="footnote" color="textMuted" align="center">
-        Readings come from weight and blood pressure logged at your hospital visits. Talk to your care team about
-        anything that worries you.
+        Readings come from weight and blood pressure logged at your hospital visits. {HEALTH_DISCLAIMER}
       </Text>
     </Screen>
   );

@@ -47,7 +47,7 @@ it('web prints the report itself, not via expo-print, and explains Save as PDF',
   mockPrintWeb.mockResolvedValue(true);
   await generate();
   expect(mockPrintToFile).not.toHaveBeenCalled();
-  expect(mockPrintWeb).toHaveBeenCalledWith(expect.stringContaining('Ann'), expect.stringMatching(/^Bloom & Bump report/));
+  expect(mockPrintWeb).toHaveBeenCalledWith(expect.stringContaining('Ann'), expect.stringMatching(/^Zamevi report/));
   expect(mockPrintWeb.mock.calls[0][1]).not.toMatch(/\.pdf$/);
   expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('Save as PDF'));
   expect(screen.queryByText('Share again')).toBeNull();
@@ -56,7 +56,7 @@ it('web prints the report itself, not via expo-print, and explains Save as PDF',
 it("web says the PDF is in the app when printing isn't possible", async () => {
   mockPrintWeb.mockResolvedValue(false);
   await generate();
-  expect(mockToast).toHaveBeenCalledWith('PDF export is available in the Bloom & Bump app', 'info');
+  expect(mockToast).toHaveBeenCalledWith('PDF export is available in the Zamevi app', 'info');
 });
 
 it('never shows a raw error', async () => {

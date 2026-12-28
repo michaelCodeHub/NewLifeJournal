@@ -33,7 +33,7 @@ it('renders a reply as formatted text, without the Markdown markers', async () =
   expect(flatStyle(bold).fontFamily).toBe(FONT.semibold);
   expect(screen.getByText(/Sleep on your side\./)).toBeOnTheScreen();
   expect(screen.getAllByText('•')).toHaveLength(2);
-  expect(screen.getAllByLabelText('Bloom & Bump').length).toBeGreaterThan(0);
+  expect(screen.getAllByLabelText('Zamevi').length).toBeGreaterThan(0);
 });
 
 it('keeps your own messages as plain text', async () => {

@@ -40,7 +40,6 @@ import {
 import { haptics } from '../../lib/haptics';
 import { apartSeconds, averageApartOf, restSeconds } from '../../lib/contractions';
 import { useStoredSession } from '../../hooks/useStoredSession';
-import { trackEvent } from '../../services/monitoring/analytics';
 
 const average = (values: number[]) =>
   values.length ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length) : 0;
@@ -390,7 +389,6 @@ export default function ContractionTimerScreen() {
                   <ListRow
                     key={c.startTime.toMillis()}
                     icon="pulse-outline"
-                    tone="red"
                     title={`${formatShort(c.durationSeconds)} long`}
                     subtitle={
                       formatTimeOfDay(c.startTime.toDate()) +
@@ -478,7 +476,6 @@ const HistoryRow = memo(function HistoryRow({
   return (
     <ListRow
       icon="timer-outline"
-      tone="red"
       title={`${n} contraction${n === 1 ? '' : 's'} · ${session.durationMinutes} min`}
       subtitle={`${formatSessionDate(session.date.toDate())} · Week ${session.week}\n${detail}`}
       last={last}

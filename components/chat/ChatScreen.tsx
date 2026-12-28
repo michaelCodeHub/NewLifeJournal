@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useOpenPaywall } from '../../hooks/useOpenPaywall';
 import {
   AccessibilityInfo,
   FlatList,
@@ -11,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { markdownToPlainText } from '../../lib/markdown';
-import { openPaywall as openPaywallFrom } from '../../lib/plusFunnel';
 import { keyboardAvoidBehavior } from '../../hooks/useKeyboard';
 import { useRouter } from 'expo-router';
 import { Icon, IconName } from '../ui/Icon';
@@ -80,12 +80,14 @@ export default function ChatScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { messages, loading, sending, reply, error, sendMessage, clearError, clearHistory, isPremium, aiMessageLimit, aiMessagesRemaining } =
+  const { mode, messages, loading, sending, reply, error, sendMessage, clearError, clearHistory, isPremium, aiMessageLimit, aiMessagesRemaining } =
     useChatbot();
   const { pregnancy, symptoms, getCurrentWeek } = usePregnancy();
   const { baby } = useBaby();
   const { userProfile } = useAuth();
   const babyMode = BABY_MODE_ENABLED && userProfile?.currentMode === 'baby';
+  // Whose chat this is (ChatScope); until the scope resolves, use the profile's mode.
+  const scopeKind = (mode ?? (babyMode ? 'baby' : 'pregnancy')) === 'baby' ? 'babies' : 'pregnancies';
   const consent = useConsent();
 
   const [inputText, setInputText] = useState('');
@@ -279,10 +281,9 @@ export default function ChatScreen() {
     [handleSend, sending]
   );
 
-  const openPaywall = useCallback(() => openPaywallFrom(router, 'ai_limit'), [router]);
-
   const canSend = (inputText.trim().length > 0 || attachments.length > 0) && !sending;
   const limitReached = !isPremium && aiMessagesRemaining <= 0;
+  const openPaywall = useOpenPaywall(limitReached ? 'ai_limit' : 'chat');
 
   /* ---------------------------------------------------------------- states */
 
@@ -292,9 +293,10 @@ export default function ChatScreen() {
     return (
       <Screen scroll={false} header={{ variant: 'bar', title: 'Ask' }}>
         <AiConsent
+          kind={scopeKind}
           onAgree={() => {
-            trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
             setConsent({ ai: true });
+            trackEvent('ai_consent_given', { mode: babyMode ? 'baby' : 'pregnancy' });
           }}
         />
       </Screen>
@@ -361,6 +363,7 @@ export default function ChatScreen() {
               attachments={attachments}
               sending={sending}
               canSend={canSend}
+              kind={scopeKind}
             />
           </View>
         }
@@ -445,7 +448,6 @@ export default function ChatScreen() {
         <Card padded={false}>
           <ListRow
             icon="camera-outline"
-            tone="orange"
             title="Take photo"
             subtitle="Use your camera"
             onPress={pickFromCamera}
@@ -453,7 +455,6 @@ export default function ChatScreen() {
           />
           <ListRow
             icon="images-outline"
-            tone="teal"
             title="Photo library"
             subtitle="Choose from your gallery"
             onPress={pickFromGallery}
@@ -461,7 +462,6 @@ export default function ChatScreen() {
           />
           <ListRow
             icon="document-text-outline"
-            tone="plum"
             title="Document"
             subtitle="PDF or image file"
             onPress={pickDocument}

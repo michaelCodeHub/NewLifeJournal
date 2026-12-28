@@ -17,6 +17,8 @@ export const addKickSession = async (
     const ref = getKickSessionsRef(userId, pregnancyId);
     await settle(addDoc(ref, { ...session, createdAt: Timestamp.now() }), 'addDoc');
     trackEvent('kick_session_completed');
+    // PRD event: once per saved session, never per tap.
+    trackEvent('kick_counted');
   } catch (error) {
     logError(error, { screen: 'kickCounterService', action: 'addKickSession' });
     throw error;

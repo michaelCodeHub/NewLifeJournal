@@ -18,7 +18,10 @@ let mockProfile: any;
 const mockPush = jest.fn();
 const mockSetTabBar = jest.fn(async (..._a: unknown[]) => {});
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
+  useSegments: () => ['(pregnancy)', 'bottombar'],
+}));
 jest.mock('../../services/firebase/tabBarService', () => ({ setTabBar: (...a: unknown[]) => mockSetTabBar(...a) }));
 jest.mock('../../services/monitoring/analytics', () => ({ trackEvent: jest.fn(), applyAnalyticsConsent: jest.fn() }));
 jest.mock('../../services/monitoring/firebaseInit', () => ({ applyCrashConsent: jest.fn() }));

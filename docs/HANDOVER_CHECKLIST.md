@@ -38,8 +38,8 @@ Once you have access you can pull these yourself; otherwise ask for them.
 
 **Files:**
 
-- [ ] `google-services.json` (Android app `com.newlifejournal.app`)
-- [ ] `GoogleService-Info.plist` (iOS app `com.newlifejournal.app`)
+- [ ] `google-services.json` (Android app `com.zamevi.app`)
+- [ ] `GoogleService-Info.plist` (iOS app `com.zamevi.app`)
 - [ ] A Firebase **service-account JSON** (for `setPlan.js`, `setModerator.js`, `seedWeekData.js`) — keep outside the repo
 
 **Server secrets** (set straight into Secret Manager — don't email them around):

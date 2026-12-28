@@ -27,9 +27,10 @@ import {
 import { SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle } from '../../../lib/journal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
+import { useLoadTrace } from '../../../services/monitoring/loadTrace';
 import type { Milestone } from '../../../types';
+import { ENTRY_TONE } from '../../../lib/homeFeed';
 import { AskButton } from '../../../components/chat/AskEntry';
-import { useLoadTrace } from '../../../hooks/useLoadTrace';
 
 type Filter = 'all' | 'visits' | 'symptoms';
 type Kind = 'visit' | 'symptom' | 'milestone';
@@ -48,7 +49,7 @@ interface TimelineEvent {
   severity?: 1 | 2 | 3 | 4 | 5;
 }
 
-const KIND_TONE: Record<Kind, Tone> = { visit: 'green', symptom: 'orange', milestone: 'gold' };
+const KIND_TONE: Record<Kind, Tone> = ENTRY_TONE;
 
 const timeFmt = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -114,9 +115,9 @@ export default function TimelineScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { pregnancy, hospitalVisits, symptoms, milestones, loading, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
+  const { pregnancy, hospitalVisits, symptoms, milestones, loading, error, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
     usePregnancy();
-  useLoadTrace('timeline_load', !loading, { mode: 'pregnancy' });
+  useLoadTrace('timeline_load', { mode: 'pregnancy' }, loading ? 'loading' : error ? 'error' : 'success');
 
   const [filter, setFilter] = useState<Filter>('all');
   const [addOpen, setAddOpen] = useState(false);
@@ -309,7 +310,8 @@ export default function TimelineScreen() {
         <Card padded={false}>
           <ListRow
             icon="thermometer-outline"
-            tone="orange"
+            tile
+            tone={KIND_TONE.symptom}
             title="Log a symptom"
             subtitle="Nausea, fatigue, back pain…"
             onPress={() => {
@@ -320,7 +322,8 @@ export default function TimelineScreen() {
           />
           <ListRow
             icon="medkit-outline"
-            tone="green"
+            tile
+            tone={KIND_TONE.visit}
             title="Add a hospital visit"
             subtitle="Checkups, scans and tests"
             onPress={() => {
@@ -330,7 +333,8 @@ export default function TimelineScreen() {
           />
           <ListRow
             icon="star-outline"
-            tone="gold"
+            tile
+            tone={KIND_TONE.milestone}
             title="Add a milestone"
             subtitle="First kick, baby shower, special moments"
             last

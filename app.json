@@ -1,25 +1,21 @@
 {
   "expo": {
-    "name": "Bloom & Bump",
+    "name": "Zamevi",
     "slug": "newlifejournal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "newlifejournal",
+    "scheme": "zamevi",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.newlifejournal.app",
+      "supportsTablet": false,
+      "bundleIdentifier": "com.zamevi.app",
+      "entitlements": {
+        "com.apple.developer.devicecheck.appattest-environment": "production"
+      },
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleURLTypes": [
-          {
-            "CFBundleURLSchemes": [
-              "com.googleusercontent.apps.821548594099-9eghjqilb53r57n0e95iurlj31v4n47b"
-            ]
-          }
-        ]
+        "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -142,9 +138,14 @@
         "backgroundImage": "./assets/adaptive-icon-background.png",
         "backgroundColor": "#3AA3A9"
       },
-      "package": "com.newlifejournal.app",
+      "package": "com.zamevi.app",
       "googleServicesFile": "./google-services.json",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.ACCESS_ADSERVICES_AD_ID"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -169,12 +170,14 @@
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
       "@react-native-firebase/perf",
+      "@react-native-firebase/app-check",
+      "./plugins/withFirebaseConfigure",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Bloom & Bump to access your photos to share with the AI assistant.",
+          "photosPermission": "Allow Zamevi to access your photos to share with the AI assistant.",
           "microphonePermission": false,
-          "cameraPermission": "Allow Bloom & Bump to use the camera to take photos for the AI assistant."
+          "cameraPermission": "Allow Zamevi to use the camera to take photos for the AI assistant."
         }
       ],
       "expo-document-picker",
@@ -182,7 +185,16 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "useFrameworks": "static",
+            "buildReactNativeFromSource": true,
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAnalytics",
+              "RNFBAppCheck",
+              "RNFBCrashlytics",
+              "RNFBPerf"
+            ]
           },
           "android": {
             "minSdkVersion": 26
@@ -194,9 +206,9 @@
       "revenueCatNote": "Set EXPO_PUBLIC_REVENUECAT_IOS_KEY and EXPO_PUBLIC_REVENUECAT_ANDROID_KEY in .env — see MONETIZATION_PLAN.md",
       "router": {},
       "eas": {
-        "projectId": "47efaf0f-c7b6-4a37-ba5d-b15db0765d5e"
+        "projectId": "40995e87-5d67-42d7-ab62-c01cc7227cca"
       }
     },
-    "owner": "batrickswaistan"
+    "owner": "michaeljaison"
   }
 }

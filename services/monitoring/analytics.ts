@@ -29,11 +29,12 @@ export const ALLOWED_PARAMS = new Set([
   'action',
   'fatal',
   'source',
-  // Analytics spec v1 (bounded enums, none describe the body):
+  // Bounded enums only (docs/specs/ANALYTICS_EVENTS_V1.md, rule 4):
   'mode', // 'pregnancy' | 'baby'
   'plan', // 'free' | 'plus'
   'item', // a fixed id: tool id, RevenueCat package id ('monthly' | 'annual' | …), reminder id
   'error_code', // a code (see errorCode), never the message
+  'view', // week hero picture: 'size' | 'baby'
 ]);
 
 /** Which journal the person is in, for `mode`. */

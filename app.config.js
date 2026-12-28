@@ -10,7 +10,7 @@ export default ({ config }) => {
 
   return {
     ...config,
-    name: 'Bloom & Bump',
+    name: 'Zamevi',
     slug: 'newlifejournal',
     ios: {
       ...config.ios,

@@ -2,19 +2,17 @@ import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, BRAND_GRADIENT } from '../../context/ThemeContext';
+import { useTheme, BABY_GRADIENT, BRAND_GRADIENT, HERO_GRADIENT } from '../../context/ThemeContext';
+import { Text } from './Text';
 
 const MARK_TEAL = require('../../assets/brand/mark-teal.png');
 const MARK_WHITE = require('../../assets/brand/mark-white.png');
-const LOGO_TEAL = require('../../assets/brand/logo-horizontal-teal.png');
-const LOGO_WHITE = require('../../assets/brand/logo-horizontal-white.png');
 
-/** Source artwork ratios (from /BloomAndBump/logo). */
+/** Source artwork ratio (from /BloomAndBump/logo). */
 const MARK_RATIO = 693 / 1000;
-const LOGO_RATIO = 1126 / 440;
 
 /**
- * The official Bloom & Bump artwork. Always use these instead of re-drawing the
+ * The official Zamevi artwork. Always use these instead of re-drawing the
  * logo, so the brand stays exact. Variants pick teal or white for the theme.
  */
 
@@ -27,22 +25,28 @@ export function BrandMark({ height = 32, tone = 'auto' }: { height?: number; ton
       source={white ? MARK_WHITE : MARK_TEAL}
       style={{ height, width: height * MARK_RATIO }}
       contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
+      accessibilityLabel="Zamevi"
     />
   );
 }
 
-/** Mark + serif wordmark, side by side. */
+/**
+ * Mark + the Zamevi name, side by side. The old logo image had the previous
+ * name baked in, so the name is set in the kit's title type next to the mark.
+ */
 export function BrandLogo({ height = 40, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
   const { isDark } = useTheme();
   const white = tone === 'white' || (tone === 'auto' && isDark);
   return (
-    <Image
-      source={white ? LOGO_WHITE : LOGO_TEAL}
-      style={{ height, width: height * LOGO_RATIO }}
-      contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
-    />
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Zamevi"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: height * 0.22 }}
+    >
+      <BrandMark height={height} tone={white ? 'white' : 'teal'} />
+      <BrandWordmark height={Math.round(height * 0.6)} tone={white ? 'white' : 'teal'} />
+    </View>
   );
 }
 
@@ -62,11 +66,22 @@ export function BrandTile({ size = 56, style }: { size?: number; style?: StylePr
   );
 }
 
-/** Brand gradient surface for hero cards. */
-export function BrandGradient({ style, children }: { style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
+/**
+ * Hero surface: deep teal, or warm clay for baby-mode Home (`variant="baby"`). Text on it
+ * is solid white (HERO_INK). The bright logo gradient is for BrandTile only.
+ */
+export function BrandGradient({
+  style,
+  children,
+  variant = 'brand',
+}: {
+  style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
+  variant?: 'brand' | 'baby';
+}) {
   return (
     <LinearGradient
-      colors={BRAND_GRADIENT as unknown as [string, string, ...string[]]}
+      colors={(variant === 'baby' ? BABY_GRADIENT : HERO_GRADIENT) as unknown as [string, string, ...string[]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={style}
@@ -76,20 +91,22 @@ export function BrandGradient({ style, children }: { style?: StyleProp<ViewStyle
   );
 }
 
-const WORDMARK_TEAL = require('../../assets/brand/wordmark-teal.png');
-const WORDMARK_WHITE = require('../../assets/brand/wordmark-white.png');
-const WORDMARK_RATIO = 749 / 110;
-
-/** Serif "Bloom & Bump" logotype only (cropped from the official horizontal logo). For top bars. */
+/**
+ * The Zamevi wordmark for top bars. Until the Zamevi artwork arrives this is the
+ * name set in the kit's type (the old wordmark images show the previous name).
+ * When it lands, render the new image here at `height` (keep the label).
+ */
 export function BrandWordmark({ height = 20, tone = 'auto' }: { height?: number; tone?: 'auto' | 'teal' | 'white' }) {
-  const { isDark } = useTheme();
-  const white = tone === 'white' || (tone === 'auto' && isDark);
+  const white = tone === 'white';
   return (
-    <Image
-      source={white ? WORDMARK_WHITE : WORDMARK_TEAL}
-      style={{ height, width: height * WORDMARK_RATIO }}
-      contentFit="contain"
-      accessibilityLabel="Bloom & Bump"
-    />
+    <Text
+      variant="largeTitle"
+      color="primary"
+      accessibilityLabel="Zamevi"
+      numberOfLines={1}
+      style={[{ fontSize: height, lineHeight: Math.round(height * 1.25) }, white ? { color: '#FFFFFF' } : null]}
+    >
+      Zamevi
+    </Text>
   );
 }

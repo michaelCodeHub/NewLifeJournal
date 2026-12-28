@@ -98,7 +98,7 @@ export interface HeaderProps {
   right?: React.ReactNode;
   /** Large variant only: small line above the title. */
   eyebrow?: string;
-  /** Large variant only: show the Bloom & Bump logo instead of the title text (Home). */
+  /** Large variant only: show the Zamevi logo instead of the title text (Home). */
   brand?: boolean;
   onBack?: () => void;
   /** Bar variant: hide the back button (first screen of a flow, nothing to go back to). */

@@ -1,10 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Image } from 'expo-image';
-import { Theme, useTheme, useThemedStyles, RADIUS, SPACE } from '../context/ThemeContext';
+import { Theme, useTheme, useThemedStyles, SPACE } from '../context/ThemeContext';
 import { getWeekInfo, peekWeekInfo, WeekInfo } from '../services/firebase/weekInfoService';
-import { getPregnancyGrowthImage } from '../constants/pregnancyGrowthImages';
 import { TOTAL_WEEKS, trimesterLabel } from '../lib/journal';
+import { resolveWeekView, WeekPictureLine, WeekPicture, WeekViewSwitch } from './home/WeekPictures';
+import { useWeekHeroView } from '../hooks/useWeekHeroView';
 import {
   Card,
   EmptyState,
@@ -31,16 +31,19 @@ interface WeekDetailModalProps {
   visible: boolean;
   initialWeek: number;
   onClose: () => void;
+  /** After the birth: Baby view only, no switch (R13), like Home's hero. */
+  isCompleted?: boolean;
 }
 
 const clampWeek = (w: number) => Math.min(TOTAL_WEEKS, Math.max(1, Math.round(w) || 1));
 
-export default function WeekDetailModal({ visible, initialWeek, onClose }: WeekDetailModalProps) {
+export default function WeekDetailModal({ visible, initialWeek, onClose, isCompleted = false }: WeekDetailModalProps) {
   const styles = useThemedStyles(makeStyles);
   const { height: screenH } = useWindowDimensions();
 
   const [week, setWeek] = useState(() => clampWeek(initialWeek));
   const [tab, setTab] = useState<TabKey>('baby');
+  const [chosenView, setChosenView] = useWeekHeroView();
   // The last fetched result, tagged with the week it belongs to. Content is only
   // shown when the tag matches the selected week, so a slow response for an
   // earlier week can never paint over the week the user has paged to.
@@ -83,11 +86,14 @@ export default function WeekDetailModal({ visible, initialWeek, onClose }: WeekD
   const loading = !cached && fetched?.week !== week;
 
   const step = (delta: number) => setWeek((w) => clampWeek(w + delta));
+  const { canSwitch, view } = resolveWeekView(week, chosenView, isCompleted);
+  const facts = [info?.babyLength, info?.babyWeight].filter((v) => v && v !== 'N/A');
 
   return (
     <Sheet visible={visible} onClose={onClose} title={`Week ${week}`} subtitle={`${trimesterLabel(week)} · ${week} of ${TOTAL_WEEKS}`}>
       <View style={[styles.body, { minHeight: Math.round(screenH * 0.62) }]}>
-        {/* Hero: stepper around the growth illustration */}
+        {/* The same picture and switch as Home's hero (shared choice), with a week stepper. */}
+        {canSwitch ? <WeekViewSwitch tone="surface" value={view} onChange={setChosenView} /> : null}
         <View style={styles.hero}>
           <IconButton
             name="chevron-back"
@@ -97,27 +103,7 @@ export default function WeekDetailModal({ visible, initialWeek, onClose }: WeekD
             accessibilityLabel="Previous week"
           />
           <View style={styles.heroCenter}>
-            <View style={styles.frame}>
-              <Image
-                source={getPregnancyGrowthImage(week)}
-                style={styles.image}
-                contentFit="contain"
-                transition={200}
-                accessibilityIgnoresInvertColors
-              />
-            </View>
-            <View style={styles.size}>
-              <Text variant="caption" color="textMuted">
-                Size
-              </Text>
-              {loading ? (
-                <Skeleton width={110} height={18} />
-              ) : (
-                <Text variant="headline" align="center" numberOfLines={1}>
-                  {info?.babySize || '—'}
-                </Text>
-              )}
-            </View>
+            <WeekPicture week={week} view={view} tone="surface" />
           </View>
           <IconButton
             name="chevron-forward"
@@ -126,6 +112,22 @@ export default function WeekDetailModal({ visible, initialWeek, onClose }: WeekD
             disabled={week >= TOTAL_WEEKS}
             accessibilityLabel="Next week"
           />
+        </View>
+        <View style={styles.size}>
+          <WeekPictureLine week={week} babySize={info?.babySize} view={view} canSwitch={canSwitch} loading={loading} tone="surface" />
+          {/* Visual only: the Length / Weight card below reads these out, so screen readers skip this. */}
+          {!loading && facts.length > 0 ? (
+            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="week-sheet-facts">
+              <Text variant="footnote" color="textMuted" align="center">
+                {facts.join(' · ')}
+              </Text>
+            </View>
+          ) : null}
+          {week === 21 ? (
+            <Text variant="footnote" color="textMuted" align="center">
+              From this week, length is measured head to heel.
+            </Text>
+          ) : null}
         </View>
 
         <SegmentedControl options={TABS} value={tab} onChange={setTab} />
@@ -278,15 +280,6 @@ const makeStyles = ({ colors }: Theme) =>
     body: { gap: SPACE.lg },
     hero: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     heroCenter: { flex: 1, alignItems: 'center', gap: SPACE.sm },
-    frame: {
-      width: 132,
-      height: 132,
-      borderRadius: RADIUS.xl,
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    image: { width: 108, height: 108 },
     size: { alignItems: 'center', gap: 2, minHeight: 38 },
     stats: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
     statDivider: { width: StyleSheet.hairlineWidth * 2, alignSelf: 'stretch', backgroundColor: colors.border },

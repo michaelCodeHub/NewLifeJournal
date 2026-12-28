@@ -1,4 +1,4 @@
-# Bloom & Bump — Monitoring, Analytics & Crash Reporting Plan
+# Zamevi — Monitoring, Analytics & Crash Reporting Plan
 
 ## Goal
 

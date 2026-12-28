@@ -43,7 +43,7 @@ Google Cloud Console → APIs & Services → Credentials (same GCP project as Fi
 | Variable | Used in | Notes |
 |---|---|---|
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | `services/googleAuth.ts` | **The important one.** Native Google Sign-In uses it to mint the ID token Firebase accepts. |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `services/googleAuth.ts` | iOS OAuth client for bundle id `com.newlifejournal.app`. |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `services/googleAuth.ts` | iOS OAuth client for bundle id `com.zamevi.app`. |
 | `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | `app.config.js` only | Not read by code; Android identifies itself via package name + SHA-1 registered in Firebase. Keep it for completeness. |
 
 Also required outside `.env`:
@@ -77,6 +77,13 @@ RevenueCat dashboard → Project settings → API keys → **public** SDK keys (
 
 RevenueCat is a native module, so purchases also need a dev-client/EAS build (not Expo Go).
 
+### App Check (protects the AI budget)
+
+| Variable | Effect |
+|---|---|
+| `EXPO_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` | Web only. reCAPTCHA Enterprise site key registered for the web app in Firebase App Check. Without it the web build sends no App Check token, so web Ask stops working once `ENFORCE_APP_CHECK=true`. iOS and Android need no variable (App Attest / Play Integrity). |
+| `EXPO_PUBLIC_APPCHECK_DEBUG_TOKEN` | Dev builds only (ignored in release). A debug token registered in Firebase App Check → Manage debug tokens. Without it the native SDK prints a new one in the device log on first run. Never put one in an EAS production profile. |
+
 ### Development only
 
 | Variable | Effect |
@@ -94,8 +101,8 @@ Needed for the native-only Firebase modules: **Analytics, Crashlytics, Performan
 
 | File | Get it from | Put it |
 |---|---|---|
-| `google-services.json` | Firebase → Project settings → Android app `com.newlifejournal.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_JSON` |
-| `GoogleService-Info.plist` | Firebase → Project settings → iOS app `com.newlifejournal.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_INFO_PLIST` |
+| `google-services.json` | Firebase → Project settings → Android app `com.zamevi.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_JSON` |
+| `GoogleService-Info.plist` | Firebase → Project settings → iOS app `com.zamevi.app` | Repo root (local) **or** EAS file env var `GOOGLE_SERVICES_INFO_PLIST` |
 
 `app.config.js` only references a file that actually exists, so a missing file won't break `expo start` (JS / web). **A native build does need them:** the `@react-native-firebase/app` config plugin stops `expo prebuild` / `expo run:android` / EAS builds with "Path to google-services.json is not defined" (iOS: the plist) if the file is missing. So every Android build needs `google-services.json` (repo root locally, or the `GOOGLE_SERVICES_JSON` file variable on EAS), and every iOS build needs `GoogleService-Info.plist`. In a JS-only run without the native module, the monitoring code detects it and silently does nothing (`services/monitoring/nativeModules.ts`).
 
@@ -111,6 +118,14 @@ Read by `functions/src/aiChat.ts` via `defineString` / `defineBoolean`. Deployed
 | `AI_MODEL` | provider default (`claude-sonnet-5-5`, `gpt-4o`, `gemini-1.5-pro`) | Model name sent to the provider |
 | `CUSTOM_AI_URL` | empty | Base URL when `AI_PROVIDER=custom` (it POSTs to `<url>/chat`) |
 | `ENFORCE_APP_CHECK` | `false` | Reject AI calls without a Firebase App Check token. Turn on only after App Check (Play Integrity / App Attest) is configured. |
+
+**Turning App Check on** (the app side is in `config/appCheck.ts`):
+
+1. Firebase console → App Check → register the iOS app with **App Attest** (Team ID) and the Android app with **Play Integrity** (link the Play Console project; add the app signing SHA-256).
+2. Web, if web Ask must keep working: create a reCAPTCHA Enterprise key and set `EXPO_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY`.
+3. Ship a build that includes `@react-native-firebase/app-check` (new native module: needs a new EAS build, not an OTA update).
+4. Watch App Check → APIs → Cloud Functions metrics until almost all requests are verified (older installs send none).
+5. Set `ENFORCE_APP_CHECK=true` in `functions/.env` and deploy functions. Unverified calls then get "Please update the app to keep using the assistant."
 
 ---
 
@@ -168,7 +183,7 @@ EAS project id (`app.json` → `extra.eas.projectId`): `40995e87-5d67-42d7-ab62-
 If you can't get access to `newlifejournal-e6826`:
 
 1. Create a Firebase project, upgrade to Blaze, enable Authentication (Google + Email/Password), Firestore, Storage.
-2. Register Web, Android (`com.newlifejournal.app`) and iOS (`com.newlifejournal.app`) apps; fill `.env` and download the native files.
+2. Register Web, Android (`com.zamevi.app`) and iOS (`com.zamevi.app`) apps; fill `.env` and download the native files.
 3. Change `.firebaserc` → `default` to your project id.
 4. Deploy rules, indexes and functions (see [SETUP_AND_DEPLOY.md](SETUP_AND_DEPLOY.md)), set the secrets.
 5. Seed the weekly content (`pregnancyWeeks`) — see [SETUP_AND_DEPLOY.md](SETUP_AND_DEPLOY.md#seed-weekly-content).

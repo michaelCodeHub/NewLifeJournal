@@ -1,5 +1,6 @@
 import type { HospitalVisit, Milestone, Symptom } from '../types';
 import type { IconName } from '../components/ui/Icon';
+import type { Tone } from '../components/ui/Surfaces';
 import { shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle } from './journal';
 
 /** Pure helpers behind the Home sections (Coming up · Recently logged · tip of the day). */
@@ -46,6 +47,12 @@ export function nextAppointment(visits: HospitalVisit[], now = new Date()): Upco
   }
   return best;
 }
+
+/**
+ * One colour per kind of pregnancy entry, the same everywhere: the timeline, Home's
+ * Recently logged and the timeline's Add sheet (Priya, 2026-12-20). Baby kinds: BABY_LOOK.
+ */
+export const ENTRY_TONE: Record<RecentEntry['kind'], Tone> = { visit: 'green', symptom: 'orange', milestone: 'gold' };
 
 export interface RecentEntry {
   key: string;

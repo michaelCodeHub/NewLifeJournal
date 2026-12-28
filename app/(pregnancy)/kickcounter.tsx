@@ -37,7 +37,6 @@ import {
 import { haptics } from '../../lib/haptics';
 import { perDay } from '../../lib/journal';
 import { useStoredSession } from '../../hooks/useStoredSession';
-import { trackEvent } from '../../services/monitoring/analytics';
 
 interface LiveKicks {
   startedAt: number;
@@ -370,7 +369,6 @@ const HistoryRow = memo(function HistoryRow({
   return (
     <ListRow
       icon={session.targetReached ? 'checkmark-circle-outline' : 'footsteps-outline'}
-      tone={session.targetReached ? 'green' : 'plum'}
       title={`${session.kickCount} movements in ${session.durationMinutes} min`}
       subtitle={`${formatSessionDate(session.date.toDate())} · Week ${session.week}`}
       last={last}

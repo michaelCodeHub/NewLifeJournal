@@ -11,6 +11,13 @@
         "simulator": false
       }
     },
+    "development-simulator": {
+      "extends": "development",
+      "environment": "development",
+      "ios": {
+        "simulator": true
+      }
+    },
     "preview": {
       "distribution": "internal"
     },

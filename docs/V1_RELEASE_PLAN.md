@@ -94,7 +94,7 @@ Plus subscription and paywall (from the client's `MONETIZATION_PLAN.md`), charts
 | 8.4 Offline persistence | 🟡 | See F36 |
 | 8.4 Forms restore state when the app is backgrounded | ✅ | New visit, symptom and feed (baby Home) forms are kept as device drafts while open and reopened on the next launch (`hooks/useFormDraft.ts`) |
 | 8.5 iOS 16.0 / Android SDK 26 minimum | ❓ | Not set explicitly. Pin with `expo-build-properties` (`ios.deploymentTarget: "16.0"`, `android.minSdkVersion: 26`) after checking Expo SDK 58 defaults |
-| 8.5 Store metadata: description, screenshots (6.5", 5.5", 12.9" iPad), keywords, privacy label | ❌ | `supportsTablet: true`, so iPad screenshots are required |
+| 8.5 Store metadata: description, screenshots (6.5", 5.5"), keywords, privacy label | ❌ | iPhone-only for v1 (`supportsTablet: false`), so no iPad screenshots |
 | 10.1 Rating prompt 3 days after first log | ✅ | `services/reviewPrompt.ts` (`expo-store-review`): asked once, right after a log, ≥ 3 days after the first |
 | 10.2 Analytics events | ✅ | All PRD events: `onboarding_started`, `onboarding_completed`, `onboarding_mode_selected`, `pregnancy_created`, `baby_created`, `transition_completed`, `visit_added`, `symptom_logged`, `kick_counted`, `contraction_timed`, `chat_message_sent`, `suggested_prompt_tapped`, `timeline_filtered`, `week_selected`, `app_opened` (+ baby logging events). Opt-in only |
 | §11 QA gate: device matrix (iPhone SE/14/15 Pro Max, Pixel 6, Galaxy S22), airplane mode, accessibility, full E2E incl. "transition to baby → log feed" | ❌ | Not started |

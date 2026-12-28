@@ -5,7 +5,7 @@ import { noPlansCopy } from '../../lib/paywallCopy';
 it('web points to the apps, in dev and in production', () => {
   for (const dev of [true, false]) {
     const c = noPlansCopy('web', dev);
-    expect(c.body).toBe('Subscriptions are available in the Bloom & Bump app for iPhone and Android.');
+    expect(c.body).toBe('Subscriptions are available in the Zamevi app for iPhone and Android.');
     expect(`${c.title} ${c.body}`).not.toMatch(/RevenueCat|MONETIZATION|configured/);
   }
 });

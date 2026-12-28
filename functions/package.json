@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Server-side Cloud Functions for Bloom & Bump — holds AI provider keys and subscription entitlement logic that must never live in the client bundle.",
+  "description": "Server-side Cloud Functions for Zamevi — holds AI provider keys and subscription entitlement logic that must never live in the client bundle.",
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",

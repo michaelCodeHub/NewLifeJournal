@@ -30,7 +30,8 @@ const looksUserFacing = (msg: string) =>
   // 'messages[] is required.' and 'Each message needs role "user" or …'.
   !/messages\[\]|role "/.test(msg);
 
-const codeOf = (err: any): string | undefined => {
+/** The Functions error code ('resource-exhausted', …), without the 'functions/' prefix. */
+export const codeOf = (err: any): string | undefined => {
   const raw = typeof err?.code === 'string' ? err.code : undefined;
   return raw?.replace(/^functions\//, '').toLowerCase().replace(/_/g, '-');
 };
