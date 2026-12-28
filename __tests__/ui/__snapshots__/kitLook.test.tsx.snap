@@ -4643,6 +4643,7 @@ exports[`kit look (web) — dark components 1`] = `
         "borderWidth": 1,
         "height": 44,
         "justifyContent": "center",
+        "opacity": 1,
         "width": 44,
       }
     }
@@ -5026,6 +5027,7 @@ exports[`kit look (web) — dark components 1`] = `
             "borderWidth": 1,
             "height": 44,
             "justifyContent": "center",
+            "opacity": 1,
             "width": 44,
           }
         }
@@ -5146,6 +5148,7 @@ exports[`kit look (web) — dark components 1`] = `
               "borderWidth": 1,
               "height": 44,
               "justifyContent": "center",
+              "opacity": 1,
               "width": 44,
             }
           }
@@ -10973,12 +10976,11 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "backgroundColor": "#FFFFFF",
-        "borderColor": "#EEE5E8",
         "borderRadius": 22,
-        "borderWidth": 0,
         "boxShadow": "0 1px 2px rgba(60,30,45,0.05), 0 6px 20px rgba(60,30,45,0.06)",
         "height": 44,
         "justifyContent": "center",
+        "opacity": 1,
         "width": 44,
       }
     }
@@ -11357,12 +11359,11 @@ exports[`kit look (web) — light components 1`] = `
           {
             "alignItems": "center",
             "backgroundColor": "#FFFFFF",
-            "borderColor": "#EEE5E8",
             "borderRadius": 22,
-            "borderWidth": 0,
             "boxShadow": "0 1px 2px rgba(60,30,45,0.05), 0 6px 20px rgba(60,30,45,0.06)",
             "height": 44,
             "justifyContent": "center",
+            "opacity": 1,
             "width": 44,
           }
         }
@@ -11478,12 +11479,11 @@ exports[`kit look (web) — light components 1`] = `
             {
               "alignItems": "center",
               "backgroundColor": "#FFFFFF",
-              "borderColor": "#EEE5E8",
               "borderRadius": 22,
-              "borderWidth": 0,
               "boxShadow": "0 1px 2px rgba(60,30,45,0.05), 0 6px 20px rgba(60,30,45,0.06)",
               "height": 44,
               "justifyContent": "center",
+              "opacity": 1,
               "width": 44,
             }
           }

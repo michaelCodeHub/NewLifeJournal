@@ -99,7 +99,7 @@ export function FeatureTile({ icon, tone, title, subtitle, onPress }: { icon: Ic
         {subtitle}
       </Text>
       <View style={[base.sun, { backgroundColor: colors.ringTrack }]}>
-        <DuoIcon name={icon} size={58} shape={t.mid} />
+        <DuoIcon name={icon} size={52} shape={t.mid} />
       </View>
     </PressableScale>
   );
@@ -215,7 +215,8 @@ const GAP = 10;
 const base = StyleSheet.create({
   pastel: { height: 112, borderRadius: RADIUS.xxl, alignItems: 'center', justifyContent: 'center', gap: SPACE.sm + 2, paddingHorizontal: SPACE.xs },
   feature: { minHeight: 196, borderRadius: RADIUS.xxl, padding: SPACE.lg + 2, gap: 2, overflow: 'hidden' },
-  sun: { position: 'absolute', right: -26, bottom: -32, width: 128, height: 128, borderRadius: 64, alignItems: 'center', justifyContent: 'center', paddingRight: 14, paddingBottom: 18 },
+  // A whole circle tucked into the bottom-right corner (not cut off by the card's edges).
+  sun: { position: 'absolute', right: SPACE.md, bottom: SPACE.md, width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center' },
   stat: { flex: 1, borderRadius: RADIUS.lg, paddingHorizontal: SPACE.md + 2, paddingVertical: SPACE.md, gap: 1 },
   notch: { minHeight: 172, borderRadius: RADIUS.xxl, overflow: 'hidden', justifyContent: 'space-between' },
   notchTop: { flexDirection: 'row', gap: SPACE.md, padding: SPACE.xl, paddingBottom: SPACE.md },

@@ -48,6 +48,17 @@ const HeaderShapeContext = createContext<'round' | 'square'>('round');
  * Header button: a softly lifted 44pt circle. Used for back (a slim chevron), add, share,
  * bell… on every header.
  */
+/**
+ * How a round header button stands off the page. iOS / web: the soft shadow. Android: a
+ * hairline edge, because an elevation shadow keeps drawing while the screen fades out on
+ * Back and shows as a dark circle.
+ */
+export function headerButtonLift(isDark: boolean, border: string): ViewStyle {
+  if (isDark) return { borderWidth: 1, borderColor: border };
+  if (Platform.OS === 'android') return { borderWidth: StyleSheet.hairlineWidth, borderColor: border };
+  return elevation(false, 1);
+}
+
 export function HeaderAction({
   name,
   onPress,
@@ -73,11 +84,10 @@ export function HeaderAction({
           width: size,
           height: size,
           borderRadius: round ? size / 2 : actionRadius,
-          backgroundColor: pressed ? colors.surfaceSecondary : colors.surface,
-          borderWidth: isDark ? 1 : 0,
-          borderColor: colors.border,
+          backgroundColor: colors.surface,
+          opacity: pressed ? 0.6 : 1,
         },
-        elevation(isDark, 1),
+        headerButtonLift(isDark, colors.border),
       ]}
     >
       <Icon name={name} size={20} color={colors.textPrimary} />
