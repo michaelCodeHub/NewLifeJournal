@@ -30,6 +30,21 @@ describe('Coming up', () => {
     expect(onOpen).toHaveBeenCalled();
   });
 
+  it('is headed "Today" on the day of an appointment', async () => {
+    const visits = [{ id: 'v', date: ts(new Date()), week: 31, type: 'ultrasound', label: 'Growth scan' }] as never;
+    await wrap(<ComingUp visits={visits} weekInfo={null} onOpenVisits={jest.fn()} onAddVisit={jest.fn()} />);
+    expect(screen.getByText('Today')).toBeOnTheScreen();
+    expect(screen.getByText('Growth scan')).toBeOnTheScreen();
+    expect(screen.queryByText('Coming up')).toBeNull();
+  });
+
+  it('calls a saved next appointment "Today\'s appointment" on its day', async () => {
+    const visits = [{ id: 'v', date: ts(inDays(-10)), week: 22, type: 'checkup', nextVisitDate: ts(new Date()) }] as never;
+    await wrap(<ComingUp visits={visits} weekInfo={null} onOpenVisits={jest.fn()} onAddVisit={jest.fn()} />);
+    expect(screen.getByText("Today's appointment")).toBeOnTheScreen();
+    expect(screen.queryByText('Next appointment')).toBeNull();
+  });
+
   it('invites adding one when nothing is saved', async () => {
     const onAdd = jest.fn();
     await wrap(<ComingUp visits={[]} weekInfo={null} onOpenVisits={jest.fn()} onAddVisit={onAdd} />);

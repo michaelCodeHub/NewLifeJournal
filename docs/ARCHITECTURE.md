@@ -84,7 +84,7 @@ reports/{reportId}                           reporterId, targetType, postId, com
 pregnancyWeeks/week{N}                       babySize, babyLength, babyWeight, babyDevelopment[], motherChanges[], tips, dailyTips, pregnancyInfo
 ```
 
-The current pregnancy week is **always derived from `dueDate`** (weeks since due date − 40 weeks, clamped 1–42) — it is not stored and trusted.
+The current pregnancy week is **always derived from `dueDate`** (weeks since due date − 40 weeks, clamped 1–42) — it is not stored and trusted. All week and due-date maths is in `lib/pregnancyDates.ts` and counts local calendar days, so the week changes at midnight. Ask's server prompt uses the same rule with the time zone the app sends (`timeZone` in the `aiChat` request; not stored, not passed to the AI provider).
 
 Storage:
 

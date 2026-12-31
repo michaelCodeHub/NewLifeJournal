@@ -26,7 +26,9 @@ import {
   TextField,
   useToast,
 } from '../../components/ui';
-import { longDate, validateBloodPressure, VISIT_TYPES, visitIcon, visitTitle } from '../../lib/journal';
+import { useToday } from '../../hooks/useToday';
+import { nextAppointment } from '../../lib/homeFeed';
+import { longDate, splitVisits, validateBloodPressure, VISIT_TYPES, visitIcon, visitTitle } from '../../lib/journal';
 import type { HospitalVisit } from '../../types';
 
 
@@ -83,12 +85,20 @@ export default function VisitsScreen() {
     setTimeout(() => setFormOpen(true), SHEET_CLOSE_MS);
   }, [params.add, router]);
 
-  const upcoming = useMemo(() => {
-    const now = Date.now();
-    return hospitalVisits
-      .filter((v) => v.nextVisitDate && v.nextVisitDate.toMillis() > now)
-      .sort((a, b) => a.nextVisitDate!.toMillis() - b.nextVisitDate!.toMillis())[0];
-  }, [hospitalVisits]);
+  // The same "next appointment" as Home: a future visit, or the date saved on a past one.
+  const today = useToday(); // in the deps: what counts as today changes at midnight
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const next = useMemo(() => nextAppointment(hospitalVisits), [hospitalVisits, today]);
+  const nextLabel = next?.today ? "Today's appointment" : 'Next appointment';
+  const sections = useMemo(() => {
+    const { today: todays, upcoming, past } = splitVisits(hospitalVisits);
+    return [
+      { title: 'Today', visits: todays },
+      { title: 'Upcoming', visits: upcoming },
+      { title: 'History', visits: past },
+    ].filter((s) => s.visits.length > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hospitalVisits, today]);
 
   const openAdd = () => {
     if (editingId) reset();
@@ -182,14 +192,19 @@ export default function VisitsScreen() {
       }}
       contentStyle={{ paddingTop: SPACE.lg }}
     >
-      {upcoming ? (
+      {next ? (
         <Card tone="tinted" tint="greenTint" style={styles.upcoming}>
           <IconTile name="calendar-outline" tone="green" size={36} />
           <View style={{ flex: 1 }}>
             <Text variant="caption" color="green">
-              Next appointment
+              {nextLabel}
             </Text>
-            <Text variant="headline">{longDate(upcoming.nextVisitDate!.toDate())}</Text>
+            <Text variant="headline">{longDate(next.date)}</Text>
+            {next.title !== nextLabel ? (
+              <Text variant="footnote" color="textSecondary">
+                {next.title}
+              </Text>
+            ) : null}
           </View>
         </Card>
       ) : null}
@@ -205,53 +220,55 @@ export default function VisitsScreen() {
           />
         </Card>
       ) : (
-        <View>
-          <SectionHeader title="History" />
-          <View style={{ gap: SPACE.md }}>
-            {hospitalVisits.map((v) => (
-              <Card key={v.id} style={styles.visitCard}>
-                {/* Tap to edit. The delete button sits beside (not inside) the pressable so web never nests buttons. */}
-                <PressableScale
-                  scaleTo={0.985}
-                  onPress={() => openEdit(v)}
-                  accessibilityLabel={`Edit ${visitTitle(v)}`}
-                  style={styles.visit}
-                >
-                <View style={styles.visitTop}>
-                  <IconTile name={visitIcon(v)} tone="green" size={36} />
-                  <View style={{ flex: 1 }}>
-                    <Text variant="headline" numberOfLines={1}>
-                      {visitTitle(v)}
-                    </Text>
-                    <Text variant="footnote" color="textMuted">
-                      {longDate(v.date.toDate())} · Week {v.week}
-                    </Text>
+        sections.map((section) => (
+          <View key={section.title}>
+            <SectionHeader title={section.title} />
+            <View style={{ gap: SPACE.md }}>
+              {section.visits.map((v) => (
+                <Card key={v.id} style={styles.visitCard}>
+                  {/* Tap to edit. The delete button sits beside (not inside) the pressable so web never nests buttons. */}
+                  <PressableScale
+                    scaleTo={0.985}
+                    onPress={() => openEdit(v)}
+                    accessibilityLabel={`Edit ${visitTitle(v)}`}
+                    style={styles.visit}
+                  >
+                  <View style={styles.visitTop}>
+                    <IconTile name={visitIcon(v)} tone="green" size={36} />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="headline" numberOfLines={1}>
+                        {visitTitle(v)}
+                      </Text>
+                      <Text variant="footnote" color="textMuted">
+                        {longDate(v.date.toDate())} · Week {v.week}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-                {v.weight || v.bloodPressure ? (
-                  <View style={styles.pills}>
-                    {v.weight ? <Pill icon="scale-outline" label={`${v.weight} kg`} /> : null}
-                    {v.bloodPressure ? <Pill icon="heart-outline" label={`BP ${v.bloodPressure}`} /> : null}
-                  </View>
-                ) : null}
-                {v.notes ? (
-                  <Text variant="callout" color="textSecondary">
-                    {v.notes}
-                  </Text>
-                ) : null}
-                </PressableScale>
-                  <IconButton
-                    name="trash-outline"
-                    variant="plain"
-                    size={30}
-                    color="textMuted"
-                    onPress={() => setToDelete(v)}
-                    accessibilityLabel={`Delete ${visitTitle(v)}`}
-                  />
-              </Card>
-            ))}
+                  {v.weight || v.bloodPressure ? (
+                    <View style={styles.pills}>
+                      {v.weight ? <Pill icon="scale-outline" label={`${v.weight} kg`} /> : null}
+                      {v.bloodPressure ? <Pill icon="heart-outline" label={`BP ${v.bloodPressure}`} /> : null}
+                    </View>
+                  ) : null}
+                  {v.notes ? (
+                    <Text variant="callout" color="textSecondary">
+                      {v.notes}
+                    </Text>
+                  ) : null}
+                  </PressableScale>
+                    <IconButton
+                      name="trash-outline"
+                      variant="plain"
+                      size={30}
+                      color="textMuted"
+                      onPress={() => setToDelete(v)}
+                      accessibilityLabel={`Delete ${visitTitle(v)}`}
+                    />
+                </Card>
+              ))}
+            </View>
           </View>
-        </View>
+        ))
       )}
 
       <Sheet
@@ -281,7 +298,7 @@ export default function VisitsScreen() {
             autoFocus
           />
         ) : null}
-        <DateField label="Date" value={date} onChange={setDate} maximumDate={new Date()} />
+        <DateField label="Date" value={date} onChange={setDate} />
         <View style={styles.twoCol}>
           <View style={{ flex: 1 }}>
             <TextField
@@ -317,7 +334,7 @@ export default function VisitsScreen() {
             title="Add next appointment"
             icon="calendar-outline"
             variant="tinted"
-            onPress={() => setNextVisit(new Date(Date.now() + 14 * 86400000))}
+            onPress={() => setNextVisit(new Date(Math.max(Date.now(), date.getTime()) + 14 * 86400000))}
           />
         )}
       </Sheet>

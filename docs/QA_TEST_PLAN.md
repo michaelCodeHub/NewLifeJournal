@@ -51,7 +51,7 @@ Record pass/fail, device and build number for each. The **E2E** column points to
 | P4 | P0 | Timeline filters and Jump to week | Correct entries; scrolls to the week | `timeline_filter.yaml` |
 | P5 | P0 | Edit due date | Entries move to their new weeks | |
 | P6 | P1 | Kick counter at week ≥ 20: count 12, kill the app mid-session, reopen | Session restored with the same count; save shows in history and the 7-day chart | |
-| P7 | P1 | Kick session with < 10 movements | Amber "moving less than usual" note | |
+| P7 | P1 | Kick counter before, during and after a session, with fewer than 10 and with 10 or more movements | The "Every baby has their own pattern…" advice is always shown, in normal text; no amber note, tick or "goal" wording | |
 | P8 | P1 | Contraction timer: kill the app mid-contraction, reopen | Session and the running contraction restored | |
 | P9 | P1 | Contractions every 5 min, 60 s long, for ≥ 1 hour (use a test build with a fast clock, or real time) | "Time to call" appears only after the full hour | |
 | P10 | P1 | Contraction "Share summary" | Share sheet with "Last N contractions: avg … long, avg … apart" | |
@@ -98,7 +98,9 @@ Record pass/fail, device and build number for each. The **E2E** column points to
 | ID | Pri | Steps | Expected |
 |---|---|---|---|
 | N1 | P1 | Allow notifications, add a visit with a next appointment tomorrow+1 | Reminder at 9am the day before |
+| N1b | P1 | Add a visit dated in 3 days; then move it, then delete it | Reminders lists "Appointment reminder · Reminds you <day before> at 9:00 AM"; it follows the new date, then goes. One per day, even with a "next appointment" on the same day |
 | N2 | P1 | Weekly updates on | "You're now week N" arrives at 9am when the week changes |
+| N2b | P1 | On the weekday of the due date, open Home before noon | Home already shows the new week; "days to go" is the same number all day |
 | N3 | P1 | Sign out | No more reminders on that device |
 
 ### Community

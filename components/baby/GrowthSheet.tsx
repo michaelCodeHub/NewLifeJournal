@@ -31,9 +31,12 @@ export function GrowthSheet({
   const [head, setHead] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  /** Save was pressed with nothing filled in; cleared by typing any measurement. */
+  const [triedEmpty, setTriedEmpty] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
+    setTriedEmpty(false);
     setDate(record ? record.date.toDate() : new Date());
     setWeight(record?.weightKg ? String(record.weightKg) : '');
     setHeight(record?.heightCm ? String(record.heightCm) : '');
@@ -48,7 +51,8 @@ export function GrowthSheet({
   const invalid = !fieldOk(weight, w, RANGE.weight) || !fieldOk(height, h, RANGE.height) || !fieldOk(head, hc, RANGE.head);
 
   const save = async () => {
-    if (empty || invalid) return;
+    setTriedEmpty(empty);
+    if (empty || invalid) return; // out-of-range fields already show their own error
     setSaving(true);
     try {
       const data = { date: Timestamp.fromDate(date), weightKg: w, heightCm: h, headCm: hc, notes: notes.trim() || undefined };
@@ -69,7 +73,7 @@ export function GrowthSheet({
       onClose={onClose}
       title={record ? 'Edit measurement' : 'Growth'}
       subtitle={record ? undefined : 'Fill in whatever was measured'}
-      footer={<Button title="Save" size="lg" fullWidth loading={saving} disabled={empty || invalid} onPress={save} />}
+      footer={<Button title="Save" size="lg" fullWidth loading={saving} onPress={save} />}
     >
       <View style={{ gap: SPACE.lg }}>
         <DateField label="Date" value={date} onChange={setDate} maximumDate={new Date()} minimumDate={baby?.birthDate.toDate()} />
@@ -80,7 +84,13 @@ export function GrowthSheet({
           placeholder="4.2"
           value={weight}
           onChangeText={setWeight}
-          error={fieldOk(weight, w, RANGE.weight) ? undefined : 'Check the weight (kg)'}
+          error={
+            !fieldOk(weight, w, RANGE.weight)
+              ? 'Check the weight (kg)'
+              : triedEmpty && empty
+                ? 'Enter at least one measurement'
+                : undefined
+          }
         />
         <TextField
           label="Length (cm)"
@@ -101,7 +111,7 @@ export function GrowthSheet({
           error={fieldOk(head, hc, RANGE.head) ? undefined : 'Check the head size (cm)'}
         />
         <TextField label="Notes" optional placeholder="At the 6-week check" value={notes} onChangeText={setNotes} multiline maxLength={500} />
-        {empty ? (
+        {empty && !triedEmpty ? (
           <Text variant="footnote" color="textMuted">
             Enter at least one measurement.
           </Text>

@@ -1481,7 +1481,7 @@ exports[`kit look (web) — dark components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#62BEC3",
+        "backgroundColor": "#212B2C",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -1510,7 +1510,7 @@ exports[`kit look (web) — dark components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#04191A",
+            "color": "#7F8B8C",
             "fontFamily": "Inter_500Medium",
             "fontSize": 13,
             "letterSpacing": -0.04,
@@ -5948,7 +5948,7 @@ exports[`kit look (web) — light components 1`] = `
       {
         "alignItems": "center",
         "alignSelf": "auto",
-        "backgroundColor": "#1F737A",
+        "backgroundColor": "#E8ECEC",
         "borderColor": undefined,
         "borderRadius": 8,
         "borderWidth": 0,
@@ -5977,7 +5977,7 @@ exports[`kit look (web) — light components 1`] = `
         numberOfLines={1}
         style={
           {
-            "color": "#FFFFFF",
+            "color": "#677274",
             "fontFamily": "Inter_500Medium",
             "fontSize": 13,
             "letterSpacing": -0.04,

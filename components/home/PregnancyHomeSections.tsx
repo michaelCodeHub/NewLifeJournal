@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useTheme, RADIUS, SPACE } from '../../context/ThemeContext';
 import { Card, EmptyState, IconTile, ListRow, SectionHeader, Skeleton, Text } from '../ui';
 import type { WeekInfo } from '../../services/firebase/weekInfoService';
-import type { HospitalVisit, Milestone, Symptom } from '../../types';
+import type { HospitalVisit, KickSession, Milestone, Symptom } from '../../types';
+import { useToday } from '../../hooks/useToday';
 import { nextAppointment, recentEntries, relativeDay, tipOfTheDay, type RecentEntry, ENTRY_TONE } from '../../lib/homeFeed';
 
 /**
@@ -26,13 +27,15 @@ export function ComingUp({
   onOpenVisits: () => void;
   onAddVisit: () => void;
 }) {
-  const next = useMemo(() => nextAppointment(visits), [visits]);
+  const today = useToday();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new day changes what's next
+  const next = useMemo(() => nextAppointment(visits), [visits, today]);
   // What's usually scheduled around this week (e.g. "Anatomy scan"), from the week's info.
   const usual = weekInfo?.pregnancyInfo?.appointments?.[0] ?? weekInfo?.pregnancyInfo?.tests?.[0];
 
   return (
     <View>
-      <SectionHeader title="Coming up" />
+      <SectionHeader title={next?.today ? 'Today' : 'Coming up'} />
       <Card padded={false}>
         {next ? (
           <ListRow
@@ -40,7 +43,7 @@ export function ComingUp({
             tile
             tone="green"
             title={next.title}
-            subtitle={`${longDay(next.date)} · ${relativeDay(next.date)}`}
+            subtitle={next.today ? longDay(next.date) : `${longDay(next.date)} · ${relativeDay(next.date)}`}
             onPress={onOpenVisits}
             last={!usual}
           />
@@ -131,6 +134,7 @@ export function RecentlyLogged({
   visits,
   symptoms,
   milestones,
+  kickSessions,
   onSeeAll,
   onOpen,
   afterBirth = false,
@@ -138,12 +142,18 @@ export function RecentlyLogged({
   visits: HospitalVisit[];
   symptoms: Symptom[];
   milestones: Milestone[];
+  kickSessions?: KickSession[];
   onSeeAll: () => void;
   onOpen: (entry: RecentEntry) => void;
   /** The pregnancy is complete: Log today is hidden, so the empty state points at the baby's journal. */
   afterBirth?: boolean;
 }) {
-  const recent = useMemo(() => recentEntries({ visits, symptoms, milestones }), [visits, symptoms, milestones]);
+  const today = useToday();
+  const recent = useMemo(
+    () => recentEntries({ visits, symptoms, milestones, kickSessions }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new day moves today's visit here
+    [visits, symptoms, milestones, kickSessions, today]
+  );
 
   return (
     <View>
@@ -171,7 +181,7 @@ export function RecentlyLogged({
             body={
               afterBirth
                 ? "Nothing was logged during the pregnancy. Your baby's journal above is where new entries go."
-                : 'Symptoms, visits and milestones you log will show up here. Start with a shortcut above.'
+                : 'Symptoms, visits, milestones and kick counts you log will show up here. Start with a shortcut above.'
             }
           />
         </Card>

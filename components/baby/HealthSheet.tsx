@@ -35,9 +35,11 @@ export function HealthSheet({
   const [nextDate, setNextDate] = useState(new Date());
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [titleError, setTitleError] = useState<string>();
 
   useEffect(() => {
     if (!visible) return;
+    setTitleError(undefined);
     setType(event?.type ?? initialType);
     setTitle(event?.title ?? '');
     setDate(event ? event.date.toDate() : new Date());
@@ -47,7 +49,10 @@ export function HealthSheet({
   }, [visible, event, initialType]);
 
   const save = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      setTitleError('Add what it was');
+      return;
+    }
     setSaving(true);
     try {
       const data = {
@@ -73,7 +78,7 @@ export function HealthSheet({
       visible={visible}
       onClose={onClose}
       title={event ? 'Edit health entry' : 'Health'}
-      footer={<Button title="Save" size="lg" fullWidth loading={saving} disabled={!title.trim()} onPress={save} />}
+      footer={<Button title="Save" size="lg" fullWidth loading={saving} onPress={save} />}
     >
       <View style={{ gap: SPACE.lg }}>
         <View style={styles.chips}>
@@ -81,7 +86,17 @@ export function HealthSheet({
             <Chip key={t.value} label={t.label} icon={t.icon} selected={type === t.value} onPress={() => setType(t.value)} />
           ))}
         </View>
-        <TextField label="What" placeholder={PLACEHOLDER[type]} value={title} onChangeText={setTitle} maxLength={80} />
+        <TextField
+          label="What"
+          placeholder={PLACEHOLDER[type]}
+          value={title}
+          onChangeText={(t) => {
+            setTitle(t);
+            setTitleError(undefined);
+          }}
+          error={titleError}
+          maxLength={80}
+        />
         <DateField label="Date" value={date} onChange={setDate} maximumDate={new Date()} minimumDate={baby?.birthDate.toDate()} />
         {hasNext ? (
           <View style={{ gap: SPACE.sm }}>

@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Icon, IconName } from '../../components/ui/Icon';
 import { Timestamp } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { usePregnancy } from '../../context/PregnancyContext';
 import { SPACE, Theme, useTheme, useThemedStyles } from '../../context/ThemeContext';
-import { addKickSession, subscribeToKickSessions, deleteKickSession } from '../../services/firebase/kickCounterService';
+import { addKickSession } from '../../services/firebase/kickCounterService';
 import type { KickSession } from '../../types/pregnancy';
 import {
   Button,
@@ -25,7 +25,7 @@ import {
 } from '../../components/ui';
 import {
   ElapsedText,
-  DayBars,
+  KicksPerDay,
   HistorySkeleton,
   PulseButton,
   StatsCard,
@@ -34,8 +34,10 @@ import {
   formatShort,
   formatTimeOfDay,
 } from '../../components/timers';
+import { SHORT_SCREEN_HEIGHT } from '../../components/home/WeekPictures';
 import { haptics } from '../../lib/haptics';
-import { perDay } from '../../lib/journal';
+import { pregnancyStart } from '../../lib/pregnancyDates';
+import { kickSessionTitle, movementCount } from '../../lib/journal';
 import { useStoredSession } from '../../hooks/useStoredSession';
 
 interface LiveKicks {
@@ -43,15 +45,26 @@ interface LiveKicks {
   kicks: number[];
 }
 
-/** Most clinicians use "10 movements within 2 hours" as the reassurance threshold. */
-const GOAL = 10;
+/**
+ * How many movements a session times, a common way to count. Not a pass mark: a count never
+ * says whether a baby is well, so nothing on screen may praise reaching it or warn below it.
+ */
+const COUNT_TO = 10;
+
+/** Approved medical wording: always on screen, whatever the count. Don't reword it or tie it to a number. */
+const MOVEMENT_ADVICE =
+  "Every baby has their own pattern. If your baby is moving less than usual, or their movements change, call your doctor, midwife or labor ward now. Don't wait until tomorrow, whatever your count is.";
 
 export default function KickCounterScreen() {
   const toast = useToast();
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
+  // A smaller button on short phones (iPhone SE) keeps the advice in view without scrolling.
+  const shortScreen = useWindowDimensions().height <= SHORT_SCREEN_HEIGHT;
   const { user } = useAuth();
-  const { pregnancy, loading, getCurrentWeek } = usePregnancy();
+  // The history comes from the context's listener, shared with the timeline and Home.
+  const { pregnancy, loading, getCurrentWeek, kickSessions: sessions, kickSessionsLoading: loadingSessions, deleteKickSession } =
+    usePregnancy();
 
   // Live session. Times are epoch millis; the UI derives elapsed time from them.
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -60,9 +73,6 @@ export default function KickCounterScreen() {
   const kicksRef = useRef<number[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // History
-  const [sessions, setSessions] = useState<KickSession[]>([]);
-  const [loadingSessions, setLoadingSessions] = useState(true);
   const [toDelete, setToDelete] = useState<KickSession | null>(null);
 
   const uid = user?.uid;
@@ -81,23 +91,10 @@ export default function KickCounterScreen() {
     setKicks(stored.kicks);
   }, [restored, stored]);
 
-  useEffect(() => {
-    if (!uid || !pregnancyId) {
-      setLoadingSessions(false);
-      return;
-    }
-    setLoadingSessions(true);
-    const unsubscribe = subscribeToKickSessions(uid, pregnancyId, (data) => {
-      setSessions(data);
-      setLoadingSessions(false);
-    });
-    return unsubscribe;
-  }, [uid, pregnancyId]);
-
   const active = startedAt !== null;
   const count = kicks.length;
   const lastKickAt = count > 0 ? kicks[count - 1] : null;
-  const goalReachedInSec = startedAt !== null && count >= GOAL ? (kicks[GOAL - 1] - startedAt) / 1000 : null;
+  const countedInSec = startedAt !== null && count >= COUNT_TO ? (kicks[COUNT_TO - 1] - startedAt) / 1000 : null;
 
   const resetSession = useCallback(() => {
     startedAtRef.current = null;
@@ -122,7 +119,8 @@ export default function KickCounterScreen() {
     kicksRef.current = next;
     setKicks(next);
     saveLive({ startedAt: startedAtRef.current, kicks: next });
-    if (next.length === GOAL) toast.show(`${GOAL} movements — goal reached`);
+    // 'info': the default toast is a green tick with a success buzz.
+    if (next.length === COUNT_TO) toast.show(`${COUNT_TO} movements counted`, 'info');
   }, [toast, saveLive]);
 
   const handleUndo = useCallback(() => {
@@ -145,7 +143,6 @@ export default function KickCounterScreen() {
     }
 
     const durationMinutes = Math.max(1, Math.round((Date.now() - start) / 60000));
-    const targetReached = kickCount >= GOAL;
     setSaving(true);
     try {
       await addKickSession(uid, pregnancyId, {
@@ -154,14 +151,10 @@ export default function KickCounterScreen() {
         week: getCurrentWeek(),
         kickCount,
         durationMinutes,
-        targetReached,
+        targetReached: kickCount >= COUNT_TO, // stored with older sessions too; never shown
       });
       resetSession();
-      toast.show(
-        targetReached
-          ? `Goal reached — ${kickCount} movements in ${durationMinutes} min`
-          : `Saved ${kickCount} movements in ${durationMinutes} min`
-      );
+      toast.show(`Saved ${movementCount(kickCount)} in ${durationMinutes} min`);
     } catch (e: any) {
       console.error('Error saving kick session:', e);
       // Keep the session on screen so it can be retried.
@@ -172,17 +165,22 @@ export default function KickCounterScreen() {
   }, [uid, pregnancyId, getCurrentWeek, resetSession, toast]);
 
   const handleDelete = useCallback(async () => {
-    if (!uid || !pregnancyId || !toDelete) return;
+    if (!toDelete) return;
     try {
-      await deleteKickSession(uid, pregnancyId, toDelete.id);
+      await deleteKickSession(toDelete.id);
       toast.show('Session deleted');
     } catch (e: any) {
       console.error('Error deleting kick session:', e);
       toast.show('Could not delete session', 'error');
     }
-  }, [uid, pregnancyId, toDelete, toast]);
+  }, [deleteKickSession, toDelete, toast]);
 
   const requestDelete = useCallback((s: KickSession) => setToDelete(s), []);
+
+  const startDay = useMemo(() => {
+    const due = pregnancy?.dueDate?.toDate();
+    return due ? pregnancyStart(due) : null;
+  }, [pregnancy?.dueDate]);
 
   const summary = useMemo(() => {
     if (sessions.length === 0) return null;
@@ -191,10 +189,6 @@ export default function KickCounterScreen() {
     const avgMinutes = Math.round(sessions.reduce((sum, s) => sum + s.durationMinutes, 0) / n);
     return { n, avgKicks, avgMinutes };
   }, [sessions]);
-
-  // Kicks per day over the last 7 days (PRD F13 summary view).
-  const week = useMemo(() => perDay(sessions.map((s) => ({ date: s.date.toDate(), value: s.kickCount }))), [sessions]);
-  const lastSession = sessions[0] ?? null;
 
   if (loading || !restored) return <ScreenState loading />;
   if (!pregnancy) return <ScreenState icon="leaf-outline" title="No active pregnancy" />;
@@ -208,6 +202,7 @@ export default function KickCounterScreen() {
         <PulseButton
           color="plum"
           active={active}
+          size={shortScreen ? 140 : undefined}
           onPress={handleTap}
           accessibilityLabel={active ? `Count a movement. ${count} counted so far` : 'Start counting movements'}
         >
@@ -238,26 +233,27 @@ export default function KickCounterScreen() {
         <View style={styles.guideTop}>
           <IconTile name="footsteps-outline" tone="plum" size={36} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="headline">{active ? `${Math.min(count, GOAL)} of ${GOAL} movements` : 'How it works'}</Text>
+            <Text variant="headline">{active ? `${Math.min(count, COUNT_TO)} of ${COUNT_TO} movements` : 'How it works'}</Text>
             <Text variant="footnote" color="textSecondary">
-              Most doctors suggest 10 movements within 2 hours
+              A common way to count is to time 10 movements. Your doctor or midwife may suggest a different way.
             </Text>
           </View>
         </View>
         {active ? (
           <View style={{ gap: SPACE.sm }}>
-            <ProgressBar value={count / GOAL} tone="plum" />
-            {goalReachedInSec !== null ? (
-              <Pill tone="green" icon="checkmark-circle" label={`Goal reached in ${formatShort(goalReachedInSec)}`} />
+            <ProgressBar value={count / COUNT_TO} tone="plum" />
+            {countedInSec !== null ? (
+              <Pill label={`${COUNT_TO} movements in ${formatShort(countedInSec)}`} />
             ) : null}
           </View>
         ) : (
           <Text variant="callout" color="textSecondary">
             Pick a time your baby is usually active, lie on your side, and tap for every kick, flutter, swish or roll.
-            If you notice fewer movements than usual, call your doctor or labor ward.
           </Text>
         )}
       </Card>
+
+      <Text>{MOVEMENT_ADVICE}</Text>
 
       {active && startedAt !== null ? (
         <>
@@ -285,26 +281,10 @@ export default function KickCounterScreen() {
         </>
       ) : (
         <>
-          {lastSession && lastSession.kickCount < GOAL ? (
-            <Card tone="tinted" tint="orangeTint" style={styles.guideTop}>
-              <IconTile name="alert-circle-outline" tone="orange" size={36} />
-              <Text variant="footnote" color="textSecondary" style={{ flex: 1 }}>
-                Your last session had {lastSession.kickCount} {lastSession.kickCount === 1 ? 'movement' : 'movements'}. If your baby
-                is moving less than usual, call your doctor or labor ward now — don't wait until tomorrow.
-              </Text>
-            </Card>
-          ) : null}
-
           {sessions.length ? (
             <View>
               <SectionHeader title="Kicks per day" />
-              <Card>
-                <DayBars
-                  bars={week}
-                  color="plum"
-                  accessibilityLabel={`Kicks per day, last 7 days: ${week.map((d) => d.value).join(', ')}`}
-                />
-              </Card>
+              <KicksPerDay sessions={sessions} pregnancyStart={startDay} />
             </View>
           ) : null}
 
@@ -348,7 +328,7 @@ export default function KickCounterScreen() {
         title="Delete this session?"
         body={
           toDelete
-            ? `${toDelete.kickCount} movements on ${formatSessionDate(toDelete.date.toDate())} will be removed.`
+            ? `${movementCount(toDelete.kickCount)} on ${formatSessionDate(toDelete.date.toDate())} will be removed.`
             : undefined
         }
         onConfirm={handleDelete}
@@ -368,8 +348,8 @@ const HistoryRow = memo(function HistoryRow({
 }) {
   return (
     <ListRow
-      icon={session.targetReached ? 'checkmark-circle-outline' : 'footsteps-outline'}
-      title={`${session.kickCount} movements in ${session.durationMinutes} min`}
+      icon="footsteps-outline"
+      title={kickSessionTitle(session)}
       subtitle={`${formatSessionDate(session.date.toDate())} · Week ${session.week}`}
       last={last}
       right={

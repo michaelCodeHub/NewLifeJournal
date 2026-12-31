@@ -20,6 +20,8 @@ import { app, auth } from '../../config/firebase';
 export interface AiChatPayload {
   messages: { role: string; content: string; images?: { base64: string; mimeType: string }[] }[];
   babyId?: string;
+  /** e.g. "America/Toronto": lets the server count the pregnancy week by the phone's calendar day. */
+  timeZone?: string;
 }
 
 export interface AiChatResult {

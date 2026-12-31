@@ -1,6 +1,7 @@
 import {
   requestNotificationPermission,
-  scheduleVisitReminder,
+  scheduleAppointmentReminder,
+  getScheduledNotifications,
   scheduleWeekUpdates,
   upcomingWeekStarts,
   weekUpdateBody,
@@ -89,37 +90,22 @@ describe('requestNotificationPermission', () => {
   });
 });
 
-// ─── scheduleVisitReminder ───────────────────────────────────────────────────
-describe('scheduleVisitReminder', () => {
-  it('returns null if the reminder date (1 day before) is in the past', async () => {
-    // Yesterday's date
-    const pastDate = new Date();
-    pastDate.setDate(pastDate.getDate() - 1);
+// ─── scheduleAppointmentReminder ─────────────────────────────────────────────
+describe('scheduleAppointmentReminder', () => {
+  const now = new Date(2027, 0, 2, 12);
 
-    const result = await scheduleVisitReminder(pastDate, 'checkup', 'visit-123');
-    expect(result).toBeNull();
+  it('9am the day before, one per day, with the approved text and no health detail or time', async () => {
+    await scheduleAppointmentReminder(new Date(2027, 0, 5), now);
+    expect(mockSchedule).toHaveBeenCalledWith({
+      identifier: 'visit-2027-01-05',
+      content: { title: 'Appointment tomorrow', body: 'Open Zamevi to see the details.', data: { type: 'visit' } },
+      trigger: { type: 'date', date: new Date(2027, 0, 4, 9), channelId: 'reminders' },
+    });
+  });
+
+  it('nothing when 9am the day before has passed', async () => {
+    expect(await scheduleAppointmentReminder(new Date(2027, 0, 3), now)).toBeNull();
     expect(mockSchedule).not.toHaveBeenCalled();
-  });
-
-  it('uses identifier visit-${visitId}', async () => {
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 10);
-
-    await scheduleVisitReminder(futureDate, 'checkup', 'abc123');
-
-    expect(mockSchedule).toHaveBeenCalledWith(
-      expect.objectContaining({ identifier: 'visit-abc123' })
-    );
-  });
-
-  it('includes visit type in the notification body', async () => {
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 5);
-
-    await scheduleVisitReminder(futureDate, 'ultrasound', 'xyz');
-
-    const call = mockSchedule.mock.calls[0][0];
-    expect(call.content.body).toContain('ultrasound');
   });
 });
 
@@ -190,6 +176,12 @@ describe('cancelAllNotifications', () => {
 describe('syncReminders', () => {
   const mockGetAll = Notifications.getAllScheduledNotificationsAsync as jest.Mock;
   const inDays = (n: number) => new Date(Date.now() + n * 24 * 60 * 60 * 1000);
+  const day = (n: number) => {
+    const t = new Date();
+    return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
+  };
+  const idOf = (d: Date) =>
+    `visit-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   beforeEach(() => {
     mockGetPermissions.mockResolvedValue({ granted: true, status: 'granted' });
@@ -203,7 +195,7 @@ describe('syncReminders', () => {
       { identifier: 'visit-deleted' },
       { identifier: 'something-else' },
     ]);
-    await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, { active: true, visits: [] });
+    await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, { active: true, appointments: [] });
     expect(mockCancel).toHaveBeenCalledWith('kick-reminder');
     expect(mockCancel).toHaveBeenCalledWith('visit-deleted');
     expect(mockCancel).toHaveBeenCalledWith('weekly-milestone');
@@ -211,26 +203,21 @@ describe('syncReminders', () => {
     expect(mockCancel).not.toHaveBeenCalledWith('something-else');
   });
 
-  it('schedules repeating reminders and future next-appointment reminders with the visit title', async () => {
+  it('schedules the weekly, kick and appointment reminders', async () => {
     await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, {
       active: true,
       dueDate: inDays(100),
-      visits: [
-        { id: 'a', title: 'Glucose test', nextVisitDate: inDays(5) },
-        { id: 'b', title: 'Checkup', nextVisitDate: inDays(-5) },
-        { id: 'c', title: 'Checkup', nextVisitDate: null },
-      ],
+      appointments: [new Date(), day(5)],
     });
     const ids: string[] = mockSchedule.mock.calls.map((c) => c[0].identifier);
     expect(ids.filter((id) => id.startsWith('weekly-week-'))).toHaveLength(8);
-    expect(ids.slice(-2)).toEqual(['kick-reminder', 'visit-a']);
-    expect(mockSchedule.mock.calls[ids.length - 1][0].content.body).toBe('Your Glucose test appointment is tomorrow.');
+    expect(ids.slice(-2)).toEqual(['kick-reminder', idOf(day(5))]);
   });
 
   it('respects switched-off settings', async () => {
     await syncReminders(
       { visitReminders: false, weeklyMilestone: true, kickCountReminder: false },
-      { active: true, dueDate: inDays(100), visits: [{ id: 'a', title: 'Checkup', nextVisitDate: inDays(5) }] }
+      { active: true, dueDate: inDays(100), appointments: [day(5)] }
     );
     const ids: string[] = mockSchedule.mock.calls.map((c) => c[0].identifier);
     expect(ids.length).toBe(8);
@@ -240,15 +227,69 @@ describe('syncReminders', () => {
   it('schedules nothing once the pregnancy is no longer active', async () => {
     await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, {
       active: false,
-      visits: [{ id: 'a', title: 'Checkup', nextVisitDate: inDays(5) }],
+      appointments: [day(5)],
     });
     expect(mockSchedule).not.toHaveBeenCalled();
   });
 
   it('never prompts for permission and schedules nothing without it', async () => {
     mockGetPermissions.mockResolvedValue({ granted: false, status: 'denied' });
-    await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, { active: true, visits: [] });
+    await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, { active: true, appointments: [] });
     expect(mockRequestPermissions).not.toHaveBeenCalled();
     expect(mockSchedule).not.toHaveBeenCalled();
+  });
+
+  it('stays under the 64 pending notifications iOS keeps, dropping the furthest appointments', async () => {
+    const days = Array.from({ length: 80 }, (_, i) => day(i));
+    await syncReminders(DEFAULT_NOTIFICATION_SETTINGS, { active: true, dueDate: inDays(200), appointments: days });
+    const ids: string[] = mockSchedule.mock.calls.map((c) => c[0].identifier);
+    expect(ids).toHaveLength(8 + 1 + 50);
+    const visits = ids.filter((id) => id.startsWith('visit-'));
+    expect(visits).not.toContain(idOf(day(0)));
+    expect(visits).toContain(idOf(day(3)));
+    expect(visits).not.toContain(idOf(day(60)));
+  });
+
+  describe('one at a time', () => {
+    const phone = new Map<string, unknown>();
+    beforeEach(() => {
+      phone.clear();
+      const slow = () => new Promise((r) => setTimeout(r, 2));
+      mockSchedule.mockImplementation(async (r: { identifier: string }) => {
+        await slow();
+        phone.set(r.identifier, r);
+        return r.identifier;
+      });
+      mockCancel.mockImplementation(async (id: string) => void phone.delete(id));
+      mockCancelAll.mockImplementation(async () => phone.clear());
+      mockGetAll.mockImplementation(async () => [...phone.values()]);
+    });
+    afterEach(() => {
+      mockSchedule.mockReset().mockResolvedValue('notification-id');
+      mockCancel.mockReset().mockResolvedValue(undefined);
+      mockCancelAll.mockReset().mockResolvedValue(undefined);
+      mockGetAll.mockReset().mockResolvedValue([]);
+    });
+    const only = { visitReminders: true, weeklyMilestone: false, kickCountReminder: false };
+    const sync = (...appointments: Date[]) => syncReminders(only, { active: true, appointments });
+
+    it('an edited date replaces the old one, even while the first sync is still running', async () => {
+      void sync(day(5));
+      void sync(day(9));
+      expect((await getScheduledNotifications()).map((n) => n.identifier)).toEqual([idOf(day(9))]);
+    });
+
+    it('signing out during a sync leaves nothing scheduled', async () => {
+      void sync(day(5), day(6), day(7));
+      await cancelAllNotifications();
+      expect(phone.size).toBe(0);
+    });
+
+    it('a failed sync does not stop the next one', async () => {
+      mockGetAll.mockRejectedValueOnce(new Error('native'));
+      await expect(sync(day(5))).rejects.toThrow('native');
+      await sync(day(6));
+      expect([...phone.keys()]).toEqual([idOf(day(6))]);
+    });
   });
 });

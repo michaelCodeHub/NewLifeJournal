@@ -1,15 +1,15 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useOptionalAuth } from '../../context/AuthContext';
 import { BABY_MODE_ENABLED } from '../../constants/features';
-import { useTheme, SPACE, kit } from '../../context/ThemeContext';
+import { useTheme, SPACE } from '../../context/ThemeContext';
 import { haptics } from '../../lib/haptics';
-import { Card, Text } from '../ui';
+import { Card, HeaderAction, Text } from '../ui';
 import { Icon } from '../ui/Icon';
 import { AssistantAvatar } from './MessageBubble';
 
 /**
- * Ask is not in the bottom bar (five tabs): it opens from a ✨ button at the top
+ * Ask is not in the bottom bar (five tabs): it opens from a chat bubble at the top
  * of every tab and from a card on Home. It's still the `chat` tab route, shown
  * full screen with a back button that returns to where you were.
  */
@@ -21,25 +21,20 @@ function useOpenAsk() {
 }
 
 /**
- * The assistant in a tab's top bar: its round brand badge (the same face it has in
- * the chat), not a generic sparkle icon. Same touch size as the other header buttons.
+ * The assistant in a tab's top bar: a line chat bubble, the same kind of header button
+ * as the bell beside it. Inside the chat the assistant keeps its brand badge.
  */
 export function AskButton() {
   const openAsk = useOpenAsk();
-  const size = kit().header.actionSize;
   return (
-    <Pressable
+    <HeaderAction
+      name="chatbubble-outline"
       onPress={() => {
         haptics.light();
         openAsk();
       }}
-      hitSlop={6}
-      accessibilityRole="button"
       accessibilityLabel="Ask the assistant"
-      style={({ pressed }) => [{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, pressed ? styles.pressed : null]}
-    >
-      <AssistantAvatar size={26} />
-    </Pressable>
+    />
   );
 }
 
@@ -63,5 +58,4 @@ export function AskCard({ hint }: { hint: string }) {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
-  pressed: { opacity: 0.6 },
 });

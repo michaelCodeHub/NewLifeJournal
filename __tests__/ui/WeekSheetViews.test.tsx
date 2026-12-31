@@ -51,6 +51,12 @@ it('starts from the saved view and shows length · weight under the line', async
   expect(screen.getByText('6.5 inches')).toBeOnTheScreen(); // the card's Length value is still read
 });
 
+it('has Baby, You and Tips tabs, and no Care tab', async () => {
+  await open();
+  for (const tab of ['Baby', 'You', 'Tips']) expect(screen.getAllByText(tab).length).toBeGreaterThan(0);
+  expect(screen.queryByText('Care')).toBeNull();
+});
+
 it('switches views, and the stepper keeps the view with the new week', async () => {
   await open();
   expect(screen.getByText(/About the size of a/)).toHaveTextContent('About the size of a banana');

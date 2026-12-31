@@ -7,4 +7,5 @@ export { HistorySkeleton } from './HistorySkeleton';
 export type { StatItem } from './StatsCard';
 export { formatAgo, formatClock, formatSessionDate, formatShort, formatTimeOfDay } from './format';
 export { DayBars } from './DayBars';
+export { KicksPerDay } from './KicksPerDay';
 export type { DayBar } from './DayBars';

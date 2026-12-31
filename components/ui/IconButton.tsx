@@ -31,6 +31,7 @@ export function IconButton({
   disabled,
 }: IconButtonProps) {
   const { colors } = useTheme();
+  // Disabled = a faint glyph. Not opacity: PressableScale animates opacity itself, so it would never show.
   return (
     <PressableScale
       onPress={onPress}
@@ -47,10 +48,9 @@ export function IconButton({
         backgroundColor: variant === 'filled' ? colors.surfaceSecondary : 'transparent',
         borderWidth: variant === 'outline' ? 1 : 0,
         borderColor: colors.border,
-        opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Icon name={name} size={iconSize ?? containerIconSize(Math.round(size * 0.55))} color={colors[color]} />
+      <Icon name={name} size={iconSize ?? containerIconSize(Math.round(size * 0.55))} color={disabled ? colors.borderStrong : colors[color]} />
       {badge ? (
         <View
           style={{

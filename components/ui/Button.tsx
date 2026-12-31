@@ -51,7 +51,16 @@ export function Button({
     danger: { bg: colors.redTint, fg: 'red' },
     tinted: { bg: colors.primaryLight, fg: 'primaryDark' },
   };
-  const p = palette[variant];
+  // Disabled looks disabled: grey, not the variant's colour (opacity can't do it, because
+  // PressableScale animates opacity itself). A loading button keeps its colour and spinner.
+  const looksDisabled = !!disabled && !loading;
+  const p = looksDisabled
+    ? {
+        bg: variant === 'ghost' || variant === 'secondary' ? palette[variant].bg : colors.surfaceTertiary,
+        fg: 'textMuted' as const,
+        border: palette[variant].border ? colors.border : undefined,
+      }
+    : palette[variant];
   const fg = colors[p.fg];
   const isDisabled = disabled || loading;
 
@@ -78,7 +87,6 @@ export function Button({
           backgroundColor: p.bg,
           borderWidth: p.border ? StyleSheet.hairlineWidth * 2 : 0,
           borderColor: p.border,
-          opacity: isDisabled ? 0.5 : 1,
           alignSelf: fullWidth ? 'stretch' : 'auto',
         },
         style,

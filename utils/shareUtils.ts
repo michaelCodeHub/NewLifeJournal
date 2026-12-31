@@ -1,4 +1,5 @@
 import { Pregnancy, HospitalVisit, Symptom, Milestone } from '../types/pregnancy';
+import { isUpcomingVisit } from '../lib/journal';
 import { escapeHtml } from './escapeHtml';
 
 export interface TimelineSummary {
@@ -18,17 +19,19 @@ export function buildTimelineSummary(
   milestones: Milestone[],
   currentWeek: number
 ): TimelineSummary {
-  const sortedVisits = [...hospitalVisits].sort(
+  // "Journey so far": a visit still to come hasn't happened yet.
+  const pastVisits = hospitalVisits.filter((v) => !isUpcomingVisit(v));
+  const sortedVisits = [...pastVisits].sort(
     (a, b) => a.date.toDate().getTime() - b.date.toDate().getTime()
   );
-  const visitsWithWeight = hospitalVisits.filter(v => v.weight != null);
+  const visitsWithWeight = pastVisits.filter(v => v.weight != null);
   const latestWeightVisit =
     visitsWithWeight.length > 0
       ? visitsWithWeight.reduce((a, b) =>
           a.date.toDate() > b.date.toDate() ? a : b
         )
       : null;
-  const visitsWithBP = hospitalVisits.filter(v => v.bloodPressure);
+  const visitsWithBP = pastVisits.filter(v => v.bloodPressure);
   const latestBPVisit =
     visitsWithBP.length > 0
       ? visitsWithBP.reduce((a, b) =>
@@ -37,7 +40,7 @@ export function buildTimelineSummary(
       : null;
 
   return {
-    totalVisits: hospitalVisits.length,
+    totalVisits: pastVisits.length,
     totalSymptoms: symptoms.length,
     totalMilestones: milestones.length,
     firstVisitDate:

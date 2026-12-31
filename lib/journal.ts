@@ -1,5 +1,5 @@
 import type { IconName } from '../components/ui/Icon';
-import type { HospitalVisit, Symptom } from '../types';
+import type { HospitalVisit, KickSession, Symptom } from '../types';
 import type { Tone } from '../components/ui/Surfaces';
 
 
@@ -7,7 +7,11 @@ import type { Tone } from '../components/ui/Surfaces';
 
 export const TOTAL_WEEKS = 40;
 
-export const trimesterOf = (week: number): 1 | 2 | 3 => (week <= 13 ? 1 : week <= 26 ? 2 : 3);
+/**
+ * Weeks 1–13, 14–27 and 28 on (ACOG; "week N" is N completed weeks). The one rule
+ * for the app; trimesterOf in functions/src/systemPrompt.ts is the same for Ask.
+ */
+export const trimesterOf = (week: number): 1 | 2 | 3 => (week <= 13 ? 1 : week <= 27 ? 2 : 3);
 
 export const trimesterLabel = (week: number) =>
   ['', '1st trimester', '2nd trimester', '3rd trimester'][trimesterOf(week)];
@@ -57,6 +61,54 @@ const VISIT_DB_ICON: Record<HospitalVisit['type'], IconName> = {
 /** Prefer the user's specific label (stored in `label`), fall back to the category. */
 export const visitTitle = (v: Pick<HospitalVisit, 'type'> & { label?: string }) => v.label || VISIT_DB_LABEL[v.type] || 'Visit';
 export const visitIcon = (v: Pick<HospitalVisit, 'type'>) => VISIT_DB_ICON[v.type] ?? 'medkit-outline';
+
+type DatedVisit = Pick<HospitalVisit, 'date'> & Partial<Pick<HospitalVisit, 'weight' | 'bloodPressure' | 'nextVisitDate'>>;
+
+const calendarDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+/** On `now`'s calendar day or later. */
+export const isTodayOrLater = (d: Date, now = new Date()) => calendarDay(d) >= calendarDay(now);
+
+/**
+ * Where a visit belongs. Every list, chart, export and reminder uses this one rule.
+ * Visits have a day but no time, so one dated today stays 'today' until midnight
+ * (it may be done or still to come), unless it holds something only a finished visit
+ * has: a weight, a blood pressure or the next appointment.
+ */
+export function visitStage(v: DatedVisit, now = new Date()): 'past' | 'today' | 'future' {
+  const date = v.date.toDate();
+  if (!isTodayOrLater(date, now)) return 'past';
+  if (calendarDay(date) > calendarDay(now)) return 'future';
+  return v.weight || v.bloodPressure || v.nextVisitDate ? 'past' : 'today';
+}
+
+/** Not known to have happened yet: today's visit or a later one. */
+export const isUpcomingVisit = (v: DatedVisit, now = new Date()) => visitStage(v, now) !== 'past';
+
+/** Today's visits, the later ones (soonest first) and the ones that happened (newest first). */
+export function splitVisits(
+  visits: HospitalVisit[],
+  now = new Date()
+): { today: HospitalVisit[]; upcoming: HospitalVisit[]; past: HospitalVisit[] } {
+  const time = (v: HospitalVisit) => v.date.toDate().getTime();
+  const at = (stage: ReturnType<typeof visitStage>) => visits.filter((v) => visitStage(v, now) === stage);
+  return {
+    today: at('today').sort((a, b) => time(a) - time(b)),
+    upcoming: at('future').sort((a, b) => time(a) - time(b)),
+    past: at('past').sort((a, b) => time(b) - time(a)),
+  };
+}
+
+/** Every day with an appointment, from today on, soonest first: visits still to come and saved "next appointment" dates. */
+export function appointmentDays(visits: HospitalVisit[], now = new Date()): Date[] {
+  const days = new Set<number>();
+  for (const v of visits) {
+    const date = v.date.toDate();
+    if (isUpcomingVisit(v, now)) days.add(calendarDay(date));
+    const next = v.nextVisitDate?.toDate();
+    if (next && isTodayOrLater(next, now)) days.add(calendarDay(next));
+  }
+  return [...days].sort((a, b) => a - b).map((ms) => new Date(ms));
+}
 
 /* -------------------------------------------------------------- symptoms */
 
@@ -138,30 +190,14 @@ export const shortDate = (d: Date) => d.toLocaleDateString(undefined, { month: '
 export const longDate = (d: Date) =>
   d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
-/* ---------------------------------------------------------------- per day */
+/* ----------------------------------------------------------------- kicks */
 
-/**
- * Totals per calendar day for the last `days` days (oldest first, today last),
- * labelled with the short weekday — for the kick counter's 7-day chart.
- */
-export const perDay = (
-  items: { date: Date; value: number }[],
-  days = 7,
-  now = new Date()
-): { label: string; value: number; date: Date }[] => {
-  const out = Array.from({ length: days }, (_, i) => {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1 - i));
-    return { date, label: date.toLocaleDateString(undefined, { weekday: 'narrow' }), value: 0 };
-  });
-  const first = out[0].date.getTime();
-  for (const it of items) {
-    const d = new Date(it.date.getFullYear(), it.date.getMonth(), it.date.getDate()).getTime();
-    if (d < first) continue;
-    const idx = Math.round((d - first) / 86400000);
-    if (idx >= 0 && idx < days) out[idx].value += it.value;
-  }
-  return out;
-};
+/** "1 movement" · "12 movements". */
+export const movementCount = (n: number) => `${n} ${n === 1 ? 'movement' : 'movements'}`;
+
+/** A saved kick session in one line, the same in the kick history, the timeline and Home. */
+export const kickSessionTitle = (s: Pick<KickSession, 'kickCount' | 'durationMinutes'>) =>
+  `${movementCount(s.kickCount)} in ${s.durationMinutes} min`;
 
 /* -------------------------------------------------------- blood pressure */
 

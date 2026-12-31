@@ -7,11 +7,14 @@ import { useAuth } from '../../context/AuthContext';
 import { db } from '../../config/firebase';
 import { SPACE } from '../../context/ThemeContext';
 import { Button, Card, DateField, Screen, SectionHeader, Text, TextField, useToast } from '../../components/ui';
+import { localNoon } from '../../components/ui/dateValue';
 import { calculatePregnancyWeek } from '../../services/firebase/pregnancyService';
 import { trimesterLabel } from '../../lib/journal';
 import { trackEvent } from '../../services/monitoring/analytics';
 
 const inDays = (n: number) => new Date(Date.now() + n * 86400000);
+/** Noon, like a picked date, so an untouched suggestion stays on its day in nearby time zones. */
+const suggestedDueDate = () => localNoon(inDays(180));
 
 export default function CreatePregnancyScreen() {
   const router = useRouter();
@@ -20,7 +23,7 @@ export default function CreatePregnancyScreen() {
   const { user, userProfile, refreshUserProfile } = useAuth();
 
   const [motherName, setMotherName] = useState(user?.displayName ?? '');
-  const [dueDate, setDueDate] = useState(() => inDays(180));
+  const [dueDate, setDueDate] = useState(suggestedDueDate);
   const [babyName, setBabyName] = useState('');
   const [hospital, setHospital] = useState('');
   const [doctorName, setDoctorName] = useState('');

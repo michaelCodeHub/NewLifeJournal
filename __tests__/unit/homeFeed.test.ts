@@ -1,4 +1,5 @@
-import { daysBetween, nextAppointment, recentEntries, relativeDay, tipOfTheDay } from '../../lib/homeFeed';
+import { calendarDaysBetween as daysBetween } from '../../lib/pregnancyDates';
+import { nextAppointment, recentEntries, relativeDay, tipOfTheDay } from '../../lib/homeFeed';
 
 const ts = (d: Date) => ({ toDate: () => d }) as never;
 const NOW = new Date(2026, 10, 18, 10, 0); // Wed Nov 18, 10:00
@@ -36,7 +37,7 @@ describe('nextAppointment', () => {
 
   it('counts an appointment later today, and returns null when nothing is coming up', () => {
     const today = nextAppointment([visit('a', new Date(2026, 9, 1), { nextVisitDate: ts(new Date(2026, 10, 18, 9)) })], NOW);
-    expect(today?.title).toBe('Next appointment');
+    expect(today).toMatchObject({ title: "Today's appointment", today: true });
     expect(nextAppointment([visit('a', new Date(2026, 9, 1))], NOW)).toBeNull();
     expect(nextAppointment([], NOW)).toBeNull();
   });

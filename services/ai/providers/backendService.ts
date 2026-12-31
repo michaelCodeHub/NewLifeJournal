@@ -26,7 +26,7 @@ export class BackendAIService implements IAIService {
       messages: request.messages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
         .map((m) => ({ role: m.role, content: m.content, ...(m.images?.length ? { images: m.images } : {}) })),
-      ...(request.babyId ? { babyId: request.babyId } : {}),
+      ...(request.babyId ? { babyId: request.babyId } : deviceTimeZone()),
     };
 
     if (onText && canStreamAiChat()) {
@@ -52,6 +52,16 @@ export class BackendAIService implements IAIService {
 
   buildSystemPrompt(context: PregnancyContext): string {
     return buildSystemPrompt(context);
+  }
+}
+
+/** Only for the pregnancy, whose week changes at local midnight. Left out if the device can't say. */
+function deviceTimeZone(): { timeZone?: string } {
+  try {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return timeZone ? { timeZone } : {};
+  } catch {
+    return {};
   }
 }
 

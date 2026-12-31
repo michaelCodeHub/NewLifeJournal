@@ -1,3 +1,4 @@
+import { isUpcomingVisit } from '../lib/journal';
 import { HospitalVisit } from '../types/pregnancy';
 
 export interface WeightDataPoint {
@@ -27,14 +28,14 @@ export function parseBloodPressure(
 
 export function getWeightDataPoints(visits: HospitalVisit[]): WeightDataPoint[] {
   return visits
-    .filter(v => v.weight != null && v.weight > 0)
+    .filter(v => v.weight != null && v.weight > 0 && !isUpcomingVisit(v))
     .map(v => ({ week: v.week, weight: v.weight!, date: v.date.toDate() }))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
 export function getBPDataPoints(visits: HospitalVisit[]): BPDataPoint[] {
   return visits
-    .filter(v => v.bloodPressure != null)
+    .filter(v => v.bloodPressure != null && !isUpcomingVisit(v))
     .map(v => {
       const parsed = parseBloodPressure(v.bloodPressure);
       if (!parsed) return null;

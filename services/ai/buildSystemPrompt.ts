@@ -1,5 +1,6 @@
 import { PregnancyContext } from './types';
-import { calculatePregnancyWeek } from '../firebase/pregnancyService';
+import { trimesterOf } from '../../lib/journal';
+import { calculatePregnancyWeek, daysUntilDueDate } from '../firebase/pregnancyService';
 
 // Shared system-prompt builder, used regardless of which AI provider the
 // backend is configured to call. Previously duplicated per-provider service
@@ -7,13 +8,11 @@ import { calculatePregnancyWeek } from '../firebase/pregnancyService';
 export function buildSystemPrompt(context: PregnancyContext): string {
   const { pregnancy, recentVisits, recentSymptoms, allSymptoms, recentMilestones, weekInfo } = context;
 
-  const daysUntilDue = Math.ceil(
-    (pregnancy.dueDate.toDate().getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-  );
+  const daysUntilDue = daysUntilDueDate(pregnancy.dueDate.toDate());
 
   // Always derive from the due date: the stored `currentWeek` is only written at creation.
   const week = calculatePregnancyWeek(pregnancy.dueDate.toDate());
-  const trimester = week <= 12 ? 1 : week <= 27 ? 2 : 3;
+  const trimester = trimesterOf(week);
 
   const toneGuide: Record<number, string> = {
     1: 'The user is in their first trimester. Be especially reassuring about early symptoms like nausea and fatigue. Focus on what to expect at upcoming appointments.',

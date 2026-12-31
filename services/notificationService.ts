@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { buildWeekDoc } from '../constants/pregnancyWeeks';
+import { rawWeekOn, weekStartDay } from '../lib/pregnancyDates';
 
 // Configure how notifications appear when app is foregrounded
 Notifications.setNotificationHandler({
@@ -15,7 +16,7 @@ Notifications.setNotificationHandler({
 });
 
 export interface NotificationSettings {
-  visitReminders: boolean;    // 1 day before next visit
+  visitReminders: boolean;    // 9am the day before each day with an appointment
   weeklyMilestone: boolean;   // "You're now week N", 9am on the day each new week starts
   kickCountReminder: boolean; // repeats daily at 8pm
 }
@@ -45,44 +46,48 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
   return result.granted || result.status === 'granted';
 };
 
-/** One-off: 9am the day before the appointment. */
-export const scheduleVisitReminder = async (
-  visitDate: Date,
-  visitType: string,
-  visitId: string
-): Promise<string | null> => {
-  const reminderDate = new Date(visitDate);
-  reminderDate.setDate(reminderDate.getDate() - 1);
-  reminderDate.setHours(9, 0, 0, 0);
-  if (reminderDate <= new Date()) return null;
+/**
+ * How many appointment days are scheduled at a time, soonest first. iOS keeps only 64
+ * pending notifications per app; this leaves room for the weekly and kick reminders.
+ */
+export const APPOINTMENT_DAYS_AHEAD = 50;
+
+/** When the reminder for an appointment on `day` arrives: 9am the day before. */
+export const appointmentReminderAt = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, 9);
+
+/**
+ * One-off: 9am the day before a day with one or more appointments. The text is the same
+ * for every appointment on purpose: no health detail on the lock screen (approved
+ * 2026-12-23). The day is the identifier, so a day never gets two.
+ */
+export const scheduleAppointmentReminder = async (day: Date, now = new Date()): Promise<string | null> => {
+  const date = appointmentReminderAt(day);
+  if (date <= now) return null;
+  const pad = (n: number) => String(n).padStart(2, '0');
   return Notifications.scheduleNotificationAsync({
-    identifier: `visit-${visitId}`,
+    identifier: `visit-${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`,
     content: {
       title: 'Appointment tomorrow',
-      body: `Your ${visitType} appointment is tomorrow.`,
-      data: { type: 'visit', visitId },
+      body: 'Open Zamevi to see the details.',
+      data: { type: 'visit' },
     },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminderDate, channelId: CHANNEL_ID },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
   });
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** How many upcoming week changes are scheduled at a time (re-synced on every app open). */
 export const WEEK_UPDATES_AHEAD = 8;
 
 /**
- * The next week changes: week N starts N weeks after (due date − 40 weeks),
- * the same convention as calculatePregnancyWeek. Each is at 9am local time,
- * stopping at week 40.
+ * The next week changes, each at 9am on the day the week starts, stopping at week 40.
+ * Starts from the week we are in: on its first day the app already shows it, but its
+ * 9am may still be to come.
  */
 export const upcomingWeekStarts = (dueDate: Date, now = new Date(), count = WEEK_UPDATES_AHEAD) => {
-  const lmp = dueDate.getTime() - 40 * 7 * DAY_MS;
-  const current = Math.floor((now.getTime() - lmp) / (7 * DAY_MS));
   const out: { week: number; date: Date }[] = [];
-  for (let week = Math.max(1, current + 1); week <= 40 && out.length < count; week++) {
-    const d = new Date(lmp + week * 7 * DAY_MS);
-    const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0, 0, 0);
+  for (let week = Math.max(1, rawWeekOn(dueDate, now)); week <= 40 && out.length < count; week++) {
+    const at = weekStartDay(dueDate, week);
+    at.setHours(9, 0, 0, 0);
     if (at > now) out.push({ week, date: at });
   }
   return out;
@@ -136,15 +141,27 @@ export const cancelNotification = async (identifier: string): Promise<void> => {
   await Notifications.cancelScheduledNotificationAsync(identifier);
 };
 
+let lastInTurn: Promise<unknown> = Promise.resolve();
+/**
+ * Runs work on the scheduled reminders one at a time, in the order asked for. Two syncs
+ * at once could bring back an old date, and one still running at sign-out could
+ * schedule reminders after they were cleared.
+ */
+const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+  const result = lastInTurn.then(work);
+  lastInTurn = result.catch(() => undefined);
+  return result;
+};
+
 export const cancelAllNotifications = async (): Promise<void> => {
   if (Platform.OS === 'web') return;
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await inTurn(() => Notifications.cancelAllScheduledNotificationsAsync());
 };
 
 export const getScheduledNotifications = async (): Promise<Notifications.NotificationRequest[]> => {
   // Local scheduling doesn't exist on web; return nothing instead of throwing.
   if (Platform.OS === 'web') return [];
-  return Notifications.getAllScheduledNotificationsAsync();
+  return inTurn(() => Notifications.getAllScheduledNotificationsAsync());
 };
 
 /* ------------------------------------------------------------- settings */
@@ -169,25 +186,10 @@ export const hasNotificationPermission = async (): Promise<boolean> => {
 
 /* ----------------------------------------------------------------- sync */
 
-export interface ReminderVisit {
-  id: string;
-  /** Shown in the reminder text, e.g. "Glucose test". */
-  title: string;
-  nextVisitDate?: Date | null;
-}
-
-/**
- * Make the device's scheduled reminders match the settings and the journal.
- * Safe to call as often as visits change: it clears every reminder this app
- * owns (including ones for visits that have since been deleted) and schedules
- * the current set. Nothing is scheduled unless `active` (a pregnancy in
- * progress) and permission has already been granted.
- */
-export const syncReminders = async (
+const runSync = async (
   settings: NotificationSettings,
-  { active, visits, dueDate }: { active: boolean; visits: ReminderVisit[]; dueDate?: Date | null }
+  { active, appointments, dueDate }: { active: boolean; appointments: Date[]; dueDate?: Date | null }
 ): Promise<void> => {
-  if (Platform.OS === 'web') return;
   await ensureChannel();
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   for (const n of scheduled) {
@@ -202,9 +204,22 @@ export const syncReminders = async (
   if (settings.weeklyMilestone && dueDate) await scheduleWeekUpdates(dueDate);
   if (settings.kickCountReminder) await scheduleKickReminder();
   if (settings.visitReminders) {
-    const now = new Date();
-    for (const v of visits) {
-      if (v.nextVisitDate && v.nextVisitDate > now) await scheduleVisitReminder(v.nextVisitDate, v.title, v.id);
+    let left = APPOINTMENT_DAYS_AHEAD;
+    for (const day of appointments) {
+      if (left > 0 && (await scheduleAppointmentReminder(day))) left--;
     }
   }
+};
+
+/**
+ * Make the device's scheduled reminders match the settings and the journal.
+ * Safe to call as often as visits change: it clears every reminder this app
+ * owns (including ones for visits that have since been moved or deleted) and
+ * schedules the current set. `appointments` are the days from appointmentDays
+ * (lib/journal.ts). Nothing is scheduled unless `active` (a pregnancy in
+ * progress) and permission has already been granted.
+ */
+export const syncReminders: typeof runSync = async (settings, journal) => {
+  if (Platform.OS === 'web') return;
+  await inTurn(() => runSync(settings, journal));
 };
