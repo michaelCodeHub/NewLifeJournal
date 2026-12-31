@@ -77,7 +77,7 @@ it('no ListRow passes tone without tile (the tone would be silently dropped)', (
 });
 
 it('pregnancy Timeline add rows use the entry colours shared with the timeline and Home', () => {
-  expect(ENTRY_TONE).toEqual({ symptom: 'orange', visit: 'green', milestone: 'gold' });
+  expect(ENTRY_TONE).toEqual({ symptom: 'orange', visit: 'green', milestone: 'gold', kick: 'plum' });
   const tl: string = fs.readFileSync('app/(pregnancy)/(tabs)/timeline.tsx', 'utf8');
   expect(tl).toMatch(/const KIND_TONE: Record<Kind, Tone> = ENTRY_TONE;/);
   for (const [kind, title] of [['symptom', 'Log a symptom'], ['visit', 'Add a hospital visit'], ['milestone', 'Add a milestone']])

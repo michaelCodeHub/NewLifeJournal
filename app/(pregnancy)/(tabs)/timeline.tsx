@@ -24,7 +24,8 @@ import {
   Tone,
   useToast,
 } from '../../../components/ui';
-import { SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitTitle } from '../../../lib/journal';
+import { useToday } from '../../../hooks/useToday';
+import { kickSessionTitle, longDate, SEVERITY, shortDate, symptomIcon, symptomTitle, visitIcon, visitStage, visitTitle } from '../../../lib/journal';
 import { MilestoneSheet } from '../../../components/MilestoneSheet';
 import { trackEvent } from '../../../services/monitoring/analytics';
 import { useLoadTrace } from '../../../services/monitoring/loadTrace';
@@ -32,8 +33,10 @@ import type { Milestone } from '../../../types';
 import { ENTRY_TONE } from '../../../lib/homeFeed';
 import { AskButton } from '../../../components/chat/AskEntry';
 
-type Filter = 'all' | 'visits' | 'symptoms';
-type Kind = 'visit' | 'symptom' | 'milestone';
+type Filter = 'all' | 'visits' | 'symptoms' | 'kicks';
+type Kind = 'visit' | 'symptom' | 'milestone' | 'kick';
+
+const FILTER_KIND: Record<Exclude<Filter, 'all'>, Kind> = { visits: 'visit', symptoms: 'symptom', kicks: 'kick' };
 
 interface TimelineEvent {
   key: string;
@@ -47,6 +50,16 @@ interface TimelineEvent {
   icon: React.ComponentProps<typeof IconTile>['name'];
   tone: Tone;
   severity?: 1 | 2 | 3 | 4 | 5;
+  /** A visit still to come: listed under Upcoming, not in its week. */
+  /** A visit that isn't in the past: listed above the weeks. */
+  ahead?: 'today' | 'future';
+}
+
+interface TimelineSection {
+  key: string;
+  title: string;
+  current: boolean;
+  data: TimelineEvent[];
 }
 
 const KIND_TONE: Record<Kind, Tone> = ENTRY_TONE;
@@ -75,7 +88,7 @@ const EventRow = memo(function EventRow({
         onPress={() => onPress(event)}
         onLongPress={() => onLongPress(event)}
         delayLongPress={350}
-        accessibilityHint="Tap to edit, long press for options"
+        accessibilityHint={event.kind === 'kick' ? 'Opens the kick counter, long press for options' : 'Tap to edit, long press for options'}
         style={styles.row}
       >
         <IconTile name={event.icon} tone={event.tone} size={36} />
@@ -115,8 +128,20 @@ export default function TimelineScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { pregnancy, hospitalVisits, symptoms, milestones, loading, error, deleteHospitalVisit, deleteSymptom, deleteMilestone, getCurrentWeek } =
-    usePregnancy();
+  const {
+    pregnancy,
+    hospitalVisits,
+    symptoms,
+    milestones,
+    kickSessions,
+    loading,
+    error,
+    deleteHospitalVisit,
+    deleteSymptom,
+    deleteMilestone,
+    deleteKickSession,
+    getCurrentWeek,
+  } = usePregnancy();
   useLoadTrace('timeline_load', { mode: 'pregnancy' }, loading ? 'loading' : error ? 'error' : 'success');
 
   const [filter, setFilter] = useState<Filter>('all');
@@ -128,13 +153,15 @@ export default function TimelineScreen() {
   const [toDelete, setToDelete] = useState<TimelineEvent | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
-  const listRef = useRef<SectionList<TimelineEvent>>(null);
+  const listRef = useRef<SectionList<TimelineEvent, TimelineSection>>(null);
 
-  // Build, sort and format once per data change — not on every render.
+  const today = useToday();
+  // Build, sort and format once per data change (or new day) — not on every render.
   const allEvents = useMemo<TimelineEvent[]>(() => {
     const out: TimelineEvent[] = [];
     for (const v of hospitalVisits) {
       const d = v.date.toDate();
+      const stage = visitStage(v);
       const extras = [v.weight ? `${v.weight} kg` : null, v.bloodPressure ? `BP ${v.bloodPressure}` : null].filter(Boolean);
       out.push({
         key: `v-${v.id}`,
@@ -144,9 +171,11 @@ export default function TimelineScreen() {
         week: v.week,
         title: visitTitle(v),
         notes: v.notes,
-        meta: [shortDate(d), timeFmt(d), ...extras].join(' · '),
+        // A picked date is stored at noon, so a visit today or later shows its day only: "12:00 PM" would read as the appointment time.
+        meta: [...(stage !== 'past' ? [longDate(d), `Week ${v.week}`] : [shortDate(d), timeFmt(d)]), ...extras].join(' · '),
         icon: visitIcon(v),
         tone: KIND_TONE.visit,
+        ahead: stage === 'past' ? undefined : stage,
       });
     }
     for (const s of symptoms) {
@@ -180,32 +209,61 @@ export default function TimelineScreen() {
         tone: KIND_TONE.milestone,
       });
     }
+    for (const k of kickSessions) {
+      const d = k.date.toDate();
+      out.push({
+        key: `k-${k.id}`,
+        id: k.id,
+        kind: 'kick',
+        millis: d.getTime(),
+        week: k.week,
+        title: kickSessionTitle(k),
+        notes: k.notes,
+        meta: `${shortDate(d)} · ${timeFmt(d)}`,
+        icon: 'footsteps-outline',
+        tone: KIND_TONE.kick,
+      });
+    }
     return out.sort((a, b) => b.millis - a.millis);
-  }, [hospitalVisits, symptoms, milestones]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hospitalVisits, symptoms, milestones, kickSessions, today]);
 
-  const sections = useMemo(() => {
-    const filtered = allEvents.filter((e) =>
-      filter === 'all' ? true : filter === 'visits' ? e.kind === 'visit' : e.kind === 'symptom'
-    );
+  const currentWeek = getCurrentWeek();
+
+  // Today's and upcoming visits first (soonest at the top), then what was logged, week by week.
+  const sections = useMemo<TimelineSection[]>(() => {
+    const shown = allEvents.filter((e) => filter === 'all' || e.kind === FILTER_KIND[filter]);
+    // Soonest first, as in Hospital visits (splitVisits): visits at the same time keep their saved order in both.
+    const visitsAhead = (stage: 'today' | 'future') =>
+      shown.filter((e) => e.ahead === stage).sort((a, b) => a.millis - b.millis);
+    const ahead = [
+      { key: 'today', title: 'Visits today', current: false, data: visitsAhead('today') },
+      { key: 'upcoming', title: 'Upcoming', current: false, data: visitsAhead('future') },
+    ].filter((s) => s.data.length > 0);
+    const filtered = shown.filter((e) => !e.ahead);
     const byWeek = new Map<number, TimelineEvent[]>();
     for (const e of filtered) {
       const list = byWeek.get(e.week);
       if (list) list.push(e);
       else byWeek.set(e.week, [e]);
     }
-    return [...byWeek.entries()].sort((a, b) => b[0] - a[0]).map(([week, data]) => ({ week, data }));
-  }, [allEvents, filter]);
+    const weeks = [...byWeek.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([week, data]) => ({ key: String(week), title: `Week ${week}`, current: week === currentWeek, data }));
+    return [...ahead, ...weeks];
+  }, [allEvents, filter, currentWeek]);
 
   const onLongPress = useCallback((e: TimelineEvent) => {
     setSelected(e);
   }, []);
 
   // Visits and symptoms are edited on their own screens (same form as adding);
-  // milestones in the milestone sheet.
+  // milestones in the milestone sheet. A kick session can't be edited: it opens the kick counter.
   const editEvent = useCallback(
     (e: TimelineEvent) => {
       if (e.kind === 'visit') router.push({ pathname: '/(pregnancy)/visits', params: { edit: e.id } });
       else if (e.kind === 'symptom') router.push({ pathname: '/(pregnancy)/symptoms', params: { edit: e.id } });
+      else if (e.kind === 'kick') router.push('/(pregnancy)/kickcounter');
       else {
         setEditingMilestone(milestones.find((m) => m.id === e.id) ?? null);
         setMilestoneOpen(true);
@@ -214,10 +272,10 @@ export default function TimelineScreen() {
     [router, milestones]
   );
 
-  const jumpToWeek = useCallback(
-    (weekStr: string) => {
+  const jumpToSection = useCallback(
+    (key: string) => {
       trackEvent('week_selected', { source: 'timeline' });
-      const idx = sections.findIndex((s) => String(s.week) === weekStr);
+      const idx = sections.findIndex((s) => s.key === key);
       if (idx >= 0) {
         listRef.current?.scrollToLocation({ sectionIndex: idx, itemIndex: 0, viewOffset: 48, animated: true });
       }
@@ -227,8 +285,6 @@ export default function TimelineScreen() {
 
   if (loading) return <ScreenState loading />;
   if (!pregnancy) return <ScreenState icon="leaf-outline" title="No active pregnancy" />;
-
-  const currentWeek = getCurrentWeek();
 
   const listHeader = (
     <View style={styles.listHeader}>
@@ -243,6 +299,7 @@ export default function TimelineScreen() {
           { value: 'all', label: 'All' },
           { value: 'visits', label: 'Visits' },
           { value: 'symptoms', label: 'Symptoms' },
+          { value: 'kicks', label: 'Kicks' },
         ]}
       />
     </View>
@@ -275,9 +332,9 @@ export default function TimelineScreen() {
         onScrollToIndexFailed={() => {}}
         renderSectionHeader={({ section }) => (
           <View style={styles.weekHeader}>
-            <Text variant="overline" color={section.week === currentWeek ? 'primaryDark' : 'textMuted'}>
-              Week {section.week}
-              {section.week === currentWeek ? ' · This week' : ''}
+            <Text variant="overline" color={section.current ? 'primaryDark' : 'textMuted'}>
+              {section.title}
+              {section.current ? ' · This week' : ''}
             </Text>
           </View>
         )}
@@ -298,8 +355,18 @@ export default function TimelineScreen() {
             <EmptyState
               icon="calendar-clear-outline"
               title={filter === 'all' ? 'Your story starts here' : `No ${filter} yet`}
-              body="Log symptoms and hospital visits and they'll appear here, grouped by week."
-              action={<Button title="Add your first entry" icon="add" onPress={() => setAddOpen(true)} />}
+              body={
+                filter === 'kicks'
+                  ? "Sessions you save in the kick counter appear here, grouped by week."
+                  : "Log symptoms and hospital visits and they'll appear here, grouped by week."
+              }
+              action={
+                filter === 'kicks' ? (
+                  <Button title="Open kick counter" icon="footsteps-outline" onPress={() => router.push('/(pregnancy)/kickcounter')} />
+                ) : (
+                  <Button title="Add your first entry" icon="add" onPress={() => setAddOpen(true)} />
+                )
+              }
             />
           </Card>
         }
@@ -362,19 +429,19 @@ export default function TimelineScreen() {
         onClose={() => setWeekPickerOpen(false)}
         title="Jump to week"
         options={sections.map((s) => ({
-          value: String(s.week),
-          label: `Week ${s.week}`,
+          value: s.key,
+          label: s.title,
           description: `${s.data.length} ${s.data.length === 1 ? 'entry' : 'entries'}`,
         }))}
-        onSelect={jumpToWeek}
+        onSelect={jumpToSection}
       />
 
       {/* Entry options */}
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title} subtitle={selected?.meta}>
         <Card padded={false}>
           <ListRow
-            icon="create-outline"
-            title="Edit entry"
+            icon={selected?.kind === 'kick' ? 'footsteps-outline' : 'create-outline'}
+            title={selected?.kind === 'kick' ? 'Open kick counter' : 'Edit entry'}
             onPress={() => {
               const e = selected;
               setSelected(null);
@@ -404,13 +471,16 @@ export default function TimelineScreen() {
         visible={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title="Delete this entry?"
-        body={toDelete ? `"${toDelete.title}" will be removed from your timeline.` : undefined}
+        body={toDelete
+            ? `"${toDelete.title}" will be removed from your timeline${toDelete.kind === 'kick' ? ' and the kick counter' : ''}.`
+            : undefined}
         onConfirm={async () => {
           const e = toDelete;
           if (!e) return;
           try {
             if (e.kind === 'visit') await deleteHospitalVisit(e.id);
             else if (e.kind === 'symptom') await deleteSymptom(e.id);
+            else if (e.kind === 'kick') await deleteKickSession(e.id);
             else await deleteMilestone(e.id);
             toast.show('Entry deleted');
           } catch (e: any) {

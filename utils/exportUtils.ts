@@ -1,5 +1,5 @@
 import { Pregnancy, HospitalVisit, Symptom, Milestone } from '../types/pregnancy';
-import { symptomTitle, visitTitle } from '../lib/journal';
+import { symptomTitle, visitStage, visitTitle } from '../lib/journal';
 import { escapeHtml } from './escapeHtml';
 
 export function formatDate(date: Date): string {
@@ -37,6 +37,8 @@ export function reportFileName(date: Date = new Date()): string {
   return `Zamevi report - ${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.pdf`;
 }
 
+const STAGE_NOTE = { past: '', today: ' (today)', future: ' (upcoming)' };
+
 export function generateReportHTML(
   pregnancy: Pregnancy,
   hospitalVisits: HospitalVisit[],
@@ -58,7 +60,7 @@ export function generateReportHTML(
     <tr>
       <td>${formatTimestamp(v.date)}</td>
       <td>Week ${v.week}</td>
-      <td>${escapeHtml(visitTitle(v))}</td>
+      <td>${escapeHtml(visitTitle(v))}${STAGE_NOTE[visitStage(v)]}</td>
       <td>${v.weight ? v.weight + ' kg' : '—'}</td>
       <td>${v.bloodPressure ? escapeHtml(v.bloodPressure) : '—'}</td>
       <td>${v.notes ? escapeHtml(v.notes) : '—'}</td>

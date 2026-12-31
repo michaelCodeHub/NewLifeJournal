@@ -35,6 +35,8 @@ export interface WeekInfo {
 
 
 export const getDailyTipsForWeek = (week: number): DailyTip[] => {
+  // The weeks of trimesterOf in lib/journal.ts, repeated because this file can't import (see the top).
+  // __tests__/unit/trimester.test.ts keeps them the same.
   // First trimester (weeks 1-13)
   if (week <= 13) {
     return [
@@ -44,8 +46,8 @@ export const getDailyTipsForWeek = (week: number): DailyTip[] => {
       { title: 'Eat Well', subtitle: 'Protein & iron-rich foods', icon: '🥗', color: '#E8F5E9' },
     ];
   }
-  // Second trimester (weeks 14-26)
-  if (week <= 26) {
+  // Second trimester (weeks 14-27)
+  if (week <= 27) {
     return [
       { title: 'Stay Hydrated', subtitle: '8-10 glasses daily', icon: '💧', color: '#E3F2FD' },
       { title: 'Eat Well', subtitle: 'Protein & iron-rich foods', icon: '🥗', color: '#E8F5E9' },
@@ -53,7 +55,7 @@ export const getDailyTipsForWeek = (week: number): DailyTip[] => {
       { title: 'Stay Active', subtitle: '20-30 min light exercise', icon: '🏃‍♀️', color: '#FFF3E0' },
     ];
   }
-  // Third trimester (weeks 27-40)
+  // Third trimester (weeks 28-40)
   return [
     { title: 'Stay Hydrated', subtitle: '8-10 glasses daily', icon: '💧', color: '#E3F2FD' },
     { title: 'Eat Well', subtitle: 'Small frequent meals', icon: '🥗', color: '#E8F5E9' },

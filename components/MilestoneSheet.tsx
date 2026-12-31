@@ -24,10 +24,12 @@ export function MilestoneSheet({
   const [note, setNote] = useState('');
   const [date, setDate] = useState(new Date());
   const [saving, setSaving] = useState(false);
+  const [titleError, setTitleError] = useState<string>();
 
   // Fresh form (or the milestone being edited) every time it opens.
   useEffect(() => {
     if (visible) {
+      setTitleError(undefined);
       setTitle(milestone?.title ?? '');
       setNote(milestone?.description ?? '');
       setDate(milestone ? milestone.date.toDate() : new Date());
@@ -35,7 +37,10 @@ export function MilestoneSheet({
   }, [visible, milestone]);
 
   const save = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      setTitleError('Add what happened');
+      return;
+    }
     setSaving(true);
     try {
       const data = { title: title.trim(), description: note.trim() || undefined, date };
@@ -62,13 +67,22 @@ export function MilestoneSheet({
           size="lg"
           fullWidth
           loading={saving}
-          disabled={!title.trim()}
           onPress={save}
         />
       }
     >
       <View style={{ gap: SPACE.lg }}>
-        <TextField label="What happened?" placeholder="First kick, baby shower…" value={title} onChangeText={setTitle} maxLength={80} />
+        <TextField
+          label="What happened?"
+          placeholder="First kick, baby shower…"
+          value={title}
+          onChangeText={(t) => {
+            setTitle(t);
+            setTitleError(undefined);
+          }}
+          error={titleError}
+          maxLength={80}
+        />
         <DateField label="Date" value={date} onChange={setDate} maximumDate={new Date()} />
         <TextField label="Note" optional placeholder="How it felt" value={note} onChangeText={setNote} multiline maxLength={500} />
       </View>

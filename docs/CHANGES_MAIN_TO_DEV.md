@@ -301,7 +301,7 @@ Details: [V1_RELEASE_PLAN.md](V1_RELEASE_PLAN.md) Phase B.
 21. **Length limits:**
     - UI: posts 1000 characters, comments 500.
     - Rules: posts 2000, comments 1000.
-22. **Trimester boundaries** differ between `lib/journal.ts`, `featurePriority`, and the server prompt and chat suggestions.
+22. ~~Trimester boundaries differ between the app, the server prompt and the chat suggestions~~ (fixed: weeks 1–13, 14–27, 28 on; `trimesterOf` in `lib/journal.ts` and `functions/src/systemPrompt.ts`). The unused `getPriorityTabs` in `lib/featurePriority.ts` still has the old weeks.
 
 **Housekeeping**
 

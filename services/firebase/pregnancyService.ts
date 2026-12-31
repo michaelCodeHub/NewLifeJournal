@@ -17,32 +17,17 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase';
+import { daysToGo, weekOn } from '../../lib/pregnancyDates';
 import { settle } from './settle';
 import { Pregnancy, HospitalVisit, Symptom, Milestone } from '../../types';
 import { trackEvent } from '../monitoring/analytics';
 import { logError } from '../monitoring/errorLogger';
 
-// Helper function to calculate pregnancy week from due date
-export const calculatePregnancyWeek = (dueDate: Date): number => {
-  const now = new Date();
-  const dueDateObj = new Date(dueDate);
+/** The current pregnancy week (1 to 42). */
+export const calculatePregnancyWeek = (dueDate: Date): number => weekOn(dueDate, new Date());
 
-  // Pregnancy is typically 40 weeks
-  const conceptionDate = new Date(dueDateObj.getTime() - 40 * 7 * 24 * 60 * 60 * 1000);
-  const weeksSinceConception = Math.floor((now.getTime() - conceptionDate.getTime()) / (7 * 24 * 60 * 60 * 1000));
-
-  // Clamp between 1 and 42 weeks
-  return Math.max(1, Math.min(42, weeksSinceConception));
-};
-
-// Helper function to calculate days until due date
-export const daysUntilDueDate = (dueDate: Date): number => {
-  const now = new Date();
-  const dueDateObj = new Date(dueDate);
-  const diffTime = dueDateObj.getTime() - now.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays;
-};
+/** Days until the due date: 0 on the day, negative after it. */
+export const daysUntilDueDate = (dueDate: Date): number => daysToGo(dueDate);
 
 // ============ PREGNANCY CRUD OPERATIONS ============
 
@@ -440,7 +425,7 @@ export const recalculateEntryWeeks = async (
 ): Promise<void> => {
   try {
     const updates: { ref: ReturnType<typeof doc>; week: number }[] = [];
-    for (const name of ['hospitalVisits', 'symptoms', 'milestones'] as EntryCollection[]) {
+    for (const name of ['hospitalVisits', 'symptoms', 'milestones', 'kickSessions']) {
       const snap = await getDocs(collection(db, 'users', userId, 'pregnancies', pregnancyId, name));
       snap.docs.forEach((d) => {
         const date = d.data().date;

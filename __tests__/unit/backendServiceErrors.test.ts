@@ -35,3 +35,12 @@ it("keeps the server's wording for the free-tier cap", async () => {
   expect(err.code).toBe('resource-exhausted');
   expect(friendlyAiError(err)).toBe(msg);
 });
+
+it("sends the phone's time zone for the pregnancy week, but not in baby mode", async () => {
+  mockCall.mockClear();
+  mockCall.mockResolvedValue({ data: { content: 'ok' } });
+  await new BackendAIService().sendMessage(request as any);
+  expect(mockCall.mock.calls[0][0].timeZone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  await new BackendAIService().sendMessage({ ...request, babyId: 'b1' } as any);
+  expect(mockCall.mock.calls[1][0]).not.toHaveProperty('timeZone');
+});

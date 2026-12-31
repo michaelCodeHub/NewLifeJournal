@@ -3,12 +3,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, IconName } from '../ui/Icon';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Theme, useTheme, useThemedStyles, SPACE, GUTTER } from '../../context/ThemeContext';
+import { trimesterOf } from '../../lib/journal';
 import { Card, SectionHeader, Text } from '../ui';
 import { AssistantAvatar } from './MessageBubble';
 
 /** Trimester questions used to fill the list. */
 const byStage = (week: number): string[] => {
-  if (week <= 12) {
+  const trimester = trimesterOf(week);
+  if (trimester === 1) {
     return [
       'What foods should I avoid?',
       'Is nausea normal at this stage?',
@@ -16,7 +18,7 @@ const byStage = (week: number): string[] => {
       'How can I manage first-trimester tiredness?',
     ];
   }
-  if (week <= 27) {
+  if (trimester === 2) {
     return [
       'What foods should I avoid?',
       'What should I know about the anatomy scan?',

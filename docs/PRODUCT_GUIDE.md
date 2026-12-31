@@ -51,14 +51,14 @@ The bottom bar is icons only: **Home · Timeline · Community · Tools · Profil
 ### Home
 - Greeting and a **week card**: "Week N of 40", trimester, days to go, baby illustration, and baby's size, length and weight. Tap it for the **growth gallery**, which lets you browse every week.
 - **Log today:** one-tap shortcuts that follow the pregnancy: symptom and visit always, kicks from week 20, contractions from week 28 (a milestone shortcut before that).
-- **Your baby this week:** development highlights. "More" opens the week in detail with four tabs: Baby, You (body changes), Tips, and Care (appointments and tests to expect).
+- **Your baby this week:** development highlights. "More" opens the week in detail with three tabs: Baby, You (body changes) and Tips.
 - After the due date: "Has your baby arrived?"
 
 ### Timeline
-- Every visit, symptom and milestone in one list, grouped by pregnancy week, newest first.
-- Filter by All, Visits or Symptoms. "Jump to week" goes straight to a week.
+- Every visit, symptom, milestone and saved kick session in one list, grouped by pregnancy week, newest first. Visits still to come are at the top under **Upcoming**, soonest first.
+- Filter by All, Visits, Symptoms or Kicks. "Jump to week" goes straight to a week.
 - **+** adds a symptom, a hospital visit or a milestone (for example "First kick" or "Baby shower").
-- Tap an entry to edit it. Press and hold to edit or delete it.
+- Tap an entry to edit it (a kick session opens the kick counter). Press and hold to edit or delete it.
 
 ### Tools
 All features in one place:
@@ -94,13 +94,15 @@ All features in one place:
 - weight (kg)
 - blood pressure (e.g. 120/80)
 - notes
-- the **next appointment** date, which appears as a "Next appointment" card and can trigger a reminder
+- the **next appointment** date, which appears as a "Next appointment" card ("Today's appointment" on the day) and can trigger a reminder
+
+A visit can also be dated in the future; it's listed under Upcoming and gets a reminder too. A visit dated today is listed under Today until midnight, or goes to History as soon as it has a weight, a blood pressure or a next appointment.
 
 **Kick counter.** Tap the button each time the baby moves.
 
-- **During a session:** the goal is 10 movements. The screen shows the time taken, when the session started and when the first movement came.
-- **History:** a **Kicks per day** chart for the last 7 days, plus averages for past sessions.
-- **Warning:** if the last session had fewer than 10 movements, an amber note reminds you to call your doctor or labour ward if your baby is moving less than usual.
+- **Always on screen:** advice to call your doctor, midwife or labor ward if your baby is moving less than usual or their movements change, whatever the count is. Nothing praises reaching 10 or warns below it.
+- **During a session:** the screen times 10 movements, a common way to count. It shows the time taken, when the session started and when the first movement came.
+- **History:** a **Kicks per day** chart by week or month, with arrows to look back as far as the start of the pregnancy (or the first session), plus averages for past sessions.
 - **Safe to leave:** you can leave the screen or close the app mid-session; it picks up where you left off.
 
 **Contraction timer.** Tap when a contraction starts and again when it ends.
@@ -128,7 +130,7 @@ All features in one place:
 You can add notes to any section. The plan saves automatically and can be printed or shared.
 
 **Reminders.** There are three, all on by default:
-- **Appointment reminder:** 9am the day before each next appointment.
+- **Appointment reminder:** 9am the day before each day with an appointment (a future visit or a "next appointment"), one per day, for the 50 soonest days. It says only "Appointment tomorrow. Open Zamevi to see the details.", so no health detail shows on the lock screen.
 - **Weekly update:** "You're now week N" at 9am on the day each new week starts, with your baby's size that week.
 - **Kick-count reminder:** daily at 8pm.
 

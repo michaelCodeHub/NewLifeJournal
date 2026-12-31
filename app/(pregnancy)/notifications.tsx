@@ -17,8 +17,11 @@ import {
   Text,
   useToast,
 } from '../../components/ui';
-import { visitTitle } from '../../lib/journal';
+import { nextAppointment } from '../../lib/homeFeed';
+import { appointmentDays } from '../../lib/journal';
+import { useToday } from '../../hooks/useToday';
 import {
+  appointmentReminderAt,
   NotificationSettings,
   DEFAULT_NOTIFICATION_SETTINGS,
   requestNotificationPermission,
@@ -72,17 +75,25 @@ const formatTriggerDate = (notification: Notifications.NotificationRequest): str
   const raw = trigger.date ?? trigger.value ?? trigger.timestamp;
   const date = raw != null ? new Date(raw) : null;
   if (!date || isNaN(date.getTime())) return 'Unknown';
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  // "Reminds you": this is when the reminder arrives, not the time of the appointment.
+  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `Reminds you ${day} at ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 };
 
 /** Scheduled titles carry an emoji prefix ("🏥 Visit Reminder"); the icon tile replaces it here. */
 const cleanTitle = (title?: string | null) => (title ?? 'Reminder').replace(/^[^A-Za-z0-9]+/, '') || 'Reminder';
+
+/** "Appointment tomorrow" is only true on the day it arrives, so the list says what it is instead. */
+const alertTitle = (n: Notifications.NotificationRequest) =>
+  n.identifier.startsWith('visit-') ? 'Appointment reminder' : cleanTitle(n.content.title);
+
+/** Daily ones first, then by date (iOS returns them in no particular order). */
+const triggerMillis = (n: Notifications.NotificationRequest): number => {
+  const t = n.trigger as any;
+  const raw = t?.date ?? t?.value ?? t?.timestamp;
+  return raw != null ? new Date(raw).getTime() : 0;
+};
+const inOrder = (list: Notifications.NotificationRequest[]) => [...list].sort((a, b) => triggerMillis(a) - triggerMillis(b));
 
 const alertLook = (id: string): { icon: IconName } => {
   if (id.startsWith('visit-')) return { icon: 'medkit-outline' };
@@ -95,6 +106,7 @@ export default function NotificationsScreen() {
   const { pregnancy, hospitalVisits, loading: pregnancyLoading } = usePregnancy();
   const styles = useThemedStyles(makeStyles);
   const toast = useToast();
+  const today = useToday();
 
   const [settings, setSettings] = useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
   const [permissionGranted, setPermissionGranted] = useState<boolean>(true);
@@ -113,7 +125,7 @@ export default function NotificationsScreen() {
         setSettings(saved);
 
         const scheduled = await getScheduledNotifications();
-        setScheduledList(scheduled);
+        setScheduledList(inOrder(scheduled));
       } catch (err) {
         console.error('Notification init error:', err);
       } finally {
@@ -148,9 +160,9 @@ export default function NotificationsScreen() {
       await syncDeviceReminders(next, {
         active: pregnancy?.status === 'active',
         dueDate: pregnancy?.dueDate ? pregnancy.dueDate.toDate() : null,
-        visits: hospitalVisits.map((v) => ({ id: v.id, title: visitTitle(v), nextVisitDate: v.nextVisitDate?.toDate() ?? null })),
+        appointments: appointmentDays(hospitalVisits),
       });
-      setScheduledList(await getScheduledNotifications());
+      setScheduledList(inOrder(await getScheduledNotifications()));
     },
     // permissionGranted: re-sync right after the user allows notifications.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -180,16 +192,12 @@ export default function NotificationsScreen() {
     [settings, syncReminders, toast],
   );
 
-  // Next visit date for display
-  const nextVisit = useMemo(
-    () =>
-      hospitalVisits
-        .filter((v) => v.nextVisitDate)
-        .map((v) => ({ date: v.nextVisitDate!.toDate(), title: visitTitle(v) }))
-        .filter((v) => v.date > new Date())
-        .sort((a, b) => a.date.getTime() - b.date.getTime())[0],
-    [hospitalVisits],
-  );
+  // The next appointment whose reminder is still to come: today's has already had its reminder.
+  const nextVisit = useMemo(() => {
+    const now = new Date();
+    return nextAppointment(hospitalVisits, now, (day) => appointmentReminderAt(day) > now);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hospitalVisits, today]);
 
   if (loading || pregnancyLoading) {
     return (
@@ -243,7 +251,7 @@ export default function NotificationsScreen() {
               title={r.title}
               subtitle={
                 r.key === 'visitReminders' && nextVisit
-                  ? `Next: ${shortDate(nextVisit.date)} · ${nextVisit.title}`
+                  ? `Next: ${shortDate(nextVisit.date)}${nextVisit.title === 'Next appointment' ? '' : ` · ${nextVisit.title}`}`
                   : r.subtitle
               }
               last={i === REMINDERS.length - 1}
@@ -281,7 +289,7 @@ export default function NotificationsScreen() {
                 <ListRow
                   key={notif.identifier}
                   icon={look.icon}
-                  title={cleanTitle(notif.content.title)}
+                  title={alertTitle(notif)}
                   subtitle={formatTriggerDate(notif)}
                   last={i === scheduledList.length - 1}
                 />

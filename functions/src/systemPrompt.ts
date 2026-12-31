@@ -12,14 +12,42 @@ import { db } from './admin';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Same formula as the client's calculatePregnancyWeek: weeks since (due date − 40 weeks), clamped 1..42. */
-export function weekFromDueDate(due: Date, now = new Date()): number {
-  const conception = due.getTime() - 40 * 7 * DAY;
-  const weeks = Math.floor((now.getTime() - conception) / (7 * DAY));
-  return Math.max(1, Math.min(42, weeks));
+/** The time zone the app sends, if it's one this server knows; anything else is ignored. */
+export function validTimeZone(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || !raw || raw.length > 64) return undefined;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: raw });
+    return raw;
+  } catch {
+    return undefined;
+  }
 }
 
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+/** The calendar day of `d` in `timeZone`, as a whole number. */
+function dayNumber(d: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return Date.UTC(get('year'), get('month') - 1, get('day')) / DAY;
+}
+
+/**
+ * Days until the due date, and the week (clamped 1..42), by calendar day in the phone's
+ * time zone: the same rule as the app (lib/pregnancyDates.ts). App versions that don't
+ * send a time zone get the hour-based count they show themselves.
+ */
+export function daysUntilDue(due: Date, now = new Date(), timeZone?: string): number {
+  if (timeZone) return dayNumber(due, timeZone) - dayNumber(now, timeZone);
+  return Math.ceil((due.getTime() - now.getTime()) / DAY);
+}
+export function weekFromDueDate(due: Date, now = new Date(), timeZone?: string): number {
+  const days = timeZone ? 280 - daysUntilDue(due, now, timeZone) : (now.getTime() - (due.getTime() - 280 * DAY)) / DAY;
+  return Math.max(1, Math.min(42, Math.floor(days / 7)));
+}
+
+/** The same rule as the app's (lib/journal.ts): weeks 1–13, 14–27, 28 on. */
+export const trimesterOf = (week: number): 1 | 2 | 3 => (week <= 13 ? 1 : week <= 27 ? 2 : 3);
+
+const fmt = (d: Date, timeZone = 'UTC') => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone });
 const toDate = (v: any): Date | null => (v && typeof v.toDate === 'function' ? v.toDate() : null);
 /** Free-text fields from the user's own data, trimmed so a huge note can't blow up the prompt. */
 const clip = (s: unknown, n = 200) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, n) : '');
@@ -78,8 +106,10 @@ ${SAFETY_RULES}`;
  *
  * @param babyId baby mode: build the context from this baby (looked up under
  *   the caller's own users/{uid}); otherwise from the pregnancy.
+ * @param timeZone the phone's, from validTimeZone; only used for the week and
+ *   due-date count, never put in the prompt or stored.
  */
-export async function buildServerSystemPrompt(uid: string, babyId?: string): Promise<string> {
+export async function buildServerSystemPrompt(uid: string, babyId?: string, timeZone?: string): Promise<string> {
   if (babyId) {
     const babySnap = await db.collection('users').doc(uid).collection('babies').doc(babyId).get();
     if (babySnap.exists) return buildBabyPrompt(babySnap);
@@ -108,9 +138,8 @@ ${ANSWER_STYLE}`;
   const now = new Date();
   const born = p.status === 'completed' ? toDate(p.birthDate) ?? toDate(p.completedAt) : null;
   // After the birth the week count stops at the birth date, as it does in the app.
-  const week = weekFromDueDate(due, born ?? now);
-  const trimester = week <= 12 ? 1 : week <= 27 ? 2 : 3;
-  const daysUntilDue = Math.ceil((due.getTime() - now.getTime()) / DAY);
+  const week = weekFromDueDate(due, born ?? now, timeZone);
+  const trimester = trimesterOf(week);
 
   const tone: Record<number, string> = {
     1: 'First trimester: be especially reassuring about early symptoms like nausea and fatigue, and what to expect at early appointments.',
@@ -128,7 +157,7 @@ ${postpartumTone}
 
 USER'S PREGNANCY:
 - Name: ${clip(p.motherName, 60) || 'not given'}
-- Baby born on ${fmt(born)} at week ${week} (due date was ${fmt(due)})`
+- Baby born on ${fmt(born, timeZone)} at week ${week} (due date was ${fmt(due, timeZone)})`
     : `
 
 TONE:
@@ -137,7 +166,7 @@ ${tone[trimester]}
 USER'S PREGNANCY:
 - Name: ${clip(p.motherName, 60) || 'not given'}
 - Week ${week} of 40 (trimester ${trimester})
-- Due date: ${fmt(due)} (${daysUntilDue} days to go)`;
+- Due date: ${fmt(due, timeZone)} (${daysUntilDue(due, now, timeZone)} days to go)`;
   if (p.babyName) prompt += `\n- Baby's name: ${clip(p.babyName, 60)}`;
 
   const base = pregDoc.ref;

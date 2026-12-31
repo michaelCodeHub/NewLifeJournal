@@ -78,7 +78,7 @@ export interface KickSession {
   week: number;
   kickCount: number;
   durationMinutes: number;
-  targetReached: boolean; // true if kickCount >= 10
+  targetReached: boolean; // kickCount >= 10; kept for stored data, never shown (a count isn't a pass mark)
   notes?: string;
   createdAt: Timestamp;
 }

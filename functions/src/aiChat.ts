@@ -2,7 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params';
 import { db, admin } from './admin';
 import { AiChatRequest, AIMessage, StreamSink, callAnthropic, callOpenAI, callGemini, callCustom } from './aiProviders';
-import { buildServerSystemPrompt } from './systemPrompt';
+import { buildServerSystemPrompt, validTimeZone } from './systemPrompt';
 import { resolveTier } from './tier';
 
 // Secrets (set with `firebase functions:secrets:set NAME`) — never exposed to the client.
@@ -143,6 +143,9 @@ export const aiChat = onCall(
     const rawBabyId = (request.data as { babyId?: unknown } | undefined)?.babyId;
     const babyId = typeof rawBabyId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(rawBabyId) ? rawBabyId : undefined;
 
+    // So the week in the answer is the one the app shows. Older app versions don't send it.
+    const timeZone = validTimeZone((request.data as { timeZone?: unknown } | undefined)?.timeZone);
+
     const userRef = db.collection('users').doc(uid);
     // Rate-limit state lives in a server-only document (firestore.rules denies
     // all client access to users/{uid}/private/*).
@@ -220,7 +223,7 @@ export const aiChat = onCall(
     try {
       const data: AiChatRequest = {
         messages,
-        systemPrompt: await buildServerSystemPrompt(uid, babyId),
+        systemPrompt: await buildServerSystemPrompt(uid, babyId, timeZone),
         temperature: LIMITS.temperature,
         maxTokens: LIMITS.maxTokens,
       };

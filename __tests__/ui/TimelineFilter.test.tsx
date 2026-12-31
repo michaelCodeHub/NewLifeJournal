@@ -17,6 +17,7 @@ jest.mock('../../context/PregnancyContext', () => ({
     hospitalVisits: [],
     symptoms: [],
     milestones: [],
+    kickSessions: [],
     loading: false,
     deleteHospitalVisit: jest.fn(),
     deleteSymptom: jest.fn(),

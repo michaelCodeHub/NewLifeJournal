@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import Animated, {
   Easing,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
@@ -33,9 +34,15 @@ export interface SheetProps {
   footer?: React.ReactNode;
   /** Wrap children in a ScrollView. Default true. */
   scroll?: boolean;
+  /**
+   * Glide to the new height when the content grows or shrinks while the sheet is open,
+   * instead of jumping. Default false. Needs `scroll`; at once with Reduce Motion.
+   */
+  animateHeight?: boolean;
   children?: React.ReactNode;
 }
 
+const HEIGHT_TIMING = { duration: 240, easing: Easing.out(Easing.cubic) };
 const OPEN_SPRING = { damping: 26, stiffness: 260, mass: 0.9 };
 
 /**
@@ -52,16 +59,34 @@ export const SHEET_CLOSE_MS = 300;
  *  - Drag down (or tap the backdrop / Android back) to dismiss.
  *  - Stays mounted until the close animation finishes, so it never just vanishes.
  */
-export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true, children }: SheetProps) {
+export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true, animateHeight = false, children }: SheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: screenH } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
   const offset = useSharedValue(screenH);
   const backdrop = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+  /** animateHeight: the body's height on screen; null until the content has been measured. */
+  const bodyHeight = useSharedValue<number | null>(null);
+  const contentHeight = useRef(0);
+  const chromeHeight = useRef(0); // handle and title: what the body can't use
+
+  const fitBody = (animate: boolean) => {
+    if (!contentHeight.current) return;
+    // Never more than the room there is, or a long tab would shrink late and grow early.
+    const room = screenH * 0.9 - Math.max(insets.bottom, SPACE.lg) - chromeHeight.current;
+    const target = Math.min(contentHeight.current, room);
+    bodyHeight.value = animate && !reduceMotion && bodyHeight.value !== null ? withTiming(target, HEIGHT_TIMING) : target;
+  };
 
   useEffect(() => {
     if (visible) {
+      if (!mounted) {
+        // Opens at its natural height; only later changes glide.
+        bodyHeight.value = null;
+        contentHeight.current = 0;
+      }
       setMounted(true);
       offset.value = screenH;
       offset.value = withSpring(0, OPEN_SPRING);
@@ -97,10 +122,12 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
     });
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
+  const bodyStyle = useAnimatedStyle(() => (bodyHeight.value === null ? {} : { height: bodyHeight.value }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
 
   if (!mounted) return null;
 
+  const glide = scroll && animateHeight;
   const Body = scroll ? ScrollView : View;
 
   return (
@@ -127,7 +154,7 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
               styles.sheet,
               // Android: with the keyboard up, the sheet shrinks to the space left (header and
               // footer stay visible) and its body scrolls; fields keep their size.
-              Platform.OS === 'android' ? ANDROID_SHRINK : null,
+              Platform.OS === 'android' ? SHRINK : null,
               {
                 backgroundColor: colors.surface,
                 // Material 3 (Android): 28dp top corners. Visual only.
@@ -141,7 +168,17 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
             ]}
           >
             <GestureDetector gesture={pan}>
-              <View style={styles.grabArea}>
+              <View
+                style={styles.grabArea}
+                onLayout={
+                  glide
+                    ? (e) => {
+                        chromeHeight.current = e.nativeEvent.layout.height;
+                        fitBody(false);
+                      }
+                    : undefined
+                }
+              >
                 <View style={[styles.handle, { backgroundColor: colors.borderStrong }]} />
                 {title ? (
                   <View style={styles.header}>
@@ -159,14 +196,29 @@ export function Sheet({ visible, onClose, title, subtitle, footer, scroll = true
               </View>
             </GestureDetector>
 
-            <Body
-              style={scroll ? [styles.scroll, Platform.OS === 'android' ? ANDROID_SHRINK : null] : undefined}
-              contentContainerStyle={scroll ? styles.content : undefined}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              {scroll ? children : <View style={styles.content}>{children}</View>}
-            </Body>
+            {glide ? (
+              <Animated.ScrollView
+                style={[styles.scroll, SHRINK, bodyStyle]}
+                contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                onContentSizeChange={(_w: number, h: number) => {
+                  contentHeight.current = h;
+                  fitBody(true);
+                }}
+              >
+                {children}
+              </Animated.ScrollView>
+            ) : (
+              <Body
+                style={scroll ? [styles.scroll, Platform.OS === 'android' ? SHRINK : null] : undefined}
+                contentContainerStyle={scroll ? styles.content : undefined}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {scroll ? children : <View style={styles.content}>{children}</View>}
+              </Body>
+            )}
 
             {footer ? <View style={[styles.footer, { borderTopColor: colors.border }]}>{footer}</View> : null}
           </Animated.View>
@@ -203,4 +255,4 @@ const styles = StyleSheet.create({
   },
 });
 
-const ANDROID_SHRINK = { flexShrink: 1 } as const;
+const SHRINK = { flexShrink: 1 } as const;

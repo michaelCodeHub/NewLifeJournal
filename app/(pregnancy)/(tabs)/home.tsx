@@ -50,7 +50,7 @@ export default function PregnancyHomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { pregnancy, hospitalVisits, symptoms, milestones, loading, error, getCurrentWeek, getDaysUntilDue, isCompleted } =
+  const { pregnancy, hospitalVisits, symptoms, milestones, kickSessions, loading, error, getCurrentWeek, getDaysUntilDue, isCompleted } =
     usePregnancy();
   // The linked baby's name is the fallback for the after-birth hero and journal card (no extra read).
   const { babies } = useBaby();
@@ -179,7 +179,7 @@ export default function PregnancyHomeScreen() {
                 </View>
                 <Text variant="callout" style={{ color: HERO.ink }}>
                   {daysUntilDue > 0
-                    ? `${daysUntilDue} days to go · Due ${dueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                    ? `${daysUntilDue} ${daysUntilDue === 1 ? 'day' : 'days'} to go · Due ${dueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
                     : `Due date reached · ${longDate(dueDate)}`}
                 </Text>
               </PressableScale>
@@ -338,11 +338,18 @@ export default function PregnancyHomeScreen() {
           visits={hospitalVisits}
           symptoms={symptoms}
           milestones={milestones}
+          kickSessions={kickSessions}
           afterBirth={isCompleted}
           onSeeAll={() => router.push('/(pregnancy)/(tabs)/timeline')}
           onOpen={(e) =>
             router.push(
-              e.kind === 'visit' ? '/(pregnancy)/visits' : e.kind === 'symptom' ? '/(pregnancy)/symptoms' : '/(pregnancy)/(tabs)/timeline'
+              e.kind === 'visit'
+                ? '/(pregnancy)/visits'
+                : e.kind === 'symptom'
+                  ? '/(pregnancy)/symptoms'
+                  : e.kind === 'kick'
+                    ? '/(pregnancy)/kickcounter'
+                    : '/(pregnancy)/(tabs)/timeline'
             )
           }
         />

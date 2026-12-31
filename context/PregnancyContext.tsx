@@ -7,7 +7,7 @@ import React, {
   useMemo,
   ReactNode,
 } from 'react';
-import { Pregnancy, HospitalVisit, Symptom, Milestone } from '../types';
+import { Pregnancy, HospitalVisit, KickSession, Symptom, Milestone } from '../types';
 import { useAuth } from './AuthContext';
 import {
   subscribeToPregnancies,
@@ -29,8 +29,11 @@ import {
   calculatePregnancyWeek,
   daysUntilDueDate,
 } from '../services/firebase/pregnancyService';
+import { deleteKickSession as deleteKickSessionService, subscribeToKickSessions } from '../services/firebase/kickCounterService';
 import { Timestamp } from 'firebase/firestore';
 import { recordLogForReview } from '../services/reviewPrompt';
+import { weekOn } from '../lib/pregnancyDates';
+import { useToday } from '../hooks/useToday';
 
 interface PregnancyContextType {
   pregnancy: Pregnancy | null;
@@ -39,6 +42,10 @@ interface PregnancyContextType {
   hospitalVisits: HospitalVisit[];
   symptoms: Symptom[];
   milestones: Milestone[];
+  /** Saved kick counter sessions, newest first. */
+  kickSessions: KickSession[];
+  /** True until this pregnancy's kick sessions have arrived. */
+  kickSessionsLoading: boolean;
   loading: boolean;
   /** Set when the pregnancy listener fails (rules, network) so screens can show an error instead of spinning. */
   error: string | null;
@@ -50,6 +57,7 @@ interface PregnancyContextType {
   deleteHospitalVisit: (visitId: string) => Promise<void>;
   deleteSymptom: (symptomId: string) => Promise<void>;
   deleteMilestone: (milestoneId: string) => Promise<void>;
+  deleteKickSession: (sessionId: string) => Promise<void>;
   /** Edit the details entered at setup; changing the due date also re-weeks every entry. */
   updatePregnancyDetails: (data: PregnancyFormData) => Promise<void>;
   updateHospitalVisit: (visitId: string, visit: HospitalVisitFormData) => Promise<void>;
@@ -118,6 +126,8 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
   const [hospitalVisits, setHospitalVisits] = useState<HospitalVisit[]>([]);
   const [symptoms, setSymptoms] = useState<Symptom[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [kickSessions, setKickSessions] = useState<KickSession[]>([]);
+  const [kickSessionsLoading, setKickSessionsLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -177,21 +187,40 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
     return subscribeToMilestones(uid, pregnancyId, setMilestones);
   }, [uid, pregnancyId]);
 
+  // The one listener for kick sessions: the timeline, Home and the kick counter share it.
+  useEffect(() => {
+    setKickSessions([]);
+    if (!uid || !pregnancyId) {
+      setKickSessionsLoading(false);
+      return;
+    }
+    setKickSessionsLoading(true);
+    return subscribeToKickSessions(uid, pregnancyId, (sessions) => {
+      setKickSessions(sessions);
+      setKickSessionsLoading(false);
+    });
+  }, [uid, pregnancyId]);
+
   const dueMillis = pregnancy?.dueDate?.toMillis?.() ?? null;
   const isCompleted = pregnancy?.status === 'completed';
   const birthMillis = pregnancy?.birthDate?.toMillis?.() ?? pregnancy?.completedAt?.toMillis?.() ?? null;
+
+  // In the deps below so screens left open move to the new week and day at midnight.
+  const today = useToday();
 
   // After the birth the week stops at the week the baby arrived.
   const getCurrentWeek = useCallback((): number => {
     if (!dueMillis) return 0;
     if (isCompleted && birthMillis) return weekForDate(dueMillis, new Date(birthMillis));
     return calculatePregnancyWeek(new Date(dueMillis));
-  }, [dueMillis, isCompleted, birthMillis]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dueMillis, isCompleted, birthMillis, today]);
 
   const getDaysUntilDue = useCallback((): number => {
     if (!dueMillis || isCompleted) return 0;
     return daysUntilDueDate(new Date(dueMillis));
-  }, [dueMillis, isCompleted]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dueMillis, isCompleted, today]);
 
   const createPregnancy = useCallback(
     async (data: PregnancyFormData) => {
@@ -376,6 +405,14 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
     [uid, pregnancyId]
   );
 
+  const deleteKickSession = useCallback(
+    async (sessionId: string) => {
+      if (!uid || !pregnancyId) throw new Error('No active pregnancy');
+      await deleteKickSessionService(uid, pregnancyId, sessionId);
+    },
+    [uid, pregnancyId]
+  );
+
   const value = useMemo<PregnancyContextType>(
     () => ({
       pregnancy,
@@ -383,6 +420,8 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
       hospitalVisits,
       symptoms,
       milestones,
+      kickSessions,
+      kickSessionsLoading,
       loading,
       error,
       createPregnancy,
@@ -393,6 +432,7 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
       deleteHospitalVisit,
       deleteSymptom,
       deleteMilestone,
+      deleteKickSession,
       updatePregnancyDetails,
       updateHospitalVisit,
       updateSymptom,
@@ -408,6 +448,8 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
       hospitalVisits,
       symptoms,
       milestones,
+      kickSessions,
+      kickSessionsLoading,
       loading,
       error,
       createPregnancy,
@@ -418,6 +460,7 @@ export const PregnancyProvider = ({ children }: { children: ReactNode }) => {
       deleteHospitalVisit,
       deleteSymptom,
       deleteMilestone,
+      deleteKickSession,
       updatePregnancyDetails,
       updateHospitalVisit,
       updateSymptom,
@@ -453,10 +496,7 @@ export function sortPregnancies(all: Pregnancy[]): Pregnancy[] {
 
 /** Pregnancy week for an event on `date`, given the due date (same convention as calculatePregnancyWeek). */
 export function weekForDate(dueMillis: number, date: Date): number {
-  const WEEK = 7 * 24 * 60 * 60 * 1000;
-  const lmp = dueMillis - 40 * WEEK;
-  const w = Math.floor((date.getTime() - lmp) / WEEK);
-  return Math.max(1, Math.min(42, w));
+  return weekOn(new Date(dueMillis), date);
 }
 
 export const usePregnancy = () => {
