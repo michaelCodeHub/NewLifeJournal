@@ -1,9 +1,15 @@
 import { daysToGo, weekOn } from '../../lib/pregnancyDates';
-import { daysUntilDue, validTimeZone, weekFromDueDate } from '../../functions/src/systemPrompt';
 
 /** Ask must name the same week as the app: the server counts days in the phone's time zone. */
 
 jest.mock('../../functions/src/admin', () => ({ db: {} }));
+
+// Typed locally: a type import would make the root tsc check functions/ (no functions/node_modules in CI).
+const { daysUntilDue, validTimeZone, weekFromDueDate } = require('../../functions/src/systemPrompt') as {
+  daysUntilDue: (due: Date, now?: Date, timeZone?: string) => number;
+  validTimeZone: (raw: unknown) => string | undefined;
+  weekFromDueDate: (due: Date, now?: Date, timeZone?: string) => number;
+};
 
 const TORONTO = 'America/Toronto';
 const due = new Date('2027-03-03T17:00:00Z'); // Mar 3, noon in Toronto

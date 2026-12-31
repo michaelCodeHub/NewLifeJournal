@@ -1,9 +1,11 @@
 import { getQuickSuggestions } from '../../components/chat/ChatEmptyState';
 import { getDailyTipsForWeek } from '../../constants/pregnancyWeeks';
-import { trimesterOf as serverTrimesterOf } from '../../functions/src/systemPrompt';
 import { trimesterLabel, trimesterOf } from '../../lib/journal';
 
 jest.mock('../../functions/src/admin', () => ({ db: {} }));
+
+// Typed locally: a type import would make the root tsc check functions/ (no functions/node_modules in CI).
+const { trimesterOf: serverTrimesterOf } = require('../../functions/src/systemPrompt') as { trimesterOf: typeof trimesterOf };
 
 /** Priya's ruling, 2026-12-31 (ACOG): weeks 1–13, 14–27, 28 on. Everything that depends on the trimester changes together. */
 it.each([
