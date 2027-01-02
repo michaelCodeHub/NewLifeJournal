@@ -3,18 +3,103 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Zamevi</title>
-<link rel="stylesheet" href="/style.css" />
+<title>Zamevi: a private pregnancy and baby journal</title>
+<meta name="description" content="Zamevi is a private pregnancy and baby journal for iPhone and Android, made by Zamevi Inc. in Oshawa, Ontario, Canada. Coming soon." />
+<link rel="canonical" href="https://zamevi.com/" />
+<link rel="icon" type="image/png" href="/img/favicon.png" />
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+<link rel="stylesheet" href="/home.css" />
 </head>
 <body>
+<header class="wrap top">
+  <a class="logo" href="/"><img src="/img/mark.png" alt="" width="22" height="32" />Zamevi</a>
+  <nav aria-label="Main">
+    <a href="#app">The app</a>
+    <a href="#company">Company</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
 <main>
-  <header>
-    <span class="brand">Zamevi</span>
-    <h1>Your journey. Your journal.</h1>
-    <p class="meta">A private pregnancy and baby journal for iPhone and Android.</p>
-  </header>
-  <p>Need help? Email <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
-  <footer><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/delete-account">Delete your account</a></footer>
+  <div class="hero">
+    <div class="wrap split">
+      <div>
+      <h1>Your journey. Your journal.</h1>
+      <p>Zamevi is a private journal for pregnancy and your baby's first years. Keep appointments, symptoms, feeds, sleep and the moments you want to remember in one place.</p>
+      <p class="soon">Coming soon to iPhone and Android.</p>
+      </div>
+      <img class="phone" src="/img/screen-week.jpg" width="640" height="1385" alt="The Zamevi home screen at week 24 of pregnancy, with days to go and the size of the baby" />
+    </div>
+  </div>
+
+  <section id="app">
+    <div class="wrap">
+      <h2>One app, from pregnancy to parenthood</h2>
+      <p class="intro">Start with your due date, or with your baby's birthday if your little one is already here.</p>
+      <div class="split">
+        <div>
+          <h3>During pregnancy</h3>
+          <ul>
+            <li>See how your baby is growing, week by week</li>
+            <li>Record hospital visits, symptoms and milestones</li>
+            <li>Count kicks and time contractions</li>
+            <li>Prepare with a baby checklist and a birth plan</li>
+            <li>Get reminders for your appointments</li>
+          </ul>
+        </div>
+        <img class="phone" src="/img/screen-timeline.jpg" width="640" height="1385" alt="The Zamevi timeline, listing visits, symptoms and kick counts by week" loading="lazy" />
+      </div>
+      <div class="split flip">
+        <div>
+          <h3>After your baby arrives</h3>
+          <ul>
+            <li>Log feeds, diapers and sleep</li>
+            <li>Follow weight, length and head growth</li>
+            <li>Keep vaccines, checkups and medicines together</li>
+            <li>Look back on your pregnancy journal at any time</li>
+          </ul>
+        </div>
+        <img class="phone" src="/img/screen-baby.jpg" width="640" height="1385" alt="The Zamevi baby home screen, with today's feeds, diapers and sleep" loading="lazy" />
+      </div>
+      <p class="note small">The pictures show made-up entries. The app may change before it's released.</p>
+      <p class="note">Zamevi also has an AI assistant for everyday questions, and a community for members. Most of the app will be free. An optional subscription, Zamevi Plus, will add extras such as health charts and PDF reports.</p>
+      <p class="note">Zamevi is a journal, not a medical service. Nothing in it, including the AI assistant's answers, replaces advice from your doctor or midwife.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Your journal is yours</h2>
+      <dl class="facts">
+        <div><dt>We never sell your data</dt><dd>And we never use it for advertising.</dd></div>
+        <div><dt>Usage and crash reports are your choice</dt><dd>Both are off unless you turn them on.</dd></div>
+        <div><dt>You can leave whenever you want</dt><dd>Delete your account and your journal from inside the app.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="company">
+    <div class="wrap">
+      <h2>About Zamevi Inc.</h2>
+      <p class="intro">Zamevi Inc. is a Canadian company based in Oshawa, Ontario. We make and run the Zamevi app.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact us</h2>
+      <dl class="facts">
+        <div><dt>Questions and support</dt><dd><a href="mailto:support@zamevi.com">support@zamevi.com</a></dd></div>
+        <div><dt>Privacy</dt><dd><a href="mailto:privacy@zamevi.com">privacy@zamevi.com</a></dd></div>
+      </dl>
+      <p class="note small">This website doesn't use cookies or analytics. Our hosting provider, Google Firebase, receives your IP address in order to show you the page. If you email us, we use your message and address only to reply and to keep a record of your request.</p>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <!-- Before the app is public, link Privacy, Consumer Health Data (its own link: Washington law), Terms and Delete account here, and take those pages off firebase.json's "ignore" list. -->
+  <div class="wrap">© 2027 Zamevi Inc. · Oshawa, Ontario, Canada</div>
+</footer>
 </body>
 </html>
