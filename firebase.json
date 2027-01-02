@@ -14,7 +14,12 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "check-placeholders.js"
+      "check-placeholders.js",
+      "privacy.html",
+      "health-data.html",
+      "terms.html",
+      "delete-account.html",
+      "style.css"
     ],
     "cleanUrls": true,
     "trailingSlash": false,
